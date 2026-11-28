@@ -17,6 +17,16 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      /* Скругления и шрифт тоже на переменных: у бизнеса на Pro они свои (см. src/lib/brand.js).
+         Значения по умолчанию лежат в index.css и равны стандартным значениям Tailwind. */
+      borderRadius: {
+        lg: 'var(--r-lg)',
+        xl: 'var(--r-xl)',
+        '2xl': 'var(--r-2xl)',
+      },
+      fontFamily: {
+        sans: ['var(--font-sans)'],
+      },
       colors: {
         white: v('white'),
         gray: scale('gray'),
