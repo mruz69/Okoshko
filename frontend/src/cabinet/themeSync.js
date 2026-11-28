@@ -1,47 +1,65 @@
 import { ownerApi } from './lib';
-import { setThemeMode } from '../lib/theme.js';
-import { SCHEMES, applyAccent, schemeHex } from '../lib/accent.js';
+import { setThemeMode, applyTheme } from '../lib/theme.js';
+import { SCHEMES, applyAccent, schemeHex, isHex, readableAccent } from '../lib/accent.js';
 
-/* Оформление кабинета: режим (авто/светлая/тёмная) и цветовая схема.
-   Режим запоминает lib/theme.js, схему запоминаем здесь (на этом устройстве),
+/* Оформление кабинета: режим (авто/светлая/тёмная), цвет и оттенок фона.
+   Режим запоминает lib/theme.js, цвет и оттенок запоминаем здесь (на этом устройстве),
    чтобы кабинет открывался сразу в нужном цвете, не дожидаясь ответа сервера.
-   Главная копия лежит на сервере (staff.settings.theme) и применяется на любом устройстве. */
+   Главная копия лежит на сервере (staff.settings.theme) и применяется на любом устройстве.
+   Тема: {scheme: blue|green|violet|rose|orange|graphite|custom, accent: '#rrggbb' или null, tint: true|false}. */
 
-const KEY = 'slotly_cab_scheme';
+const KEY = 'slotly_cab_theme';
+const DEFAULT = { scheme: 'blue', accent: null, tint: false };
 
-function validScheme(id) {
-  return SCHEMES.some((s) => s.id === id) ? id : 'blue';
+export function normalizeCabinetTheme(t) {
+  const out = { ...DEFAULT };
+  if (!t || typeof t !== 'object') return out;
+  if (isHex(t.accent)) out.accent = t.accent.toLowerCase();
+  if (t.scheme === 'custom' && out.accent) out.scheme = 'custom';
+  else if (SCHEMES.some((s) => s.id === t.scheme)) out.scheme = t.scheme;
+  if (out.scheme !== 'custom') out.accent = null;
+  out.tint = t.tint === true;
+  return out;
 }
 
-export function getCabinetScheme() {
+export function getCabinetTheme() {
   try {
-    return validScheme(window.localStorage.getItem(KEY));
+    const raw = window.localStorage.getItem(KEY);
+    return normalizeCabinetTheme(raw ? JSON.parse(raw) : null);
   } catch (e) {
-    return 'blue';
+    return { ...DEFAULT };
   }
 }
 
-function cacheScheme(id) {
+function cacheTheme(theme) {
   try {
-    if (id === 'blue') window.localStorage.removeItem(KEY);
-    else window.localStorage.setItem(KEY, id);
+    window.localStorage.removeItem('slotly_cab_scheme'); /* старый формат */
+    if (theme.scheme === 'blue' && !theme.tint) window.localStorage.removeItem(KEY);
+    else window.localStorage.setItem(KEY, JSON.stringify(theme));
   } catch (e) {
-    /* не страшно: схема просто не запомнится на устройстве */
+    /* не страшно: тема просто не запомнится на устройстве */
   }
 }
 
-/* Применить тему {mode, scheme} и запомнить её на устройстве */
+/* Цвет кнопки: свой цвет затемняем до читаемого, готовые схемы берём как есть */
+function themeHex(theme) {
+  return theme.scheme === 'custom' ? readableAccent(theme.accent) : schemeHex(theme.scheme);
+}
+
+/* Применить тему {mode, scheme, accent, tint} и запомнить её на устройстве */
 export function applyCabinetTheme(theme) {
   const mode = theme && (theme.mode === 'light' || theme.mode === 'dark') ? theme.mode : 'auto';
-  const scheme = validScheme(theme && theme.scheme);
+  const t = normalizeCabinetTheme(theme);
   setThemeMode(mode);
-  applyAccent(schemeHex(scheme));
-  cacheScheme(scheme);
+  applyAccent(themeHex(t), t.tint);
+  cacheTheme(t);
+  applyTheme(); /* перекрасить шапку и фон Telegram под новый цвет фона */
 }
 
-/* Сразу при открытии кабинета: цвет из памяти устройства */
+/* Сразу при открытии кабинета: цвет и оттенок из памяти устройства */
 export function restoreCabinetScheme() {
-  applyAccent(schemeHex(getCabinetScheme()));
+  const t = getCabinetTheme();
+  applyAccent(themeHex(t), t.tint);
 }
 
 /* После загрузки бизнеса: тема с сервера главнее. Ошибки молча игнорируем. */
