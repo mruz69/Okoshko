@@ -14,6 +14,11 @@ import Settings from './Settings';
 import Plan from './Plan';
 import Integrations from './Integrations';
 import Templates from './Templates';
+import Appearance from './Appearance';
+import { restoreCabinetScheme, syncCabinetTheme } from './themeSync';
+
+/* Цвет кабинета из памяти устройства: ставим до первого показа экранов */
+restoreCabinetScheme();
 
 const TABS = ['bookings', 'schedule', 'services', 'clients', 'more'];
 const ICONS = { bookings: '📋', schedule: '🗓', services: '✂️', clients: '👥', more: '⋯' };
@@ -41,6 +46,7 @@ function More({ ctx, businesses, onSwitch }) {
           {tm('more2.back')}
         </Btn>
         {view === 'settings' && <Settings ctx={ctx} />}
+        {view === 'appearance' && <Appearance ctx={ctx} />}
         {view === 'templates' && <Templates ctx={ctx} />}
         {view === 'plan' && <Plan ctx={ctx} />}
         {view === 'integrations' && <Integrations />}
@@ -53,6 +59,7 @@ function More({ ctx, businesses, onSwitch }) {
       <h1 className="text-lg font-semibold">{b.name}</h1>
       <div className="space-y-2">
         <MenuRow title={tm('more2.settings')} hint={tm('more2.settingsHint')} onClick={() => setView('settings')} />
+        <MenuRow title={tm('more2.appearance')} hint={tm('more2.appearanceHint')} onClick={() => setView('appearance')} />
         <MenuRow title={tm('more2.templates')} hint={tm('more2.templatesHint')} onClick={() => setView('templates')} />
         <MenuRow title={tm('more2.plan')} hint={tm('more2.planHint')} onClick={() => setView('plan')} />
         <MenuRow title={tm('more2.integrations')} hint={tm('more2.integrationsHint')} onClick={() => setView('integrations')} />
@@ -98,7 +105,10 @@ export default function Cabinet() {
     if (!silent) setState((s) => ({ ...s, loading: true, error: null }));
     try {
       const data = await ownerApi('bootstrap', id ? { business_id: id } : {});
-      if (data && data.business) setTerms(data.business.terminology);
+      if (data && data.business) {
+        setTerms(data.business.terminology);
+        if (!silent) syncCabinetTheme(data.business.id);
+      }
       setState({ loading: false, error: null, data });
     } catch (e) {
       setState((s) => ({ ...s, loading: false, error: errorText(e) }));
