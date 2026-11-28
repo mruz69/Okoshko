@@ -117,6 +117,27 @@ export function darkScale(hex) {
   return out;
 }
 
+/* Если белый текст на цвете плохо читается, затемняем цвет, пока контраст не достигнет нормы */
+export function readableAccent(hex, min = 4.5) {
+  if (!isHex(hex)) return hex;
+  const [h, s, l0] = rgbToHsl(hexToRgb(hex));
+  let rgb = hexToRgb(hex);
+  let l = l0;
+  while (contrast(rgb, [255, 255, 255]) < min && l > 4) {
+    l -= 1;
+    rgb = hslToRgb(h, s, l);
+  }
+  return '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+
+/* Переменные палитры для предпросмотра внутри одного блока (style={...}) */
+export function accentVars(hex, dark) {
+  const scale = dark ? darkScale(hex) : lightScale(hex);
+  const out = {};
+  for (const k of SHADES) out['--c-blue-' + k] = scale[k].join(' ');
+  return out;
+}
+
 function vars(scale) {
   return SHADES.map((k) => `--c-blue-${k}: ${scale[k].join(' ')};`).join(' ');
 }
