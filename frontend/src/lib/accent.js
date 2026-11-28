@@ -138,13 +138,51 @@ export function accentVars(hex, dark) {
   return out;
 }
 
+/* Оттенок фона: нейтральные цвета (white, page, gray, slate) берут тон акцента.
+   Яркость остаётся как у обычных цветов, меняется только слабая окраска, поэтому читаемость не страдает.
+   [яркость, насыщенность в процентах] */
+const NEUTRALS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
+const TINT_LIGHT = {
+  white: [98.5, 60],
+  page: [98.5, 60],
+  gray: { 50: [95.5, 40], 100: [93, 34], 200: [89, 26], 300: [82, 18], 400: [60, 12], 500: [39, 11], 600: [30, 12], 700: [23, 14], 800: [15, 16], 900: [10, 18] },
+};
+const TINT_DARK = {
+  white: [13.5, 20],
+  page: [9.5, 20],
+  gray: { 50: [9.5, 20], 100: [18.5, 20], 200: [24, 18], 300: [31, 16], 400: [47, 12], 500: [61, 12], 600: [70, 12], 700: [80, 14], 800: [89, 16], 900: [95.5, 18] },
+};
+
+export function tintVars(hex, dark) {
+  const [h, s] = rgbToHsl(hexToRgb(hex));
+  const f = clamp(s / 35, 0, 1); /* бесцветный акцент почти не окрашивает фон */
+  const T = dark ? TINT_DARK : TINT_LIGHT;
+  const rgb = (pair) => hslToRgb(h, pair[1] * f, pair[0]).join(' ');
+  const out = { '--c-white': rgb(T.white), '--c-page': rgb(T.page) };
+  for (const k of NEUTRALS) {
+    const v = rgb(T.gray[k]);
+    out['--c-gray-' + k] = v;
+    out['--c-slate-' + k] = v;
+  }
+  return out;
+}
+
+function cssVars(obj) {
+  return Object.keys(obj)
+    .map((k) => `${k}: ${obj[k]};`)
+    .join(' ');
+}
+
 function vars(scale) {
   return SHADES.map((k) => `--c-blue-${k}: ${scale[k].join(' ')};`).join(' ');
 }
 
-/* Текст стилей: двойной селектор нужен, чтобы перекрыть index.css независимо от порядка подключения */
-export function accentCss(hex) {
-  return `:root:root { ${vars(lightScale(hex))} } :root:root.dark { ${vars(darkScale(hex))} }`;
+/* Текст стилей: двойной селектор нужен, чтобы перекрыть index.css независимо от порядка подключения.
+   tint добавляет оттенок фона, withAccent=false оставляет палитру акцента из index.css. */
+export function accentCss(hex, tint = false, withAccent = true) {
+  const light = (withAccent ? vars(lightScale(hex)) : '') + (tint ? ' ' + cssVars(tintVars(hex, false)) : '');
+  const dark = (withAccent ? vars(darkScale(hex)) : '') + (tint ? ' ' + cssVars(tintVars(hex, true)) : '');
+  return `:root:root { ${light} } :root:root.dark { ${dark} }`;
 }
 
 const STYLE_ID = 'slotly-accent';
@@ -154,19 +192,22 @@ export function clearAccent() {
   if (el) el.remove();
 }
 
-/* hex = цвет кнопки; пустое значение или синий по умолчанию убирают переопределение */
-export function applyAccent(hex) {
-  if (!isHex(hex) || hex.toLowerCase() === SCHEMES[0].hex) {
+/* hex = цвет кнопки; пустое значение или синий по умолчанию убирают переопределение палитры.
+   tint = true дополнительно окрашивает фон в оттенок акцента. */
+export function applyAccent(hex, tint = false) {
+  const plain = !isHex(hex) || hex.toLowerCase() === SCHEMES[0].hex;
+  if (plain && !tint) {
     clearAccent();
     return;
   }
+  const base = isHex(hex) ? hex : SCHEMES[0].hex;
   let el = document.getElementById(STYLE_ID);
   if (!el) {
     el = document.createElement('style');
     el.id = STYLE_ID;
     document.head.appendChild(el);
   }
-  el.textContent = accentCss(hex);
+  el.textContent = accentCss(base, tint, !plain);
 }
 
 export function schemeHex(id) {
