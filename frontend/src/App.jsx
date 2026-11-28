@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import WebApp from '@twa-dev/sdk';
 import { t, setTerms } from './i18n/index.js';
+import { applyBrand, brandEmoji, cacheBrand, getCachedBrand } from './lib/brand.js';
 import { api } from './lib/api.js';
 import { addDays, dateKey, fullDateLabel, parseSlug } from './lib/format.js';
 import { tr, rescheduleError } from './i18n/reschedule.js';
@@ -143,9 +144,15 @@ export default function App() {
     if (!insideTelegram) return;
     WebApp.ready();
     WebApp.expand();
+    const cachedBrand = getCachedBrand(slug);
+    if (cachedBrand) applyBrand(cachedBrand);
     api('bootstrap', slug ? { slug } : {}).then((r) => {
       if (r.ok) {
-        if (r.data && r.data.business) setTerms(r.data.business.terminology);
+        if (r.data && r.data.business) {
+          setTerms(r.data.business.terminology);
+          applyBrand(r.data.business.theme);
+          cacheBrand(r.data.business.slug, r.data.business.theme);
+        }
         setBoot(r.data);
         setPhase('ready');
       } else {
@@ -351,7 +358,7 @@ export default function App() {
   const defaultName = [tg.first_name, tg.last_name].filter(Boolean).join(' ') || user;
 
   return (
-    <Shell title={business ? business.name : t('app.name')}>
+    <Shell title={business ? (brandEmoji(business.theme) ? brandEmoji(business.theme) + ' ' : '') + business.name : t('app.name')}>
       <Tabs tab={tab} onTab={(x) => { setResch(null); setTab(x); }} bookingsLabel={t('nav.my') + ' ' + plural} />
 
       {tab === 'bookings' && resch ? (
