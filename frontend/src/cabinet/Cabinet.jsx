@@ -15,6 +15,7 @@ import Plan from './Plan';
 import Integrations from './Integrations';
 import Templates from './Templates';
 import Appearance from './Appearance';
+import BrandTheme from './BrandTheme';
 import { restoreCabinetScheme, syncCabinetTheme } from './themeSync';
 
 /* Цвет кабинета из памяти устройства: ставим до первого показа экранов */
@@ -47,6 +48,7 @@ function More({ ctx, businesses, onSwitch }) {
         </Btn>
         {view === 'settings' && <Settings ctx={ctx} />}
         {view === 'appearance' && <Appearance ctx={ctx} />}
+        {view === 'brand' && <BrandTheme ctx={ctx} />}
         {view === 'templates' && <Templates ctx={ctx} />}
         {view === 'plan' && <Plan ctx={ctx} />}
         {view === 'integrations' && <Integrations />}
@@ -60,6 +62,7 @@ function More({ ctx, businesses, onSwitch }) {
       <div className="space-y-2">
         <MenuRow title={tm('more2.settings')} hint={tm('more2.settingsHint')} onClick={() => setView('settings')} />
         <MenuRow title={tm('more2.appearance')} hint={tm('more2.appearanceHint')} onClick={() => setView('appearance')} />
+        <MenuRow title={tm('more2.brand')} hint={tm('more2.brandHint')} onClick={() => setView('brand')} />
         <MenuRow title={tm('more2.templates')} hint={tm('more2.templatesHint')} onClick={() => setView('templates')} />
         <MenuRow title={tm('more2.plan')} hint={tm('more2.planHint')} onClick={() => setView('plan')} />
         <MenuRow title={tm('more2.integrations')} hint={tm('more2.integrationsHint')} onClick={() => setView('integrations')} />
