@@ -1,11 +1,13 @@
 import WebApp from '@twa-dev/sdk';
 import { OWNER_FUNCTION, BOT_USERNAME } from './config';
 import ru from './ru';
+import { applyTerms } from '../i18n/index.js';
 
 /* Строки интерфейса: t('раздел.ключ', {переменная: значение}) */
 export function t(key, vars) {
   let s = ru[key];
   if (s === undefined) return key;
+  s = applyTerms(s);
   if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
   return s;
 }
@@ -20,7 +22,7 @@ export class ApiError extends Error {
 export function errorText(e) {
   const code = (e && (e.code || e.message)) || 'server';
   const text = ru['err.' + code];
-  return text !== undefined ? text : t('err.unknown', { code });
+  return text !== undefined ? applyTerms(text) : t('err.unknown', { code });
 }
 
 /* Запрос к серверной функции кабинета. Подпись Telegram проверяется на сервере. */

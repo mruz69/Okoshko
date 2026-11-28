@@ -3,6 +3,7 @@ import WebApp from '@twa-dev/sdk';
 import { t, errorText, ownerApi, todayIn, clientLink, openUrl } from './lib';
 import { Spinner, Notice, Btn, Badge } from './ui';
 import { tm } from './moreText';
+import { setTerms } from '../i18n/index.js';
 import Onboarding from './Onboarding';
 import Bookings from './Bookings';
 import Schedule from './Schedule';
@@ -97,6 +98,7 @@ export default function Cabinet() {
     if (!silent) setState((s) => ({ ...s, loading: true, error: null }));
     try {
       const data = await ownerApi('bootstrap', id ? { business_id: id } : {});
+      if (data && data.business) setTerms(data.business.terminology);
       setState({ loading: false, error: null, data });
     } catch (e) {
       setState((s) => ({ ...s, loading: false, error: errorText(e) }));
