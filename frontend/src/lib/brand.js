@@ -1,8 +1,9 @@
 import { SCHEMES, applyAccent, isHex, schemeHex, readableAccent } from './accent.js';
+import { setForcedMode } from './theme.js';
 
 /* Оформление записи для клиентов (бренд бизнеса, тариф Pro).
    Тема приходит с сервера в get_public_business.theme:
-   {scheme, accent, radius, font, emoji}. Значения проверяет сервер (SQL brand_clean),
+   {scheme, accent, radius, font, emoji, mode}. Значения проверяет сервер (SQL brand_clean),
    здесь тоже проверяем, чтобы случайная ошибка не сломала экран. */
 
 const SYSTEM_STACK = "ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'";
@@ -20,7 +21,10 @@ export const FONTS = {
   rounded: "ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Quicksand, Nunito, 'Arial Rounded MT Bold', system-ui, sans-serif",
 };
 
-export const DEFAULT_BRAND = { scheme: 'blue', accent: null, radius: 'normal', font: 'system', emoji: '' };
+/* Режим для клиентов: auto (как в Telegram), light или dark. Список дублируется в SQL (brand_clean). */
+export const MODES = ['auto', 'light', 'dark'];
+
+export const DEFAULT_BRAND = { scheme: 'blue', accent: null, radius: 'normal', font: 'system', emoji: '', mode: 'auto' };
 
 export function normalizeBrand(t) {
   const b = { ...DEFAULT_BRAND };
@@ -30,6 +34,7 @@ export function normalizeBrand(t) {
   if (RADII[t.radius]) b.radius = t.radius;
   if (FONTS[t.font]) b.font = t.font;
   if (typeof t.emoji === 'string' && t.emoji.length <= 24) b.emoji = t.emoji;
+  if (MODES.includes(t.mode)) b.mode = t.mode;
   if (b.scheme === 'custom' && !b.accent) b.scheme = 'blue';
   return b;
 }
@@ -54,6 +59,8 @@ const STYLE_ID = 'slotly-brand';
 /* Применить тему к странице. Пустая тема возвращает стандартный вид. */
 export function applyBrand(theme) {
   const b = normalizeBrand(theme);
+  /* Принудительный светлый или тёмный режим бизнеса; личный выбор на устройстве не перезаписывается */
+  setForcedMode(b.mode === 'auto' ? null : b.mode);
   applyAccent(brandAccentHex(b));
   let el = document.getElementById(STYLE_ID);
   if (b.radius === 'normal' && b.font === 'system') {

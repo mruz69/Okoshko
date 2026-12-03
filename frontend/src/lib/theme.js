@@ -90,8 +90,18 @@ function paintTelegram() {
   }
 }
 
+/* Режим, заданный бизнесом для клиентской записи (только в памяти, в localStorage не пишется). */
+let forcedMode = null;
+
+export function setForcedMode(mode) {
+  const next = mode === 'light' || mode === 'dark' ? mode : null;
+  if (next === forcedMode) return;
+  forcedMode = next;
+  applyTheme();
+}
+
 export function applyTheme() {
-  const mode = getThemeMode();
+  const mode = forcedMode || getThemeMode();
   const scheme = mode === 'auto' ? systemScheme() : mode;
   document.documentElement.classList.toggle('dark', scheme === 'dark');
   paintTelegram();
