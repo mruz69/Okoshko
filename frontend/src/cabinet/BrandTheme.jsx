@@ -2,10 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { Spinner, Notice, Btn, Badge, Field, Input } from './ui';
 import { tm, errMsg } from './moreText';
 import { SCHEMES, accentVars, isHex, readableAccent } from '../lib/accent.js';
-import { DEFAULT_BRAND, RADII, FONTS, normalizeBrand, brandAccentHex } from '../lib/brand.js';
+import { DEFAULT_BRAND, RADII, FONTS, MODES, normalizeBrand, brandAccentHex } from '../lib/brand.js';
 
 const RADIUS_KEYS = ['sharp', 'normal', 'round'];
 const FONT_KEYS = ['system', 'serif', 'rounded'];
+
+/* Строки режима лежат здесь, чтобы не трогать moreText.js */
+const MODE_TEXT = {
+  title: 'Режим',
+  auto: 'Авто',
+  light: 'Светлая',
+  dark: 'Тёмная',
+  hint: 'Авто: по теме Telegram у клиента. Светлая или Тёмная: этот режим включится у всех клиентов при открытии записи. В предпросмотре ниже режим не виден.',
+};
 
 /* Эмодзи: убираем буквы, цифры и спецзнаки, не больше 12 символов */
 function cleanEmoji(v) {
@@ -165,6 +174,18 @@ export default function BrandTheme({ ctx }) {
               </Choice>
             ))}
           </div>
+        </div>
+
+        <div className="space-y-2">
+          <h2 className="text-sm font-semibold text-slate-500">{MODE_TEXT.title}</h2>
+          <div className="flex rounded-xl bg-slate-100 p-1">
+            {MODES.map((k) => (
+              <Choice key={k} on={form.mode === k} onClick={() => set({ mode: k })}>
+                {MODE_TEXT[k]}
+              </Choice>
+            ))}
+          </div>
+          <p className="text-xs text-slate-500">{MODE_TEXT.hint}</p>
         </div>
 
         <Field label={tm('brand.emoji')} hint={tm('brand.emojiHint')}>
