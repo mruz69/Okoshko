@@ -11,6 +11,8 @@ import Slots from './screens/Slots.jsx';
 import { Confirm, Done } from './screens/Confirm.jsx';
 import MyBookings from './screens/MyBookings.jsx';
 import Status from './screens/Status.jsx';
+import Home from './screens/Home.jsx';
+import Tabs from './components/Tabs.jsx';
 
 const BOT_LINK = 'https://t.me/slotlyby_bot';
 
@@ -71,10 +73,10 @@ function haptic(kind) {
   }
 }
 
-function Shell({ title, children }) {
+function Shell({ title, children, withTabs }) {
   return (
     <main className="min-h-screen bg-gray-50 text-gray-900">
-      <div className="max-w-md mx-auto p-4">
+      <div className={'max-w-md mx-auto p-4' + (withTabs ? ' pb-24' : '')}>
         {title ? <h1 className="text-xl font-bold mb-3">{title}</h1> : null}
         {children}
       </div>
@@ -82,22 +84,7 @@ function Shell({ title, children }) {
   );
 }
 
-function Tabs({ tab, onTab, bookingsLabel }) {
-  const cls = (on) =>
-    'flex-1 rounded-lg py-2 text-sm font-medium ' + (on ? 'bg-white shadow text-gray-900' : 'text-gray-500');
-  return (
-    <div className="flex gap-1 bg-gray-200 rounded-xl p-1 mb-4" data-testid="tabs">
-      <button className={cls(tab === 'book')} onClick={() => onTab('book')} data-testid="tab-book">
-        {t('nav.book')}
-      </button>
-      <button className={cls(tab === 'bookings')} onClick={() => onTab('bookings')} data-testid="tab-bookings">
-        {bookingsLabel}
-      </button>
-    </div>
-  );
-}
-
-function Home({ slug, businesses }) {
+function NoBusiness({ slug, businesses }) {
   if (slug) return <Notice tone="warn" text={t('home.notFound')} />;
   return (
     <div className="space-y-3">
@@ -123,7 +110,7 @@ export default function App() {
   const [phase, setPhase] = useState('loading');
   const [boot, setBoot] = useState(null);
   const [bootError, setBootError] = useState(null);
-  const [tab, setTab] = useState('book');
+  const [tab, setTab] = useState('home');
   const [view, setView] = useState('catalog');
   const [selected, setSelected] = useState([]);
   const [slotsState, setSlotsState] = useState({ loading: false, error: null, slots: [] });
@@ -168,7 +155,7 @@ export default function App() {
       else if (view === 'confirm') setView('slots');
       else if (view === 'slots') setView('catalog');
     };
-    const canBack = (tab === 'bookings' && Boolean(resch)) || (tab === 'book' && (view === 'slots' || view === 'confirm'));
+    const canBack = (tab === 'bookings' && Boolean(resch)) || (tab === 'services' && (view === 'slots' || view === 'confirm'));
     try {
       if (canBack) {
         WebApp.BackButton.show();
@@ -221,7 +208,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (phase === 'ready' && tab === 'bookings') loadBookings();
+    if (phase === 'ready' && (tab === 'bookings' || (tab === 'home' && boot && boot.business))) loadBookings();
   }, [phase, tab]);
 
   const loadReschSlots = useCallback(async (b) => {
@@ -271,6 +258,12 @@ export default function App() {
       setResch(null);
       loadBookings();
     }
+  }
+
+  function goTab(x) {
+    setResch(null);
+    if (view === 'done') setView('catalog');
+    setTab(x);
   }
 
   function toggle(id) {
@@ -352,14 +345,48 @@ export default function App() {
   }
 
   const terms = (business && business.terminology) || {};
-  const plural = String(terms.booking_plural || 'Записи').toLowerCase();
   const user = (boot.user && boot.user.first_name) || '';
   const tg = (WebApp.initDataUnsafe && WebApp.initDataUnsafe.user) || {};
   const defaultName = [tg.first_name, tg.last_name].filter(Boolean).join(' ') || user;
 
+  const nextBooking =
+    (business &&
+      (bookings.bookings || [])
+        .filter((b) => b.business_id === business.id)
+        .sort((x, y) => new Date(x.starts_at) - new Date(y.starts_at))[0]) ||
+    null;
+
+  const bookingsLabel = String(terms.booking_plural || 'Записи');
+  const tabItems = business
+    ? [
+        { key: 'home', icon: '🏠', label: t('tabs.home') },
+        { key: 'services', icon: '🛍', label: t('tabs.services') },
+        ...(business.reviews_available === true ? [{ key: 'reviews', icon: '⭐', label: t('tabs.reviews') }] : []),
+        ...(business.news_available !== false ? [{ key: 'news', icon: '📰', label: t('tabs.news') }] : []),
+        { key: 'bookings', icon: '📋', label: bookingsLabel },
+      ]
+    : [
+        { key: 'home', icon: '🏠', label: t('tabs.home') },
+        { key: 'bookings', icon: '📋', label: bookingsLabel },
+      ];
+
+  /* Панель вкладок скрыта внутри записи (время, подтверждение, «Вы записаны»),
+     при переносе записи и когда внизу каталога показана панель выбранных услуг. */
+  const inFlow = tab === 'services' && view !== 'catalog';
+  const cartShown = tab === 'services' && view === 'catalog' && selected.length > 0;
+  const showTabs = !inFlow && !cartShown && !(tab === 'bookings' && resch);
+
   return (
-    <Shell title={business ? (brandEmoji(business.theme) ? brandEmoji(business.theme) + ' ' : '') + business.name : t('app.name')}>
-      <Tabs tab={tab} onTab={(x) => { setResch(null); setTab(x); }} bookingsLabel={t('nav.my') + ' ' + plural} />
+    <Shell
+      withTabs={showTabs}
+      title={
+        business && tab === 'home'
+          ? null
+          : business
+          ? (brandEmoji(business.theme) ? brandEmoji(business.theme) + ' ' : '') + business.name
+          : t('app.name')
+      }
+    >
 
       {tab === 'bookings' && resch ? (
         <div>
@@ -378,7 +405,18 @@ export default function App() {
       ) : tab === 'bookings' ? (
         <MyBookings state={bookings} onCancel={cancelBooking} onReload={loadBookings} onReschedule={startReschedule} />
       ) : !business ? (
-        <Home slug={slug} businesses={boot.businesses || []} />
+        <NoBusiness slug={slug} businesses={boot.businesses || []} />
+      ) : tab === 'home' ? (
+        <Home
+          business={business}
+          nextBooking={nextBooking}
+          onServices={() => goTab('services')}
+          onBookings={() => goTab('bookings')}
+        />
+      ) : tab === 'reviews' ? (
+        <Notice text={t('reviews.soon')} />
+      ) : tab === 'news' ? (
+        <Notice text={t('news.empty')} />
       ) : view === 'catalog' ? (
         <Catalog business={business} selected={selected} onToggle={toggle} onNext={goSlots} />
       ) : view === 'slots' ? (
@@ -405,13 +443,14 @@ export default function App() {
         <Done
           business={business}
           result={result}
-          onBookings={() => setTab('bookings')}
+          onBookings={() => goTab('bookings')}
           onAgain={() => setView('catalog')}
           onOpenBot={() => WebApp.openTelegramLink(BOT_LINK)}
         />
       ) : (
         <Catalog business={business} selected={selected} onToggle={toggle} onNext={goSlots} />
       )}
+      {showTabs ? <Tabs items={tabItems} tab={tab} onTab={goTab} /> : null}
     </Shell>
   );
 }
