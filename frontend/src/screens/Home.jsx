@@ -1,43 +1,62 @@
-import { t } from '../i18n/index.js';
-import { brandEmoji } from '../lib/brand.js';
-import { fullDateLabel } from '../lib/format.js';
-import { Button } from '../components/ui.jsx';
+import { th, fmtWhen } from '../i18n/home.js';
 
-/* Главная страница бизнеса: название, описание, кто принимает,
-   ближайшая запись клиента и кнопка перехода к услугам. */
-export default function Home({ business, nextBooking, onServices, onBookings }) {
-  const emoji = brandEmoji(business.theme);
-  const about = String(business.about || '').trim();
-  const names = (business.staff || []).map((s) => s.name).filter(Boolean);
-  const items = nextBooking && Array.isArray(nextBooking.items) ? nextBooking.items : [];
+/* Главная: название, описание, специалисты, кнопка к услугам, ближайшая запись.
+   Экран чисто показывающий: данные приходят из App.jsx.
+   business: ответ public_business; extra: ответ public_extra;
+   nextBooking: ближайшая запись из my_bookings или null. */
+export default function Home({ business, extra, nextBooking, onServices, onBookings }) {
+  const about = extra && extra.about;
+  const staff = (extra && extra.staff) || [];
+  const emoji = business && business.theme && business.theme.emoji;
 
   return (
-    <div className="space-y-4" data-testid="home">
-      <div>
-        <h1 className="text-2xl font-bold">{(emoji ? emoji + ' ' : '') + business.name}</h1>
-        {names.length > 0 ? <div className="text-sm text-gray-500 mt-1">{names.join(', ')}</div> : null}
-      </div>
+    <div className="px-4 pt-6 pb-4 space-y-4">
+      <header className="text-center">
+        {emoji ? <div className="text-4xl mb-2">{emoji}</div> : null}
+        <h1 className="text-2xl font-semibold text-gray-900">{business && business.name}</h1>
+      </header>
 
       {about ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-4 text-sm whitespace-pre-line" data-testid="home-about">
-          {about}
-        </div>
+        <section className="rounded-2xl bg-white border border-gray-200 p-4">
+          <h2 className="text-sm font-medium text-gray-500 mb-1">{th('home.about')}</h2>
+          <p className="text-gray-900 whitespace-pre-line">{about}</p>
+        </section>
       ) : null}
+
+      {staff.length > 1 ? (
+        <section className="rounded-2xl bg-white border border-gray-200 p-4">
+          <h2 className="text-sm font-medium text-gray-500 mb-1">{th('home.team')}</h2>
+          <ul className="text-gray-900 space-y-1">
+            {staff.map((s, i) => (
+              <li key={i}>{s.name}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <button
+        type="button"
+        onClick={onServices}
+        className="w-full rounded-xl bg-blue-600 text-white py-3 font-medium"
+      >
+        {th('home.go')}
+      </button>
 
       {nextBooking ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-4 text-sm space-y-1" data-testid="home-next">
-          <div className="text-gray-500">{t('home.next')}</div>
-          <div className="font-medium">{fullDateLabel(nextBooking.starts_at, nextBooking.timezone)}</div>
-          {items.length > 0 ? <div className="text-gray-700">{items.join(', ')}</div> : null}
-          <button onClick={onBookings} className="text-blue-600 pt-1" data-testid="home-all-bookings">
-            {t('home.allBookings')}
+        <section className="rounded-2xl bg-white border border-gray-200 p-4">
+          <h2 className="text-sm font-medium text-gray-500 mb-1">{th('home.next')}</h2>
+          <div className="text-gray-900 font-medium">
+            {fmtWhen(nextBooking.starts_at, nextBooking.timezone)}
+          </div>
+          {nextBooking.items && nextBooking.items.length ? (
+            <div className="text-gray-500 text-sm">{nextBooking.items.join(', ')}</div>
+          ) : null}
+          <div className="text-gray-500 text-sm">{th('home.st.' + nextBooking.status)}</div>
+          <button type="button" onClick={onBookings} className="mt-2 text-blue-600 text-sm font-medium">
+            {th('home.all')}
           </button>
-        </div>
+        </section>
       ) : null}
-
-      <Button onClick={onServices} testId="home-to-services">
-        {t('home.toServices')}
-      </Button>
     </div>
   );
 }
