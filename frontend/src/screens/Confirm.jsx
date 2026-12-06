@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import WebApp from '@twa-dev/sdk';
 import { t } from '../i18n/index.js';
 import { tp } from '../i18n/phone.js';
+import { tl } from '../i18n/profile.js';
 import * as apiModule from '../lib/api.js';
 import { formatMoney, formatDuration, fullDateLabel, cartTotals } from '../lib/format.js';
 import { Notice, Button, BackLink, errorText } from '../components/ui.jsx';
@@ -36,12 +37,28 @@ export function Confirm({ business, services, slot, defaultName, submitting, err
   const [canAsk] = useState(canAskContact);
   const [saved, setSaved] = useState(false);
   const [phoneState, setPhoneState] = useState('idle');
+  const [lock, setLock] = useState({ name: false, phone: false });
   const alive = useRef(true);
   const totals = cartTotals(services, services.map((s) => s.id));
   const field = 'w-full rounded-xl border border-gray-300 p-3 bg-white';
+  const lockedField = 'w-full rounded-xl border border-gray-200 p-3 bg-gray-100 text-gray-500';
 
   useEffect(() => {
     alive.current = true;
+    (async () => {
+      try {
+        const r = await callApi('my_profile', { business_id: business.id });
+        const d = r && r.data !== undefined ? r.data : r;
+        if (!alive.current || !d || !d.known) return;
+        const nameLocked = Boolean(d.name_locked && d.name);
+        const phoneLocked = Boolean(d.phone_locked && d.phone);
+        if (nameLocked) setName(d.name);
+        if (phoneLocked) setPhone(d.phone);
+        setLock({ name: nameLocked, phone: phoneLocked });
+      } catch (e) {
+        /* без профиля поля остаются редактируемыми */
+      }
+    })();
     (async () => {
       const p = await fetchPhone();
       if (alive.current && p) {
@@ -109,28 +126,38 @@ export function Confirm({ business, services, slot, defaultName, submitting, err
 
       <div className="space-y-3">
         <label className="block text-sm">
-          {t('confirm.name')}
-          <input className={field} value={name} onChange={(e) => setName(e.target.value)} data-testid="name" />
+          {lock.name ? '🔒 ' : ''}{t('confirm.name')}
+          <input
+            className={lock.name ? lockedField : field}
+            value={name}
+            readOnly={lock.name}
+            onChange={(e) => setName(e.target.value)}
+            data-testid="name"
+          />
         </label>
         <div className="space-y-2">
           <label className="block text-sm">
-            {t('confirm.phone')}
+            {lock.phone ? '🔒 ' : ''}{t('confirm.phone')}
             <input
-              className={field}
+              className={lock.phone ? lockedField : field}
               type="tel"
               value={phone}
+              readOnly={lock.phone}
               onChange={(e) => setPhone(e.target.value)}
               data-testid="phone"
             />
           </label>
-          {canAsk && !saved ? (
+          {canAsk && !saved && !lock.phone ? (
             <Button variant="secondary" testId="share-phone" disabled={phoneState === 'waiting'} onClick={askContact}>
               {phoneState === 'waiting' ? tp('phone.waiting') : tp('phone.share')}
             </Button>
           ) : null}
-          {saved ? <p className="text-xs text-gray-400" data-testid="phone-filled">{tp('phone.filled')}</p> : null}
+          {saved && !lock.phone ? <p className="text-xs text-gray-400" data-testid="phone-filled">{tp('phone.filled')}</p> : null}
           {phoneState === 'failed' ? <Notice tone="warn" text={tp('phone.failed')} /> : null}
         </div>
+        {lock.name || lock.phone ? (
+          <p className="text-xs text-gray-400" data-testid="locked-note">{tl('locked')}</p>
+        ) : null}
         <label className="block text-sm">
           {t('confirm.notes')}
           <textarea
