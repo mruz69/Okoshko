@@ -110,6 +110,7 @@ export default function App() {
   const [phase, setPhase] = useState('loading');
   const [boot, setBoot] = useState(null);
   const [bootError, setBootError] = useState(null);
+  const [extra, setExtra] = useState(null);
   const [tab, setTab] = useState('home');
   const [view, setView] = useState('catalog');
   const [selected, setSelected] = useState([]);
@@ -139,6 +140,9 @@ export default function App() {
           setTerms(r.data.business.terminology);
           applyBrand(r.data.business.theme);
           cacheBrand(r.data.business.slug, r.data.business.theme);
+          api('public_extra', { slug: r.data.business.slug }).then((x) => {
+            if (x.ok) setExtra(x.data);
+          });
         }
         setBoot(r.data);
         setPhase('ready');
@@ -409,6 +413,7 @@ export default function App() {
       ) : tab === 'home' ? (
         <Home
           business={business}
+          extra={extra}
           nextBooking={nextBooking}
           onServices={() => goTab('services')}
           onBookings={() => goTab('bookings')}
