@@ -61,21 +61,21 @@ function Post({ post }) {
 
 export default function News({ items, loading, error }) {
   if (loading && !items) {
-    return <div className="p-6 text-center text-sm text-gray-500">{trn('loading')}</div>;
+    return <div className="py-6 text-center text-sm text-gray-500">{trn('loading')}</div>;
   }
   if (error && !items) {
-    return <div className="p-6 text-center text-sm text-red-600">{trn('error')}</div>;
+    return <div className="py-6 text-center text-sm text-red-600">{trn('error')}</div>;
   }
   if (!items || items.length === 0) {
     return (
-      <div className="p-6 text-center">
+      <div className="py-6 text-center">
         <div className="text-base font-medium text-gray-900">{trn('empty')}</div>
         <div className="mt-1 text-sm text-gray-500">{trn('emptyHint')}</div>
       </div>
     );
   }
   return (
-    <div className="space-y-3 p-4 pb-24">
+    <div className="space-y-3">
       {items.map((p) => (
         <Post key={p.id} post={p} />
       ))}
