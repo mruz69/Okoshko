@@ -12,15 +12,29 @@ import { Confirm, Done } from './screens/Confirm.jsx';
 import MyBookings from './screens/MyBookings.jsx';
 import Status from './screens/Status.jsx';
 import Home from './screens/Home.jsx';
+import Reviews from './screens/Reviews.jsx';
 import Tabs from './components/Tabs.jsx';
 
 const BOT_LINK = 'https://t.me/slotlyby_bot';
 
-function readSlug() {
+const REVIEW_START_RE = /^r_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
+function readStartParam() {
   const fromTelegram = WebApp.initDataUnsafe && WebApp.initDataUnsafe.start_param;
-  if (fromTelegram) return parseSlug(fromTelegram);
+  if (fromTelegram) return String(fromTelegram);
   const q = new URLSearchParams(window.location.search);
-  return parseSlug(q.get('startapp') || q.get('slug'));
+  return q.get('startapp') || q.get('slug') || '';
+}
+
+function readReviewId() {
+  const m = REVIEW_START_RE.exec(readStartParam());
+  return m ? m[1] : null;
+}
+
+function readSlug() {
+  const raw = readStartParam();
+  if (REVIEW_START_RE.test(raw)) return null;
+  return parseSlug(raw);
 }
 
 function askWriteAccess() {
@@ -111,6 +125,7 @@ export default function App() {
   const [boot, setBoot] = useState(null);
   const [bootError, setBootError] = useState(null);
   const [extra, setExtra] = useState(null);
+  const [reviewStart, setReviewStart] = useState(null);
   const [tab, setTab] = useState('home');
   const [view, setView] = useState('catalog');
   const [selected, setSelected] = useState([]);
@@ -134,7 +149,18 @@ export default function App() {
     WebApp.expand();
     const cachedBrand = getCachedBrand(slug);
     if (cachedBrand) applyBrand(cachedBrand);
-    api('bootstrap', slug ? { slug } : {}).then((r) => {
+    const reviewId = readReviewId();
+    (async () => {
+      let useSlug = slug;
+      let startReview = null;
+      if (reviewId) {
+        const c = await api('review_context', { booking_id: reviewId });
+        if (c.ok && c.data && c.data.slug) {
+          useSlug = c.data.slug;
+          startReview = reviewId;
+        }
+      }
+      const r = await api('bootstrap', useSlug ? { slug: useSlug } : {});
       if (r.ok) {
         if (r.data && r.data.business) {
           setTerms(r.data.business.terminology);
@@ -143,6 +169,10 @@ export default function App() {
           api('public_extra', { slug: r.data.business.slug }).then((x) => {
             if (x.ok) setExtra(x.data);
           });
+          if (startReview) {
+            setReviewStart(startReview);
+            setTab('reviews');
+          }
         }
         setBoot(r.data);
         setPhase('ready');
@@ -150,7 +180,7 @@ export default function App() {
         setBootError(r.error || 'generic');
         setPhase('error');
       }
-    });
+    })();
   }, []);
 
   useEffect(() => {
@@ -365,8 +395,8 @@ export default function App() {
     ? [
         { key: 'home', icon: '🏠', label: t('tabs.home') },
         { key: 'services', icon: '🛍', label: t('tabs.services') },
-        ...(business.reviews_available === true ? [{ key: 'reviews', icon: '⭐', label: t('tabs.reviews') }] : []),
-        ...(business.news_available !== false ? [{ key: 'news', icon: '📰', label: t('tabs.news') }] : []),
+        ...(extra && extra.reviews_available === true ? [{ key: 'reviews', icon: '⭐', label: t('tabs.reviews') }] : []),
+        ...(extra && extra.news_available === true ? [{ key: 'news', icon: '📰', label: t('tabs.news') }] : []),
         { key: 'bookings', icon: '📋', label: bookingsLabel },
       ]
     : [
@@ -419,7 +449,7 @@ export default function App() {
           onBookings={() => goTab('bookings')}
         />
       ) : tab === 'reviews' ? (
-        <Notice text={t('reviews.soon')} />
+        <Reviews business={business} startBookingId={reviewStart} onStartUsed={() => setReviewStart(null)} />
       ) : tab === 'news' ? (
         <Notice text={t('news.empty')} />
       ) : view === 'catalog' ? (
