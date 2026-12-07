@@ -13,6 +13,7 @@ import MyBookings from './screens/MyBookings.jsx';
 import Status from './screens/Status.jsx';
 import Home from './screens/Home.jsx';
 import Reviews from './screens/Reviews.jsx';
+import News from './screens/News.jsx';
 import Tabs from './components/Tabs.jsx';
 
 const BOT_LINK = 'https://t.me/slotlyby_bot';
@@ -140,6 +141,7 @@ export default function App() {
   const [reschSlots, setReschSlots] = useState({ loading: false, error: null, slots: [] });
   const [reschNotice, setReschNotice] = useState(false);
   const [reschBusy, setReschBusy] = useState(false);
+  const [news, setNews] = useState({ items: null, loading: false, error: false });
 
   const business = boot ? boot.business : null;
 
@@ -243,6 +245,19 @@ export default function App() {
 
   useEffect(() => {
     if (phase === 'ready' && (tab === 'bookings' || (tab === 'home' && boot && boot.business))) loadBookings();
+  }, [phase, tab]);
+
+  useEffect(() => {
+    if (phase !== 'ready' || tab !== 'news' || !business) return undefined;
+    let off = false;
+    setNews((n) => ({ ...n, loading: true, error: false }));
+    api('public_posts', { slug: business.slug }).then((r) => {
+      if (off) return;
+      setNews((n) => (r.ok
+        ? { items: (r.data && r.data.items) || [], loading: false, error: false }
+        : { items: n.items, loading: false, error: true }));
+    });
+    return () => { off = true; };
   }, [phase, tab]);
 
   const loadReschSlots = useCallback(async (b) => {
@@ -451,7 +466,7 @@ export default function App() {
       ) : tab === 'reviews' ? (
         <Reviews business={business} startBookingId={reviewStart} onStartUsed={() => setReviewStart(null)} />
       ) : tab === 'news' ? (
-        <Notice text={t('news.empty')} />
+        <News items={news.items} loading={news.loading} error={news.error} />
       ) : view === 'catalog' ? (
         <Catalog business={business} selected={selected} onToggle={toggle} onNext={goSlots} />
       ) : view === 'slots' ? (
