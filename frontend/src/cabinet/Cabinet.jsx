@@ -17,6 +17,8 @@ import Templates from './Templates';
 import ReviewsManage from './ReviewsManage';
 import { trc } from './reviewsText';
 import NewsManage from './NewsManage';
+import Report from './Report';
+import { trp } from './reportText';
 import { tnw } from './newsText';
 import Appearance from './Appearance';
 import BrandTheme from './BrandTheme';
@@ -26,7 +28,9 @@ import { restoreCabinetScheme, syncCabinetTheme } from './themeSync';
 restoreCabinetScheme();
 
 const TABS = ['bookings', 'schedule', 'services', 'clients', 'more'];
-const ICONS = { bookings: '📋', schedule: '🗓', services: '✂️', clients: '👥', more: '⋯' };
+const TABS_PRO = ['bookings', 'schedule', 'services', 'clients', 'report', 'more'];
+const hasReport = (b) => ['pro', 'business'].indexOf(String((b && b.plan) || 'free').toLowerCase()) !== -1;
+const ICONS = { bookings: '📋', schedule: '🗓', services: '✂️', clients: '👥', report: '📊', more: '⋯' };
 
 function MenuRow({ title, hint, onClick }) {
   return (
@@ -74,6 +78,12 @@ function More({ ctx, businesses, onSwitch }) {
         <MenuRow title={tnw('menu.title')} hint={tnw('menu.hint')} onClick={() => setView('news')} />
         <MenuRow title={tm('more2.plan')} hint={tm('more2.planHint')} onClick={() => setView('plan')} />
         <MenuRow title={tm('more2.integrations')} hint={tm('more2.integrationsHint')} onClick={() => setView('integrations')} />
+        {!hasReport(b) && (
+          <div className="rounded-xl bg-slate-50 p-3">
+            <span className="block text-sm font-medium text-slate-900">{trp('tab')}</span>
+            <span className="block text-xs text-slate-500">{trp('locked')}</span>
+          </div>
+        )}
       </div>
       <div className="space-y-2">
         <h2 className="text-sm font-semibold text-slate-500">{t('more.link')}</h2>
@@ -118,7 +128,10 @@ export default function Cabinet() {
       const data = await ownerApi('bootstrap', id ? { business_id: id } : {});
       if (data && data.business) {
         setTerms(data.business.terminology);
-        if (!silent) syncCabinetTheme(data.business.id);
+        if (!silent) {
+          syncCabinetTheme(data.business.id);
+          ownerApi('visit_ping', { business_id: data.business.id }).catch(() => {});
+        }
       }
       setState({ loading: false, error: null, data });
     } catch (e) {
@@ -175,21 +188,24 @@ export default function Cabinet() {
   }
 
   const today = todayIn(business.timezone);
+  const tabs = hasReport(business) ? TABS_PRO : TABS;
+  const curTab = tabs.indexOf(tab) !== -1 ? tab : 'bookings';
   return (
     <div className="mx-auto min-h-screen max-w-md bg-white pb-24">
       <div className="p-4">
-        {tab === 'bookings' && <Bookings ctx={ctx} today={today} />}
-        {tab === 'schedule' && <Schedule ctx={ctx} today={today} />}
-        {tab === 'services' && <Services ctx={ctx} />}
-        {tab === 'clients' && <Clients ctx={ctx} />}
-        {tab === 'more' && <More ctx={ctx} businesses={data.businesses} onSwitch={(id) => load(false, id)} />}
+        {curTab === 'bookings' && <Bookings ctx={ctx} today={today} />}
+        {curTab === 'schedule' && <Schedule ctx={ctx} today={today} />}
+        {curTab === 'services' && <Services ctx={ctx} />}
+        {curTab === 'clients' && <Clients ctx={ctx} />}
+        {curTab === 'report' && <Report ctx={ctx} today={today} />}
+        {curTab === 'more' && <More ctx={ctx} businesses={data.businesses} onSwitch={(id) => load(false, id)} />}
       </div>
       <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         <div className="mx-auto flex max-w-md">
-          {TABS.map((k) => (
-            <button key={k} type="button" onClick={() => setTab(k)} className={`flex-1 py-2 text-center text-xs ${tab === k ? 'font-semibold text-blue-600' : 'text-slate-500'}`}>
+          {tabs.map((k) => (
+            <button key={k} type="button" onClick={() => setTab(k)} className={`flex-1 py-2 text-center text-xs ${curTab === k ? 'font-semibold text-blue-600' : 'text-slate-500'}`}>
               <div className="text-lg leading-6">{ICONS[k]}</div>
-              {t('tab.' + k)}
+              {k === 'report' ? trp('tab') : t('tab.' + k)}
             </button>
           ))}
         </div>
