@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Spinner, Notice, Btn } from './ui';
+import ReportCharts from './ReportCharts';
 import { trp, monthTitle, isLockedError, reportErr, money } from './reportText';
 
 /* Год и месяц "сегодня" в часовом поясе бизнеса; today приходит из Cabinet строкой YYYY-MM-DD */
@@ -125,7 +126,7 @@ export default function Report({ ctx, today }) {
             </div>
           </div>
 
-          {/* ЗДЕСЬ: графики (шаг 12.6) */}
+          <ReportCharts data={d} />
 
           {/* ЗДЕСЬ: расходы (шаг 12.7) */}
 
