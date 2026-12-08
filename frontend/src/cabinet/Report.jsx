@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Spinner, Notice, Btn } from './ui';
 import ReportCharts from './ReportCharts';
+import ReportExpenses from './ReportExpenses';
 import { trp, monthTitle, isLockedError, reportErr, money } from './reportText';
 
 /* Год и месяц "сегодня" в часовом поясе бизнеса; today приходит из Cabinet строкой YYYY-MM-DD */
@@ -9,6 +10,12 @@ function currentYm(today) {
   if (m) return { y: Number(m[1]), m: Number(m[2]) };
   const d = new Date();
   return { y: d.getFullYear(), m: d.getMonth() + 1 };
+}
+
+/* Дата по умолчанию для нового расхода: сегодня (этот месяц) или первое число прошлого */
+function defaultDate(today, ym, offset) {
+  if (offset === 0 && /^\d{4}-\d{2}-\d{2}$/.test(String(today || ''))) return today;
+  return ym.y + '-' + (ym.m < 10 ? '0' + ym.m : ym.m) + '-01';
 }
 
 function shiftBack(ym) {
@@ -128,7 +135,7 @@ export default function Report({ ctx, today }) {
 
           <ReportCharts data={d} />
 
-          {/* ЗДЕСЬ: расходы (шаг 12.7) */}
+          <ReportExpenses ctx={ctx} year={ym.y} month={ym.m} currency={cur} defaultDate={defaultDate(today, ym, offset)} onChange={load} />
 
           <div className="space-y-2">
             <h2 className="text-sm font-semibold text-slate-500">{trp('rev.head')}</h2>
