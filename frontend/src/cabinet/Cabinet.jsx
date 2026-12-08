@@ -16,6 +16,8 @@ import Integrations from './Integrations';
 import Templates from './Templates';
 import ReviewsManage from './ReviewsManage';
 import { trc } from './reviewsText';
+import NewsManage from './NewsManage';
+import { tnw } from './newsText';
 import Appearance from './Appearance';
 import BrandTheme from './BrandTheme';
 import { restoreCabinetScheme, syncCabinetTheme } from './themeSync';
@@ -53,6 +55,7 @@ function More({ ctx, businesses, onSwitch }) {
         {view === 'brand' && <BrandTheme ctx={ctx} />}
         {view === 'templates' && <Templates ctx={ctx} />}
         {view === 'reviews' && <ReviewsManage ctx={ctx} />}
+        {view === 'news' && <NewsManage ctx={ctx} />}
         {view === 'plan' && <Plan ctx={ctx} />}
         {view === 'integrations' && <Integrations />}
       </div>
@@ -68,6 +71,7 @@ function More({ ctx, businesses, onSwitch }) {
         <MenuRow title={tm('more2.brand')} hint={tm('more2.brandHint')} onClick={() => setView('brand')} />
         <MenuRow title={tm('more2.templates')} hint={tm('more2.templatesHint')} onClick={() => setView('templates')} />
         <MenuRow title={trc('menu.title')} hint={trc('menu.hint')} onClick={() => setView('reviews')} />
+        <MenuRow title={tnw('menu.title')} hint={tnw('menu.hint')} onClick={() => setView('news')} />
         <MenuRow title={tm('more2.plan')} hint={tm('more2.planHint')} onClick={() => setView('plan')} />
         <MenuRow title={tm('more2.integrations')} hint={tm('more2.integrationsHint')} onClick={() => setView('integrations')} />
       </div>
