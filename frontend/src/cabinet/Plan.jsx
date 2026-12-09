@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Spinner, Notice, Btn, Badge } from './ui';
 import { tm, errMsg } from './moreText';
+import { planLife, tpl } from './planLifeText';
 
 /* soon: функция в тарифе есть, но ещё не реализована. tier: с какого тарифа доступна */
 const FEATURES = [
@@ -55,6 +56,7 @@ function LimitRow({ name, limit, used }) {
 
 export default function Plan({ ctx }) {
   const [state, setState] = useState({ loading: true, error: null, data: null });
+  const [payNote, setPayNote] = useState(false);
 
   const load = () => {
     setState({ loading: true, error: null, data: null });
@@ -84,18 +86,29 @@ export default function Plan({ ctx }) {
   const features = Array.isArray(d.features) ? d.features : [];
   const limits = d.limits || {};
   const usage = d.usage || {};
-  const until = d.plan_expires_at ? new Date(d.plan_expires_at).toLocaleDateString('ru') : null;
+  const life = planLife(d.plan, d.plan_expires_at);
+  const expired = !!(life && life.expired);
 
   return (
     <div className="space-y-4">
       <h1 className="text-lg font-semibold">{tm('plan.title')}</h1>
 
+      {life && !life.expired && <Notice kind={life.days <= 5 ? 'warn' : undefined}>{tpl('active', life)}</Notice>}
+      {expired && (
+        <div className="space-y-2">
+          <Notice kind="warn">{tpl('expired')}</Notice>
+          <Btn className="w-full" onClick={() => setPayNote(true)}>
+            {tpl('restore')}
+          </Btn>
+          {payNote && <Notice>{tpl('payLater')}</Notice>}
+        </div>
+      )}
+
       <div className="space-y-1 rounded-xl bg-slate-50 p-3">
         <div className="text-sm text-slate-600">{tm('plan.current')}</div>
         <div>
-          <Badge tone="blue">{String(d.plan || 'free').toUpperCase()}</Badge>
+          <Badge tone="blue">{String(expired ? 'free' : d.plan || 'free').toUpperCase()}</Badge>
         </div>
-        {until && <div className="text-xs text-slate-500">{tm('plan.until', { date: until })}</div>}
       </div>
 
       <div className="space-y-3">
