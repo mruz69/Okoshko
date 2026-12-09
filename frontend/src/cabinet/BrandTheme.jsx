@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Spinner, Notice, Btn, Badge, Field, Input } from './ui';
 import { tm, errMsg } from './moreText';
 import FontPicker from './FontPicker';
+import BrandPreview, { PV } from './BrandPreview';
 import { SCHEMES, accentVars, isHex, readableAccent } from '../lib/accent.js';
 import { DEFAULT_BRAND, RADII, FONTS, MODES, normalizeBrand, brandAccentHex } from '../lib/brand.js';
 
@@ -40,6 +41,7 @@ export default function BrandTheme({ ctx }) {
   const [hexText, setHexText] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
+  const [full, setFull] = useState(false);
 
   const load = () => {
     setState({ loading: true, error: null, allowed: false, saved: null });
@@ -210,6 +212,9 @@ export default function BrandTheme({ ctx }) {
           </div>
           <div className="w-full rounded-xl bg-blue-600 px-4 py-3 text-center font-medium text-white">{tm('brand.pvButton')}</div>
         </div>
+        <Btn variant="secondary" className="w-full" onClick={() => setFull(true)}>
+          {PV.open}
+        </Btn>
       </div>
 
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
@@ -231,6 +236,7 @@ export default function BrandTheme({ ctx }) {
           </Btn>
         </div>
       )}
+      {full && <BrandPreview style={previewStyle} emoji={form.emoji} name={ctx.business.name} onClose={() => setFull(false)} />}
     </div>
   );
 }
