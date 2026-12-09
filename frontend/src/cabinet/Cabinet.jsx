@@ -22,6 +22,8 @@ import { trp } from './reportText';
 import { tnw } from './newsText';
 import Appearance from './Appearance';
 import BrandTheme from './BrandTheme';
+import ProfileEdit from './ProfileEdit';
+import { tpf } from './profileText';
 import { restoreCabinetScheme, syncCabinetTheme } from './themeSync';
 
 /* Цвет кабинета из памяти устройства: ставим до первого показа экранов */
@@ -57,6 +59,7 @@ function More({ ctx, businesses, onSwitch }) {
         {view === 'settings' && <Settings ctx={ctx} />}
         {view === 'appearance' && <Appearance ctx={ctx} />}
         {view === 'brand' && <BrandTheme ctx={ctx} />}
+        {view === 'profile' && <ProfileEdit ctx={ctx} />}
         {view === 'templates' && <Templates ctx={ctx} />}
         {view === 'reviews' && <ReviewsManage ctx={ctx} />}
         {view === 'news' && <NewsManage ctx={ctx} />}
@@ -73,6 +76,7 @@ function More({ ctx, businesses, onSwitch }) {
         <MenuRow title={tm('more2.settings')} hint={tm('more2.settingsHint')} onClick={() => setView('settings')} />
         <MenuRow title={tm('more2.appearance')} hint={tm('more2.appearanceHint')} onClick={() => setView('appearance')} />
         <MenuRow title={tm('more2.brand')} hint={tm('more2.brandHint')} onClick={() => setView('brand')} />
+        <MenuRow title={tpf('menu.title')} hint={tpf('menu.hint')} onClick={() => setView('profile')} />
         <MenuRow title={tm('more2.templates')} hint={tm('more2.templatesHint')} onClick={() => setView('templates')} />
         <MenuRow title={trc('menu.title')} hint={trc('menu.hint')} onClick={() => setView('reviews')} />
         <MenuRow title={tnw('menu.title')} hint={tnw('menu.hint')} onClick={() => setView('news')} />
