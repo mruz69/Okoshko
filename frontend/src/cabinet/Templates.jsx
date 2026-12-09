@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Spinner, Notice, Btn, Badge, TextArea, Sheet, ConfirmDialog } from './ui';
 import { tm, errMsg } from './moreText';
+import { tlk } from './templatesLockText';
 
 const ALLOWED = ['client_name', 'business_name', 'date', 'time', 'services', 'total_price', 'delay'];
 const CHIPS = ['client_name', 'date', 'time', 'services', 'total_price', 'business_name'];
@@ -155,22 +156,39 @@ export default function Templates({ ctx }) {
   }
 
   const data = state.data;
-  const item = open ? data.items.find((x) => x.kind === open) : null;
+  const editable = data.editable !== false;
+  const item = editable && open ? data.items.find((x) => x.kind === open) : null;
 
   return (
     <div className="space-y-4">
       <h1 className="text-lg font-semibold">{tm('tpl.title')}</h1>
-      <Notice>{data.unlimited ? tm('tpl.introPro') : tm('tpl.introFree')}</Notice>
+      {editable ? (
+        <Notice>{data.unlimited ? tm('tpl.introPro') : tm('tpl.introFree')}</Notice>
+      ) : (
+        <Notice kind="warn">
+          <Badge tone="blue">Pro</Badge> {tlk('intro')}
+        </Notice>
+      )}
       <div className="space-y-2">
-        {data.items.map((x) => (
-          <button key={x.kind} type="button" onClick={() => setOpen(x.kind)} className="w-full space-y-1 rounded-xl border border-slate-200 p-3 text-left active:bg-slate-50">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-medium text-slate-900">{tm('tpl.kind.' + x.kind)}</span>
-              {x.is_custom ? <Badge tone="green">{tm('tpl.custom')}</Badge> : <Badge>{tm('tpl.standard')}</Badge>}
+        {data.items.map((x) =>
+          editable ? (
+            <button key={x.kind} type="button" onClick={() => setOpen(x.kind)} className="w-full space-y-1 rounded-xl border border-slate-200 p-3 text-left active:bg-slate-50">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium text-slate-900">{tm('tpl.kind.' + x.kind)}</span>
+                {x.is_custom ? <Badge tone="green">{tm('tpl.custom')}</Badge> : <Badge>{tm('tpl.standard')}</Badge>}
+              </div>
+              <div className="line-clamp-2 whitespace-pre-line text-xs text-slate-500">{x.body}</div>
+            </button>
+          ) : (
+            <div key={x.kind} className="w-full space-y-1 rounded-xl border border-slate-200 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium text-slate-900">{tm('tpl.kind.' + x.kind)}</span>
+                <Badge>{tm('tpl.standard')}</Badge>
+              </div>
+              <div className="whitespace-pre-line text-xs text-slate-500">{x.default_body}</div>
             </div>
-            <div className="line-clamp-2 whitespace-pre-line text-xs text-slate-500">{x.body}</div>
-          </button>
-        ))}
+          )
+        )}
       </div>
       {item && (
         <Editor
