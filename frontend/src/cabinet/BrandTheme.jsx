@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Spinner, Notice, Btn, Badge, Field, Input } from './ui';
 import { tm, errMsg } from './moreText';
+import FontPicker from './FontPicker';
 import { SCHEMES, accentVars, isHex, readableAccent } from '../lib/accent.js';
 import { DEFAULT_BRAND, RADII, FONTS, MODES, normalizeBrand, brandAccentHex } from '../lib/brand.js';
 
 const RADIUS_KEYS = ['sharp', 'normal', 'round'];
-const FONT_KEYS = ['system', 'serif', 'rounded'];
 
 /* Строки режима лежат здесь, чтобы не трогать moreText.js */
 const MODE_TEXT = {
@@ -167,13 +167,7 @@ export default function BrandTheme({ ctx }) {
 
         <div className="space-y-2">
           <h2 className="text-sm font-semibold text-slate-500">{tm('brand.font')}</h2>
-          <div className="flex rounded-xl bg-slate-100 p-1">
-            {FONT_KEYS.map((k) => (
-              <Choice key={k} on={form.font === k} onClick={() => set({ font: k })} style={{ fontFamily: FONTS[k] }}>
-                {tm('brand.font.' + k)}
-              </Choice>
-            ))}
-          </div>
+          <FontPicker value={form.font} onChange={(k) => set({ font: k })} />
         </div>
 
         <div className="space-y-2">
