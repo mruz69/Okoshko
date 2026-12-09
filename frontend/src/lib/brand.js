@@ -8,6 +8,8 @@ import { setForcedMode } from './theme.js';
 
 const SYSTEM_STACK = "ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'";
 
+const SERIF_STACK = "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif";
+
 /* lg, xl, 2xl */
 export const RADII = {
   sharp: ['0.125rem', '0.25rem', '0.375rem'],
@@ -19,7 +21,42 @@ export const FONTS = {
   system: SYSTEM_STACK,
   serif: "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif",
   rounded: "ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Quicksand, Nunito, 'Arial Rounded MT Bold', system-ui, sans-serif",
+  inter: "'Inter', " + SYSTEM_STACK,
+  roboto: "'Roboto', " + SYSTEM_STACK,
+  montserrat: "'Montserrat', " + SYSTEM_STACK,
+  nunito: "'Nunito', " + SYSTEM_STACK,
+  manrope: "'Manrope', " + SYSTEM_STACK,
+  playfair: "'Playfair Display', " + SERIF_STACK,
+  lora: "'Lora', " + SERIF_STACK,
+  comfortaa: "'Comfortaa', " + SYSTEM_STACK,
 };
+
+/* Шрифты Google Fonts (все с кириллицей): ключ -> имя семейства и толщины для запроса.
+   Список ключей дублируется в SQL (brand_clean), менять в обоих местах. Шрифт грузится только
+   выбранный; пока он не загрузился или если Google недоступен, работает запасной стек выше. */
+export const GOOGLE_FONTS = {
+  inter: { family: 'Inter', weights: '400;500;600;700' },
+  roboto: { family: 'Roboto', weights: '400;500;700' },
+  montserrat: { family: 'Montserrat', weights: '400;500;600;700' },
+  nunito: { family: 'Nunito', weights: '400;500;600;700' },
+  manrope: { family: 'Manrope', weights: '400;500;600;700' },
+  playfair: { family: 'Playfair Display', weights: '400;500;600;700' },
+  lora: { family: 'Lora', weights: '400;500;600;700' },
+  comfortaa: { family: 'Comfortaa', weights: '400;500;600;700' },
+};
+
+/* Подключить шрифт один раз (повторный вызов ничего не делает). Для системных ключей ничего не грузит. */
+export function loadFont(key) {
+  const g = GOOGLE_FONTS[key];
+  if (!g || typeof document === 'undefined') return;
+  const id = 'slotly-font-' + key;
+  if (document.getElementById(id)) return;
+  const link = document.createElement('link');
+  link.id = id;
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=' + g.family.replace(/ /g, '+') + ':wght@' + g.weights + '&display=swap';
+  document.head.appendChild(link);
+}
 
 /* Режим для клиентов: auto (как в Telegram), light или dark. Список дублируется в SQL (brand_clean). */
 export const MODES = ['auto', 'light', 'dark'];
@@ -62,6 +99,7 @@ export function applyBrand(theme) {
   /* Принудительный светлый или тёмный режим бизнеса; личный выбор на устройстве не перезаписывается */
   setForcedMode(b.mode === 'auto' ? null : b.mode);
   applyAccent(brandAccentHex(b));
+  loadFont(b.font);
   let el = document.getElementById(STYLE_ID);
   if (b.radius === 'normal' && b.font === 'system') {
     if (el) el.remove();
