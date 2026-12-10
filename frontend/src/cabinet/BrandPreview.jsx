@@ -14,7 +14,9 @@ export const PV = {
 };
 
 /* Клиентский вид на весь экран. style приходит из BrandTheme (цвета, скругления, шрифт). */
-export default function BrandPreview({ style, emoji, name, onClose }) {
+export default function BrandPreview({ style, emoji, name, profile, onClose }) {
+  const cover = profile && profile.cover_url;
+  const logo = profile && profile.logo_url;
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-white" style={style}>
       <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
@@ -25,9 +27,14 @@ export default function BrandPreview({ style, emoji, name, onClose }) {
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-4">
-        <div className="text-xl font-bold text-slate-900">
-          {emoji ? emoji + ' ' : ''}
-          {name}
+        <div className="text-center">
+          {cover ? <img src={cover} alt="" referrerPolicy="no-referrer" className="h-28 w-full rounded-2xl object-cover" /> : null}
+          {logo ? (
+            <img src={logo} alt="" referrerPolicy="no-referrer" className={`mx-auto h-16 w-16 rounded-full border-4 border-white bg-white object-cover ${cover ? '-mt-8' : 'mb-2'}`} />
+          ) : emoji ? (
+            <div className="mb-1 text-3xl">{emoji}</div>
+          ) : null}
+          <div className="text-xl font-bold text-slate-900">{name}</div>
         </div>
         <div className="rounded-xl border border-blue-600 bg-blue-50 p-3">
           <div className="flex justify-between gap-3">

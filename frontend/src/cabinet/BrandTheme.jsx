@@ -3,6 +3,7 @@ import { Spinner, Notice, Btn, Badge, Field, Input } from './ui';
 import { tm, errMsg } from './moreText';
 import FontPicker from './FontPicker';
 import BrandPreview, { PV } from './BrandPreview';
+import MediaEditor from './MediaEditor';
 import { SCHEMES, accentVars, isHex, readableAccent } from '../lib/accent.js';
 import { DEFAULT_BRAND, RADII, FONTS, MODES, normalizeBrand, brandAccentHex } from '../lib/brand.js';
 
@@ -42,6 +43,7 @@ export default function BrandTheme({ ctx }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const [full, setFull] = useState(false);
+  const [media, setMedia] = useState({});
 
   const load = () => {
     setState({ loading: true, error: null, allowed: false, saved: null });
@@ -187,6 +189,8 @@ export default function BrandTheme({ ctx }) {
         <Field label={tm('brand.emoji')} hint={tm('brand.emojiHint')}>
           <Input value={form.emoji} placeholder="💈" onChange={(e) => set({ emoji: cleanEmoji(e.target.value) })} />
         </Field>
+
+        <MediaEditor ctx={ctx} onProfile={setMedia} />
       </div>
 
       <div className="space-y-2">
@@ -236,7 +240,7 @@ export default function BrandTheme({ ctx }) {
           </Btn>
         </div>
       )}
-      {full && <BrandPreview style={previewStyle} emoji={form.emoji} name={ctx.business.name} onClose={() => setFull(false)} />}
+      {full && <BrandPreview style={previewStyle} profile={media} emoji={form.emoji} name={ctx.business.name} onClose={() => setFull(false)} />}
     </div>
   );
 }
