@@ -1,4 +1,5 @@
 import { th, fmtWhen } from '../i18n/home.js';
+import ProfileHeader, { ProfileLinks } from './ProfileHeader.jsx';
 
 /* Главная: название, описание, специалисты, кнопка к услугам, ближайшая запись.
    Экран чисто показывающий: данные приходят из App.jsx.
@@ -8,13 +9,12 @@ export default function Home({ business, extra, nextBooking, onServices, onBooki
   const about = extra && extra.about;
   const staff = (extra && extra.staff) || [];
   const emoji = business && business.theme && business.theme.emoji;
+  const profile = (extra && extra.profile) || {};
 
   return (
     <div className="px-4 pt-6 pb-4 space-y-4">
-      <header className="text-center">
-        {emoji ? <div className="text-4xl mb-2">{emoji}</div> : null}
-        <h1 className="text-2xl font-semibold text-gray-900">{business && business.name}</h1>
-      </header>
+      <ProfileHeader name={business && business.name} emoji={emoji} profile={profile} />
+      <ProfileLinks profile={profile} />
 
       {about ? (
         <section className="rounded-2xl bg-white border border-gray-200 p-4">

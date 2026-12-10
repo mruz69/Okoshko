@@ -1,0 +1,78 @@
+import { useState } from 'react';
+import WebApp from '@twa-dev/sdk';
+import { tc } from '../i18n/contacts.js';
+
+/* Шапка главной: обложка, логотип (или эмодзи), название. Картинка, которая не загрузилась, скрывается. */
+export default function ProfileHeader({ name, emoji, profile }) {
+  const [coverBad, setCoverBad] = useState(false);
+  const [logoBad, setLogoBad] = useState(false);
+  const cover = profile && profile.cover_url && !coverBad ? profile.cover_url : null;
+  const logo = profile && profile.logo_url && !logoBad ? profile.logo_url : null;
+
+  return (
+    <header className="text-center">
+      {cover ? (
+        <img
+          src={cover}
+          alt=""
+          referrerPolicy="no-referrer"
+          onError={() => setCoverBad(true)}
+          className="h-32 w-full rounded-2xl object-cover"
+        />
+      ) : null}
+      {logo ? (
+        <img
+          src={logo}
+          alt=""
+          referrerPolicy="no-referrer"
+          onError={() => setLogoBad(true)}
+          className={`mx-auto h-20 w-20 rounded-full border-4 border-white bg-white object-cover ${cover ? '-mt-10' : 'mb-2'}`}
+        />
+      ) : emoji ? (
+        <div className="text-4xl mb-2">{emoji}</div>
+      ) : null}
+      <h1 className={`text-2xl font-semibold text-gray-900 ${logo && cover ? 'mt-2' : ''}`}>{name}</h1>
+    </header>
+  );
+}
+
+function openExternal(url) {
+  try {
+    WebApp.openLink(url);
+  } catch (e) {
+    window.open(url, '_blank');
+  }
+}
+
+/* Адрес и кнопки «Позвонить», «Instagram», «Карта»: только те, что заполнены */
+export function ProfileLinks({ profile }) {
+  const p = profile || {};
+  const items = [];
+  if (p.phone) items.push({ key: 'call', icon: '📞', href: 'tel:' + String(p.phone).replace(/[^+\d]/g, '') });
+  if (p.instagram) items.push({ key: 'instagram', icon: '📷', url: 'https://instagram.com/' + p.instagram });
+  if (p.map_url) items.push({ key: 'map', icon: '📍', url: p.map_url });
+  if (!p.address && !items.length) return null;
+
+  const cls = 'flex-1 rounded-xl border border-gray-200 bg-white py-2 text-center text-sm font-medium text-blue-600';
+  return (
+    <section className="space-y-2">
+      {p.address ? <p className="text-center text-sm text-gray-500">{p.address}</p> : null}
+      {items.length ? (
+        <div className="flex gap-2">
+          {items.map((it) =>
+            it.href ? (
+              <a key={it.key} href={it.href} className={cls}>
+                {it.icon} {tc(it.key)}
+              </a>
+            ) : (
+              <button key={it.key} type="button" onClick={() => openExternal(it.url)} className={cls}>
+                {it.icon} {tc(it.key)}
+              </button>
+            )
+          )}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+// конец файла ProfileHeader.jsx
