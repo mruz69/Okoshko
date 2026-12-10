@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Spinner, Notice, Btn, Badge } from './ui';
 import { tm, errMsg } from './moreText';
 import { planLife, tpl } from './planLifeText';
+import { openUrl } from './lib';
+import { payLink, tpay } from './payText';
 
 /* soon: функция в тарифе есть, но ещё не реализована. tier: с какого тарифа доступна */
 const FEATURES = [
@@ -56,7 +58,6 @@ function LimitRow({ name, limit, used }) {
 
 export default function Plan({ ctx }) {
   const [state, setState] = useState({ loading: true, error: null, data: null });
-  const [payNote, setPayNote] = useState(false);
 
   const load = () => {
     setState({ loading: true, error: null, data: null });
@@ -97,10 +98,10 @@ export default function Plan({ ctx }) {
       {expired && (
         <div className="space-y-2">
           <Notice kind="warn">{tpl('expired')}</Notice>
-          <Btn className="w-full" onClick={() => setPayNote(true)}>
+          <Btn className="w-full" onClick={() => openUrl(payLink(ctx.business.id))}>
             {tpl('restore')}
           </Btn>
-          {payNote && <Notice>{tpl('payLater')}</Notice>}
+          <Notice>{tpay('hint')}</Notice>
         </div>
       )}
 
@@ -140,7 +141,14 @@ export default function Plan({ ctx }) {
         })}
       </div>
 
-      <Notice>{tm('plan.pay')}</Notice>
+      {!expired && String(d.plan || 'free').toLowerCase() !== 'business' && (
+        <div className="space-y-2">
+          <Btn className="w-full" onClick={() => openUrl(payLink(ctx.business.id))}>
+            {life ? tpay('extend') : tpay('buy')}
+          </Btn>
+          <Notice>{tpay('hint')}</Notice>
+        </div>
+      )}
     </div>
   );
 }
