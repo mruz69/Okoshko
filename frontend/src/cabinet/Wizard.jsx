@@ -37,7 +37,7 @@ function Steps({ n }) {
   );
 }
 
-export default function Wizard({ presets, resume, onDone }) {
+export default function Wizard({ presets, resume, onDone, onCancel }) {
   const [step, setStep] = useState(resume ? 5 : 1);
   const [preset, setPreset] = useState(null);
   const [name, setName] = useState(resume ? resume.name : '');
@@ -119,6 +119,11 @@ export default function Wizard({ presets, resume, onDone }) {
           );
         })}
         {(!presets || presets.length === 0) && <Notice kind="warn">{t('onb.noPresets')}</Notice>}
+        {onCancel && (
+          <Btn variant="secondary" className="w-full" onClick={onCancel}>
+            {t('common.back')}
+          </Btn>
+        )}
       </div>
     );
   }
