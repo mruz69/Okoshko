@@ -4,7 +4,7 @@ import { t, errorText, ownerApi, todayIn, clientLink, openUrl } from './lib';
 import { Spinner, Notice, Btn, Badge } from './ui';
 import { tm } from './moreText';
 import { setTerms } from '../i18n/index.js';
-import Onboarding from './Onboarding';
+import Wizard from './Wizard';
 import Bookings from './Bookings';
 import Schedule from './Schedule';
 import Services from './Services';
@@ -124,6 +124,7 @@ function More({ ctx, businesses, onSwitch }) {
 export default function Cabinet() {
   const [state, setState] = useState({ loading: true, error: null, data: null });
   const [tab, setTab] = useState('bookings');
+  const [resume, setResume] = useState(null);
   const insideTelegram = !!WebApp.initData;
 
   const load = useCallback(async (silent, id) => {
@@ -137,6 +138,16 @@ export default function Cabinet() {
           ownerApi('visit_ping', { business_id: data.business.id }).catch(() => {});
         }
       }
+      let rs = null;
+      if (data && data.business && !silent) {
+        try {
+          const st = await ownerApi('onboarding_state', { business_id: data.business.id });
+          if (st && st.needs_setup) rs = st;
+        } catch (e) {
+          rs = null;
+        }
+      }
+      setResume(rs);
       setState({ loading: false, error: null, data });
     } catch (e) {
       setState((s) => ({ ...s, loading: false, error: errorText(e) }));
@@ -186,7 +197,14 @@ export default function Cabinet() {
   if (!business) {
     return (
       <div className="mx-auto max-w-md p-4">
-        <Onboarding presets={data.presets} onDone={(id) => load(false, id)} />
+        <Wizard presets={data.presets} onDone={(id) => load(false, id)} />
+      </div>
+    );
+  }
+  if (resume) {
+    return (
+      <div className="mx-auto max-w-md p-4">
+        <Wizard presets={data.presets} resume={resume} onDone={(id) => load(false, id)} />
       </div>
     );
   }
