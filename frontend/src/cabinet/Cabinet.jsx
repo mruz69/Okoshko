@@ -25,6 +25,7 @@ import Appearance from './Appearance';
 import BrandTheme from './BrandTheme';
 import ProfileEdit from './ProfileEdit';
 import { tpf } from './profileText';
+import { tdoc, openDoc } from './docLink';
 import { restoreCabinetScheme, syncCabinetTheme } from './themeSync';
 
 /* Цвет кабинета из памяти устройства: ставим до первого показа экранов */
@@ -83,6 +84,7 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
         <MenuRow title={tnw('menu.title')} hint={tnw('menu.hint')} onClick={() => setView('news')} />
         <MenuRow title={tm('more2.plan')} hint={tm('more2.planHint')} onClick={() => setView('plan')} />
         <MenuRow title={tm('more2.integrations')} hint={tm('more2.integrationsHint')} onClick={() => setView('integrations')} />
+        <MenuRow title={tdoc('doc.title')} hint={tdoc('doc.hint')} onClick={openDoc} />
         {!hasReport(b) && (
           <div className="rounded-xl bg-slate-50 p-3">
             <span className="block text-sm font-medium text-slate-900">{trp('tab')}</span>
