@@ -5,6 +5,7 @@ import { Spinner, Notice, Btn, Badge } from './ui';
 import { tm } from './moreText';
 import { setTerms } from '../i18n/index.js';
 import Wizard from './Wizard';
+import { twz } from './wizardText';
 import Bookings from './Bookings';
 import Schedule from './Schedule';
 import Services from './Services';
@@ -46,7 +47,7 @@ function MenuRow({ title, hint, onClick }) {
   );
 }
 
-function More({ ctx, businesses, onSwitch }) {
+function More({ ctx, businesses, onSwitch, onAdd }) {
   const b = ctx.business;
   const [view, setView] = useState(null);
 
@@ -107,6 +108,7 @@ function More({ ctx, businesses, onSwitch }) {
           {t('more.plan')}: <Badge tone="blue">{String(b.plan || 'free').toUpperCase()}</Badge>
         </div>
       </div>
+      <MenuRow title={twz('add.title')} hint={twz('add.hint')} onClick={onAdd} />
       {businesses.length > 1 && (
         <div className="space-y-2">
           <h2 className="text-sm font-semibold text-slate-500">{t('more.switch')}</h2>
@@ -125,6 +127,7 @@ export default function Cabinet() {
   const [state, setState] = useState({ loading: true, error: null, data: null });
   const [tab, setTab] = useState('bookings');
   const [resume, setResume] = useState(null);
+  const [adding, setAdding] = useState(null);
   const insideTelegram = !!WebApp.initData;
 
   const load = useCallback(async (silent, id) => {
@@ -140,12 +143,10 @@ export default function Cabinet() {
       }
       let rs = null;
       if (data && data.business && !silent) {
-        try {
-          const st = await ownerApi('onboarding_state', { business_id: data.business.id });
-          if (st && st.needs_setup) rs = st;
-        } catch (e) {
-          rs = null;
-        }
+        const ids = (data.businesses || []).map((x) => x.id);
+        if (ids.indexOf(data.business.id) === -1) ids.unshift(data.business.id);
+        const sts = await Promise.all(ids.map((bid) => ownerApi('onboarding_state', { business_id: bid }).catch(() => null)));
+        rs = sts.find((st) => st && st.needs_setup) || null;
       }
       setResume(rs);
       setState({ loading: false, error: null, data });
@@ -175,6 +176,19 @@ export default function Cabinet() {
       call: (action, params) => ownerApi(action, { business_id: business.id, ...params }),
     };
   }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const startAdd = async () => {
+    try {
+      const r = await ownerApi('presets_list', {});
+      setAdding((r && r.items) || []);
+    } catch (e) {
+      try {
+        WebApp.showAlert(errorText(e));
+      } catch (e2) {
+        /* вне Telegram */
+      }
+    }
+  };
 
   if (!insideTelegram) {
     return (
@@ -209,6 +223,21 @@ export default function Cabinet() {
     );
   }
 
+  if (adding) {
+    return (
+      <div className="mx-auto max-w-md p-4">
+        <Wizard
+          presets={adding}
+          onCancel={() => setAdding(null)}
+          onDone={(id) => {
+            setAdding(null);
+            load(false, id);
+          }}
+        />
+      </div>
+    );
+  }
+
   const today = todayIn(business.timezone);
   const tabs = hasReport(business) ? TABS_PRO : TABS;
   const curTab = tabs.indexOf(tab) !== -1 ? tab : 'bookings';
@@ -220,7 +249,7 @@ export default function Cabinet() {
         {curTab === 'services' && <Services ctx={ctx} />}
         {curTab === 'clients' && <Clients ctx={ctx} />}
         {curTab === 'report' && <Report ctx={ctx} today={today} />}
-        {curTab === 'more' && <More ctx={ctx} businesses={data.businesses} onSwitch={(id) => load(false, id)} />}
+        {curTab === 'more' && <More ctx={ctx} businesses={data.businesses} onSwitch={(id) => load(false, id)} onAdd={startAdd} />}
       </div>
       <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         <div className="mx-auto flex max-w-md">
