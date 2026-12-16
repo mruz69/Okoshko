@@ -15,7 +15,7 @@ const MODE_TEXT = {
   auto: 'Авто',
   light: 'Светлая',
   dark: 'Тёмная',
-  hint: 'Авто: по теме Telegram у клиента. Светлая или Тёмная: этот режим включится у всех клиентов при открытии записи. В предпросмотре ниже режим не виден.',
+  hint: 'Авто: по теме Telegram у клиента. Светлая или Тёмная: этот режим включится у всех клиентов при открытии записи. Маленький предпросмотр режим не показывает, полный экран показывает.',
 };
 
 /* Эмодзи: убираем буквы, цифры и спецзнаки, не больше 12 символов */
@@ -44,6 +44,7 @@ export default function BrandTheme({ ctx }) {
   const [msg, setMsg] = useState(null);
   const [full, setFull] = useState(false);
   const [media, setMedia] = useState({});
+  const [, setTick] = useState(0);
 
   const load = () => {
     setState({ loading: true, error: null, allowed: false, saved: null });
@@ -92,6 +93,9 @@ export default function BrandTheme({ ctx }) {
     '--r-2xl': r[2],
     fontFamily: FONTS[form.font],
   };
+  /* Полный предпросмотр показывает режим бизнеса: палитру акцента считаем под него */
+  const fullDark = form.mode === 'dark' ? true : form.mode === 'light' ? false : dark;
+  const fullStyle = { ...previewStyle, ...accentVars(hex, fullDark) };
 
   const pickCustom = (value) => {
     setHexText(value);
@@ -240,7 +244,20 @@ export default function BrandTheme({ ctx }) {
           </Btn>
         </div>
       )}
-      {full && <BrandPreview style={previewStyle} profile={media} emoji={form.emoji} name={ctx.business.name} onClose={() => setFull(false)} />}
+      {full && (
+        <BrandPreview
+          style={fullStyle}
+          mode={form.mode}
+          profile={media}
+          emoji={form.emoji}
+          name={ctx.business.name}
+          onClose={() => {
+            setFull(false);
+            /* после возврата личного режима перерисовать маленький предпросмотр */
+            setTimeout(() => setTick((n) => n + 1), 0);
+          }}
+        />
+      )}
     </div>
   );
 }

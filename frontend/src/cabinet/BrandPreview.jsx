@@ -1,12 +1,16 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Btn } from './ui';
 import { tm } from './moreText';
+import { setForcedMode } from '../lib/theme.js';
 
 /* Строки предпросмотра лежат здесь, чтобы не трогать moreText.js */
 export const PV = {
   open: 'Открыть на весь экран',
   close: 'Закрыть',
-  note: 'Примерный вид записи для клиентов. Режим (светлая или тёмная) здесь не виден.',
+  note: 'Примерный вид записи для клиентов.',
+  noteAuto: ' Режим: как на устройстве клиента (сейчас как у вас).',
+  noteLight: ' Режим: светлая.',
+  noteDark: ' Режим: тёмная.',
   tabs: ['Главная', 'Услуги', 'Отзывы', 'Новости', 'Мои записи'],
   icons: ['🏠', '✂️', '⭐', '📰', '📋'],
   activeTab: 1,
@@ -14,13 +18,22 @@ export const PV = {
 };
 
 /* Клиентский вид на весь экран. style приходит из BrandTheme (цвета, скругления, шрифт). */
-export default function BrandPreview({ style, emoji, name, profile, onClose }) {
+export default function BrandPreview({ style, emoji, name, profile, mode, onClose }) {
+  /* Пока предпросмотр открыт, режим бизнеса действует на весь экран; при закрытии возвращается личный */
+  useEffect(() => {
+    setForcedMode(mode === 'light' || mode === 'dark' ? mode : null);
+    return () => setForcedMode(null);
+  }, [mode]);
+  const noteMode = mode === 'light' ? PV.noteLight : mode === 'dark' ? PV.noteDark : PV.noteAuto;
   const cover = profile && profile.cover_url;
   const logo = profile && profile.logo_url;
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-white" style={style}>
       <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
-        <p className="text-xs text-slate-500">{PV.note}</p>
+        <p className="text-xs text-slate-500">
+          {PV.note}
+          {noteMode}
+        </p>
         <Btn variant="secondary" onClick={onClose}>
           {PV.close}
         </Btn>
