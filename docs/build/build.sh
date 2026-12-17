@@ -3,7 +3,7 @@
 # short = одна страница без оглавления (инструкция владельцу)
 set -e
 IN="$1"; OUT="$2"; MODE="${3:-full}"; TMP=$(mktemp --suffix=.md)
-sed -e 's/⭐/★/g' -e 's/✏️/✎/g' -e 's/📝 //g' -e 's/🗂 //g' -e "s/(🔒)/(значок замка)/g" -e "s/ 🔒/ (значок замка)/g" -e 's/＋/+/g' "$IN" > "$TMP"
+sed -e 's/⭐/★/g' -e 's/✏️/✎/g' -e 's/📝 //g' -e 's/🗂 //g' -e 's/📘 //g' -e "s/(🔒)/(значок замка)/g" -e "s/ 🔒/ (значок замка)/g" -e 's/＋/+/g' "$IN" > "$TMP"
 if [ "$MODE" = "short" ]; then
   EXTRA="-V fontsize=10pt -V geometry:margin=1.3cm"
 else
