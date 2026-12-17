@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Btn } from './ui';
 import { tm } from './moreText';
 import { setForcedMode } from '../lib/theme.js';
+import { safeImageUrl } from '../lib/safeUrl.js';
 
 /* Строки предпросмотра лежат здесь, чтобы не трогать moreText.js */
 export const PV = {
@@ -25,8 +26,8 @@ export default function BrandPreview({ style, emoji, name, profile, mode, onClos
     return () => setForcedMode(null);
   }, [mode]);
   const noteMode = mode === 'light' ? PV.noteLight : mode === 'dark' ? PV.noteDark : PV.noteAuto;
-  const cover = profile && profile.cover_url;
-  const logo = profile && profile.logo_url;
+  const cover = safeImageUrl(profile && profile.cover_url);
+  const logo = safeImageUrl(profile && profile.logo_url);
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-white" style={style}>
       <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
@@ -83,4 +84,3 @@ export default function BrandPreview({ style, emoji, name, profile, mode, onClos
     </div>
   );
 }
-// конец файла BrandPreview.jsx
