@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Spinner, Notice, Btn } from './ui';
 import ReportCharts from './ReportCharts';
 import ReportExpenses from './ReportExpenses';
-import { trp, monthTitle, isLockedError, reportErr, money } from './reportText';
+import { trp, monthTitle, isLockedError, reportErr, money, pct } from './reportText';
 
 /* Год и месяц "сегодня" в часовом поясе бизнеса; today приходит из Cabinet строкой YYYY-MM-DD */
 function currentYm(today) {
@@ -111,7 +111,7 @@ export default function Report({ ctx, today }) {
           <div className="grid grid-cols-2 gap-2">
             <Card label={trp('m.visits')} value={d.visits} />
             <Card label={trp('m.bookings')} value={bk.total || 0} />
-            <Card label={trp('m.attendance')} value={d.attendance_pct == null ? '—' : d.attendance_pct + '%'} />
+            <Card label={trp('m.attendance')} value={d.attendance_pct == null ? '—' : pct(d.attendance_pct)} />
             <Card label={trp('m.avg')} value={d.avg_check == null ? '—' : money(d.avg_check, cur)} />
             <Card label={trp('m.turnover')} value={money(d.turnover, cur)} />
             <Card label={trp('m.expenses')} value={money(d.expenses_total, cur)} />

@@ -97,4 +97,10 @@ export function money(n, currency) {
   const s = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(v);
   return currency ? s + ' ' + currency : s;
 }
+/* Процент с запятой: 92.9 -> "92,9%", 100 -> "100%" */
+export function pct(n) {
+  const v = Number(n);
+  if (!isFinite(v)) return '—';
+  return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 }).format(v) + '%';
+}
 // конец файла reportText.js
