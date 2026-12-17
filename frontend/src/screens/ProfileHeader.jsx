@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import WebApp from '@twa-dev/sdk';
 import { tc } from '../i18n/contacts.js';
+import { safeHttpsUrl, safeImageUrl } from '../lib/safeUrl.js';
 
 /* Шапка главной: обложка, логотип (или эмодзи), название. Картинка, которая не загрузилась, скрывается. */
 export default function ProfileHeader({ name, emoji, profile }) {
   const [coverBad, setCoverBad] = useState(false);
   const [logoBad, setLogoBad] = useState(false);
-  const cover = profile && profile.cover_url && !coverBad ? profile.cover_url : null;
-  const logo = profile && profile.logo_url && !logoBad ? profile.logo_url : null;
+  const cover = profile && !coverBad ? safeImageUrl(profile.cover_url) : null;
+  const logo = profile && !logoBad ? safeImageUrl(profile.logo_url) : null;
 
   return (
     <header className="text-center">
@@ -36,11 +37,13 @@ export default function ProfileHeader({ name, emoji, profile }) {
   );
 }
 
-function openExternal(url) {
+function openExternal(value) {
+  const url = safeHttpsUrl(value);
+  if (!url) return;
   try {
     WebApp.openLink(url);
   } catch (e) {
-    window.open(url, '_blank');
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 }
 
@@ -48,9 +51,12 @@ function openExternal(url) {
 export function ProfileLinks({ profile }) {
   const p = profile || {};
   const items = [];
-  if (p.phone) items.push({ key: 'call', icon: '📞', href: 'tel:' + String(p.phone).replace(/[^+\d]/g, '') });
-  if (p.instagram) items.push({ key: 'instagram', icon: '📷', url: 'https://instagram.com/' + p.instagram });
-  if (p.map_url) items.push({ key: 'map', icon: '📍', url: p.map_url });
+  const phone = String(p.phone || '').replace(/[^+\d]/g, '');
+  const instagram = String(p.instagram || '').trim().replace(/^@/, '');
+  if (phone && /^\+?\d{3,20}$/.test(phone)) items.push({ key: 'call', icon: '📞', href: 'tel:' + phone });
+  if (/^[A-Za-z0-9._]{1,30}$/.test(instagram)) items.push({ key: 'instagram', icon: '📷', url: 'https://instagram.com/' + instagram });
+  const mapUrl = safeHttpsUrl(p.map_url);
+  if (mapUrl) items.push({ key: 'map', icon: '📍', url: mapUrl });
   if (!p.address && !items.length) return null;
 
   const cls = 'flex-1 rounded-xl border border-gray-200 bg-white py-2 text-center text-sm font-medium text-blue-600';
