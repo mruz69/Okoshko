@@ -15,7 +15,7 @@ const MODE_TEXT = {
   auto: 'Авто',
   light: 'Светлая',
   dark: 'Тёмная',
-  hint: 'Авто: по теме Telegram у клиента. Светлая или Тёмная: этот режим включится у всех клиентов при открытии записи. Маленький предпросмотр режим не показывает, полный экран показывает.',
+  hint: 'Авто: по теме Telegram у клиента. Светлая или Тёмная: этот режим включится у всех клиентов при открытии записи. Выбранный режим виден в обоих предпросмотрах.',
 };
 
 /* Эмодзи: убираем буквы, цифры и спецзнаки, не больше 12 символов */
@@ -44,7 +44,6 @@ export default function BrandTheme({ ctx }) {
   const [msg, setMsg] = useState(null);
   const [full, setFull] = useState(false);
   const [media, setMedia] = useState({});
-  const [, setTick] = useState(0);
 
   const load = () => {
     setState({ loading: true, error: null, allowed: false, saved: null });
@@ -84,7 +83,10 @@ export default function BrandTheme({ ctx }) {
   const rawHex = form.scheme === 'custom' ? form.accent : (SCHEMES.find((s) => s.id === form.scheme) || SCHEMES[0]).hex;
   const hex = brandAccentHex(form);
   const darkened = isHex(rawHex) && readableAccent(rawHex) !== rawHex.toLowerCase();
-  const dark = document.documentElement.classList.contains('dark');
+  /* Режим бизнеса: предпросмотры показывают его, а не режим устройства */
+  const pageDark = document.documentElement.classList.contains('dark');
+  const dark = form.mode === 'dark' ? true : form.mode === 'light' ? false : pageDark;
+  const modeClass = form.mode === 'dark' ? 'force-dark' : form.mode === 'light' ? 'force-light' : '';
   const r = RADII[form.radius];
   const previewStyle = {
     ...accentVars(hex, dark),
@@ -93,9 +95,6 @@ export default function BrandTheme({ ctx }) {
     '--r-2xl': r[2],
     fontFamily: FONTS[form.font],
   };
-  /* Полный предпросмотр показывает режим бизнеса: палитру акцента считаем под него */
-  const fullDark = form.mode === 'dark' ? true : form.mode === 'light' ? false : dark;
-  const fullStyle = { ...previewStyle, ...accentVars(hex, fullDark) };
 
   const pickCustom = (value) => {
     setHexText(value);
@@ -199,7 +198,7 @@ export default function BrandTheme({ ctx }) {
 
       <div className="space-y-2">
         <h2 className="text-sm font-semibold text-slate-500">{tm('brand.preview')}</h2>
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4" style={previewStyle}>
+        <div className={`space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 ${modeClass}`} style={previewStyle}>
           <div className="text-lg font-bold text-slate-900">
             {form.emoji ? form.emoji + ' ' : ''}
             {ctx.business.name}
@@ -246,16 +245,12 @@ export default function BrandTheme({ ctx }) {
       )}
       {full && (
         <BrandPreview
-          style={fullStyle}
+          style={previewStyle}
           mode={form.mode}
           profile={media}
           emoji={form.emoji}
           name={ctx.business.name}
-          onClose={() => {
-            setFull(false);
-            /* после возврата личного режима перерисовать маленький предпросмотр */
-            setTimeout(() => setTick((n) => n + 1), 0);
-          }}
+          onClose={() => setFull(false)}
         />
       )}
     </div>
