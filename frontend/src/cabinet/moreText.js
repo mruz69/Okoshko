@@ -5,6 +5,8 @@ import { errorText } from './lib';
 const ru = {
   'more2.settings': 'Настройки',
   'more2.settingsHint': 'Название, валюта, правила записи',
+  'more2.design': 'Дизайн интерфейса',
+  'more2.designHint': 'Внешний вид кабинета и страницы записи',
   'more2.appearance': 'Оформление',
   'more2.appearanceHint': 'Светлая и тёмная тема, цвет кабинета',
   'more2.brand': 'Оформление для клиентов',
