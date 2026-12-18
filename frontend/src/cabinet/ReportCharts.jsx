@@ -35,7 +35,7 @@ function DayBars({ days }) {
         return (
           <g key={x.day}>
             {x.n > 0 ? (
-              <rect x={bx} y={H - PAD_B - h} width={bw} height={h} rx="1.5" className="fill-blue-600">
+              <rect x={bx} y={H - PAD_B - h} width={bw} height={h} rx="1.5" className="fill-slate-500">
                 <title>{x.day + ': ' + x.n}</title>
               </rect>
             ) : null}
@@ -52,9 +52,9 @@ function DayBars({ days }) {
 }
 
 const SEG = [
-  { key: 'completed', label: 'b.completed', cls: 'stroke-green-500', dot: 'bg-green-500' },
-  { key: 'no_show', label: 'b.no_show', cls: 'stroke-amber-500', dot: 'bg-amber-500' },
-  { key: 'cancelled', label: 'b.cancelled', cls: 'stroke-red-500', dot: 'bg-red-500' },
+  { key: 'completed', label: 'b.completed', cls: 'stroke-slate-600', dot: 'bg-slate-600' },
+  { key: 'no_show', label: 'b.no_show', cls: 'stroke-slate-400', dot: 'bg-slate-400' },
+  { key: 'cancelled', label: 'b.cancelled', cls: 'stroke-slate-300', dot: 'bg-slate-300' },
 ];
 
 function Donut({ bk }) {

@@ -3,12 +3,13 @@ import { Notice, Btn, Badge, Field, Input, Toggle } from './ui';
 import { tm, errMsg } from './moreText';
 import { getThemeMode } from '../lib/theme.js';
 import { SCHEMES, isHex, readableAccent } from '../lib/accent.js';
+import ColorPicker from './ColorPicker';
 import { normalizeBrand } from '../lib/brand.js';
 import { applyCabinetTheme, getCabinetTheme } from './themeSync';
 
 const MODES = ['auto', 'light', 'dark'];
 
-export default function Appearance({ ctx }) {
+export default function Appearance({ ctx, embedded = false }) {
   const [mode, setMode] = useState(getThemeMode());
   const [theme, setTheme] = useState(getCabinetTheme());
   const [allowed, setAllowed] = useState(false);
@@ -73,7 +74,7 @@ export default function Appearance({ ctx }) {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-lg font-semibold">{tm('app.title')}</h1>
+      {!embedded && <h1 className="text-lg font-semibold">{tm('app.title')}</h1>}
 
       <div className="space-y-2">
         <h2 className="text-sm font-semibold text-slate-500">{tm('app.mode')}</h2>
@@ -116,20 +117,7 @@ export default function Appearance({ ctx }) {
         </div>
         {!allowed && <Notice>{tm('app.proLocked')}</Notice>}
         <div className={allowed ? 'space-y-3' : 'pointer-events-none space-y-3 opacity-50'}>
-          <div className={`flex items-center gap-3 rounded-xl border-2 p-3 ${custom ? 'border-blue-600' : 'border-slate-200'}`}>
-            <input
-              type="color"
-              aria-label={tm('app.custom')}
-              value={isHex(theme.accent) ? theme.accent : '#2563eb'}
-              onChange={(e) => pickCustom(e.target.value)}
-              className="h-10 w-14 rounded-lg border border-slate-300 bg-white p-0"
-            />
-            <div className="flex-1">
-              <Field label={tm('app.custom')}>
-                <Input value={hexText} placeholder="#2563eb" maxLength={7} onChange={(e) => pickCustom(e.target.value.trim())} />
-              </Field>
-            </div>
-          </div>
+          <ColorPicker value={custom ? theme.accent : (SCHEMES.find((item) => item.id === theme.scheme) || SCHEMES[0]).hex} onChange={pickCustom} label={tm('app.custom')} disabled={!allowed} />
           {darkened && <p className="text-xs text-slate-500">{tm('app.darkened')}</p>}
           <div className="space-y-1">
             <Toggle checked={theme.tint} onChange={(v) => choose({ tint: v })} label={tm('app.tint')} />

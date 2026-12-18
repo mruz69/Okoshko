@@ -90,7 +90,7 @@ function haptic(kind) {
 
 function Shell({ title, children, withTabs }) {
   return (
-    <main className="min-h-screen bg-gray-50 text-gray-900">
+    <main className="slotly-client min-h-screen bg-gray-50 text-gray-900">
       <div className={'max-w-md mx-auto p-4' + (withTabs ? ' pb-24' : '')}>
         {title ? <h1 className="text-xl font-bold mb-3">{title}</h1> : null}
         {children}

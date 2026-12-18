@@ -3,6 +3,7 @@ import WebApp from '@twa-dev/sdk';
 import { t, errorText, ownerApi, todayIn, clientLink, openUrl } from './lib';
 import { Spinner, Notice, Btn, Badge } from './ui';
 import { tm } from './moreText';
+import { planLife, tpl } from './planLifeText';
 import { setTerms } from '../i18n/index.js';
 import Wizard from './Wizard';
 import { twz } from './wizardText';
@@ -21,12 +22,8 @@ import NewsManage from './NewsManage';
 import Report from './Report';
 import { trp } from './reportText';
 import { tnw } from './newsText';
-import Appearance from './Appearance';
-import BrandTheme from './BrandTheme';
+import Design from './Design';
 import ProfileEdit from './ProfileEdit';
-import { tpf } from './profileText';
-import AboutEdit from './AboutEdit';
-import { tab as tab_about } from './aboutText';
 import { tdoc, openDoc } from './docLink';
 import { restoreCabinetScheme, syncCabinetTheme } from './themeSync';
 import { useTelegramBackButton } from './backNav';
@@ -54,6 +51,15 @@ function MenuRow({ title, hint, onClick }) {
 
 function More({ ctx, businesses, onSwitch, onAdd }) {
   const b = ctx.business;
+  const [planSummary, setPlanSummary] = useState(null);
+  useEffect(() => {
+    let active = true;
+    ctx.call('plan_info').then((data) => {
+      if (!active) return;
+      setPlanSummary({ plan: data.plan, life: planLife(data.plan, data.plan_expires_at) });
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [ctx.business.id]);
   const [views, setViews] = useState([]);
   const view = views.length ? views[views.length - 1] : null;
   const navigate = (next) => setViews((stack) => [...stack, next]);
@@ -95,10 +101,7 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
         {view === 'settings-plan' && <Plan ctx={ctx} />}
         {view === 'settings-templates' && <Templates ctx={ctx} />}
         {view === 'settings-integrations' && <Integrations />}
-        {view === 'appearance' && <Appearance ctx={ctx} />}
-        {view === 'brand' && <BrandTheme ctx={ctx} />}
-        {view === 'profile' && <ProfileEdit ctx={ctx} />}
-        {view === 'about' && <AboutEdit ctx={ctx} />}
+        {view === 'design' && <Design ctx={ctx} />}
         {view === 'reviews' && <ReviewsManage ctx={ctx} />}
         {view === 'news' && <NewsManage ctx={ctx} />}
       </div>
@@ -110,19 +113,21 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
       <div className="space-y-1">
         <h1 className="text-lg font-semibold">{b.name}</h1>
         <div className="text-xs text-slate-500">{b.timezone} · {b.currency}</div>
-        <div className="text-xs text-slate-500">{tm('more.plan')}: <Badge tone="blue">{String(b.plan || 'free').toUpperCase()}</Badge></div>
+        <div className="text-xs text-slate-500">{tm('more.plan')}: <Badge tone="blue">{String(planSummary && planSummary.life && planSummary.life.expired ? 'free' : planSummary && planSummary.plan || b.plan || 'free').toUpperCase()}</Badge></div>
+        {planSummary && planSummary.life && !planSummary.life.expired && <div className="text-xs text-slate-500">{tpl('active', planSummary.life)}</div>}
+        {planSummary && planSummary.life && planSummary.life.expired && <div className="text-xs text-amber-700">{tpl('expired')}</div>}
       </div>
 
       <div className="space-y-2">
         <h2 className="text-sm font-semibold text-slate-500">{t('more.link')}</h2>
-        <Share slug={b.slug} name={b.name} />
+        <Share slug={b.slug} name={b.name} ctx={ctx} />
         <Btn variant="secondary" className="w-full" onClick={() => openUrl(clientLink(b.slug))}>
           {t('more.openAsClient')}
         </Btn>
       </div>
 
       <div className="space-y-2">
-        <MenuRow title={tm('more2.appearance')} hint={tm('more2.appearanceHint')} onClick={() => navigate('appearance')} />
+        <MenuRow title={tm('more2.design')} hint={tm('more2.designHint')} onClick={() => navigate('design')} />
         <MenuRow title={trc('menu.title')} hint={trc('menu.hint')} onClick={() => navigate('reviews')} />
         <MenuRow title={tnw('menu.title')} hint={tnw('menu.hint')} onClick={() => navigate('news')} />
         <MenuRow title={tm('more2.settings')} hint={tm('more2.settingsHint')} onClick={() => navigate('settings')} />

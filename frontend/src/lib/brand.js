@@ -1,4 +1,4 @@
-import { SCHEMES, applyAccent, isHex, schemeHex, readableAccent } from './accent.js';
+import { SCHEMES, applyAccent, isHex, schemeHex, readableAccent, contrast } from './accent.js';
 import { setForcedMode } from './theme.js';
 
 /* Оформление записи для клиентов (бренд бизнеса, тариф Pro).
@@ -61,13 +61,14 @@ export function loadFont(key) {
 /* Режим для клиентов: auto (как в Telegram), light или dark. Список дублируется в SQL (brand_clean). */
 export const MODES = ['auto', 'light', 'dark'];
 
-export const DEFAULT_BRAND = { scheme: 'blue', accent: null, radius: 'normal', font: 'system', emoji: '', mode: 'auto' };
+export const DEFAULT_BRAND = { scheme: 'blue', accent: null, text: null, radius: 'normal', font: 'system', emoji: '', mode: 'auto' };
 
 export function normalizeBrand(t) {
   const b = { ...DEFAULT_BRAND };
   if (!t || typeof t !== 'object') return b;
   if (t.scheme === 'custom' || SCHEMES.some((s) => s.id === t.scheme)) b.scheme = t.scheme;
   if (isHex(t.accent)) b.accent = t.accent.toLowerCase();
+  if (isHex(t.text)) b.text = t.text.toLowerCase();
   if (RADII[t.radius]) b.radius = t.radius;
   if (FONTS[t.font]) b.font = t.font;
   if (typeof t.emoji === 'string' && t.emoji.length <= 24) b.emoji = t.emoji;
@@ -80,6 +81,19 @@ export function brandEmoji(theme) {
   return normalizeBrand(theme).emoji;
 }
 
+/* Один выбранный цвет текста автоматически подстраивается под текущую тему,
+   если контраст с поверхностью ниже WCAG AA (4.5:1). */
+function hexRgb(hex) {
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+}
+
+export function brandTextColor(theme, dark = false) {
+  const fallback = dark ? '#f8fafc' : '#111827';
+  const candidate = isHex(theme && theme.text) ? theme.text.toLowerCase() : fallback;
+  const background = dark ? [28, 31, 38] : [255, 255, 255];
+  return contrast(hexRgb(candidate), background) >= 4.5 ? candidate : fallback;
+}
+
 /* Цвет кнопки с учётом читаемости белого текста */
 export function brandAccentHex(b) {
   const hex = b.scheme === 'custom' ? b.accent : schemeHex(b.scheme);
@@ -88,7 +102,26 @@ export function brandAccentHex(b) {
 
 function brandCss(b) {
   const r = RADII[b.radius];
-  return `:root:root { --r-lg: ${r[0]}; --r-xl: ${r[1]}; --r-2xl: ${r[2]}; --font-sans: ${FONTS[b.font]}; }`;
+  const textRules = `
+    :root:root .slotly-client .text-gray-900,
+    :root:root .slotly-client .text-slate-900,
+    :root:root .slotly-client .text-gray-800,
+    :root:root .slotly-client .text-slate-800,
+    :root:root .slotly-client .text-gray-700,
+    :root:root .slotly-client .text-slate-700 { color: var(--brand-text-light) !important; }
+    :root:root.dark .slotly-client .text-gray-900,
+    :root:root.dark .slotly-client .text-slate-900,
+    :root:root.dark .slotly-client .text-gray-800,
+    :root:root.dark .slotly-client .text-slate-800,
+    :root:root.dark .slotly-client .text-gray-700,
+    :root:root.dark .slotly-client .text-slate-700 { color: var(--brand-text-dark) !important; }
+  `;
+  return `:root:root {
+    --r-lg: ${r[0]}; --r-xl: ${r[1]}; --r-2xl: ${r[2]};
+    --font-sans: ${FONTS[b.font]};
+    --brand-text-light: ${brandTextColor(b, false)};
+    --brand-text-dark: ${brandTextColor(b, true)};
+  } ${textRules}`;
 }
 
 const STYLE_ID = 'slotly-brand';
@@ -101,7 +134,7 @@ export function applyBrand(theme) {
   applyAccent(brandAccentHex(b));
   loadFont(b.font);
   let el = document.getElementById(STYLE_ID);
-  if (b.radius === 'normal' && b.font === 'system') {
+  if (b.radius === 'normal' && b.font === 'system' && !b.text) {
     if (el) el.remove();
     return;
   }
