@@ -5,19 +5,23 @@ import BookingSheet, { ManualBooking, statusTone } from './BookingSheet';
 
 export function BookingRow({ b, cur, onClick }) {
   return (
-    <button type="button" onClick={onClick} className="block w-full rounded-xl border border-slate-200 bg-white p-3 text-left active:bg-slate-50">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <div className="font-semibold text-slate-900">
-            {b.start}–{b.end} · {b.client_name || t('booking.noName')}
+    <button
+      type="button"
+      onClick={onClick}
+      className="group block w-full rounded-2xl border border-slate-200/90 bg-white p-3.5 text-left shadow-sm shadow-slate-950/[0.025] transition-all duration-150 hover:-translate-y-px hover:border-slate-300 hover:shadow-md hover:shadow-slate-950/[0.05] active:translate-y-0 active:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="font-semibold leading-5 tracking-tight text-slate-900">
+            {b.start}–{b.end} <span className="px-0.5 text-slate-300">·</span> {b.client_name || t('booking.noName')}
           </div>
-          <div className="mt-0.5 text-sm text-slate-600">
+          <div className="mt-1 truncate text-sm leading-5 text-slate-500">
             {b.items && b.items.length ? b.items.map((i) => i.title).join(', ') : t('booking.custom')}
           </div>
         </div>
-        <div className="text-right text-sm text-slate-700">{money(b.total_price, cur)}</div>
+        <div className="shrink-0 text-right text-sm font-semibold tabular-nums text-slate-800">{money(b.total_price, cur)}</div>
       </div>
-      <div className="mt-2 flex flex-wrap gap-1.5">
+      <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-2.5">
         <Badge tone={statusTone[b.status] || 'slate'}>{t('status.' + b.status)}</Badge>
         <Badge>{t('source.' + b.source)}</Badge>
         {b.confirmed && <Badge tone="green">{t('booking.clientConfirmed')}</Badge>}
@@ -58,35 +62,37 @@ export default function Bookings({ ctx, today }) {
   });
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <div className="flex flex-1 rounded-xl bg-slate-100 p-1 text-sm">
+        <div className="flex min-h-11 flex-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1 text-sm" role="group" aria-label={t('bookings.scope.upcoming')}>
           {['upcoming', 'history'].map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setScope(s)}
-              className={`flex-1 rounded-lg py-1.5 ${scope === s ? 'bg-white font-medium shadow-sm' : 'text-slate-600'}`}
+              aria-pressed={scope === s}
+              className={`min-h-9 flex-1 rounded-lg px-2 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 ${scope === s ? 'bg-white font-semibold text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
             >
               {t('bookings.scope.' + s)}
             </button>
           ))}
         </div>
-        <Btn onClick={() => setAdding(true)}>{t('bookings.add')}</Btn>
+        <Btn onClick={() => setAdding(true)} className="shrink-0">{t('bookings.add')}</Btn>
       </div>
 
       {err && <Notice kind="error">{err}</Notice>}
       {list === null && <Spinner />}
-      {list && list.length === 0 && !err && <p className="py-8 text-center text-slate-500">{t('bookings.empty.' + scope)}</p>}
+      {list && list.length === 0 && !err && <p className="rounded-2xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-500">{t('bookings.empty.' + scope)}</p>}
       {groups.map((g) => (
-        <div key={g.date} className="space-y-2">
-          <div className="pt-1 text-sm font-semibold capitalize text-slate-500">
-            {g.date === today ? t('common.today') + ', ' : ''}
-            {fmtDate(g.date)}
+        <div key={g.date} className="space-y-2.5">
+          <div className="flex items-center gap-2 px-1 pt-1 text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
+            <span>{g.date === today ? t('common.today') + ', ' : ''}{fmtDate(g.date)}</span>
+            <span className="h-px flex-1 bg-slate-200/80" />
+            <span className="font-medium tabular-nums text-slate-400">{g.items.length}</span>
           </div>
-          {g.items.map((b) => (
+          <div className="space-y-2">{g.items.map((b) => (
             <BookingRow key={b.id} b={b} cur={ctx.business.currency} onClick={() => setOpen(b)} />
-          ))}
+          ))}</div>
         </div>
       ))}
 
