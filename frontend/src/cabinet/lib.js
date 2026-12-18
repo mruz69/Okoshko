@@ -2,6 +2,7 @@ import WebApp from '@twa-dev/sdk';
 import { OWNER_FUNCTION, BOT_USERNAME } from './config';
 import ru from './ru';
 import { applyTerms } from '../i18n/index.js';
+import { safeNavigationUrl } from '../lib/safeUrl.js';
 
 /* Строки интерфейса: t('раздел.ключ', {переменная: значение}) */
 export function t(key, vars) {
@@ -124,14 +125,22 @@ export function contactLink(b) {
   if (u) return { url: `https://t.me/${clean(u)}`, kind: 'tg' };
   return null;
 }
-export function openUrl(url) {
+export function openUrl(value) {
+  const url = safeNavigationUrl(value);
+  if (!url) return false;
   try {
-    if (url.startsWith('https://t.me/')) WebApp.openTelegramLink(url);
-    else if (url.startsWith('http')) WebApp.openLink(url);
-    else window.location.href = url;
+    if (url.startsWith('tg://')) {
+      window.location.href = url;
+    } else {
+      const parsed = new URL(url);
+      if (parsed.protocol === 'https:' && parsed.hostname === 't.me' && !parsed.pathname.startsWith('/share/')) WebApp.openTelegramLink(url);
+      else if (parsed.protocol === 'https:') WebApp.openLink(url);
+      else window.location.href = url;
+    }
   } catch (e) {
-    window.location.href = url;
+    return false;
   }
+  return true;
 }
 export async function copyText(text) {
   try {
