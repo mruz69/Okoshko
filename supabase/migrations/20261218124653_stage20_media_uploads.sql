@@ -107,7 +107,7 @@ BEGIN
     IF p_url IS NOT NULL THEN
       IF p_url !~* '^https://[^[:space:]]+$'
         OR char_length(p_url) > 1000
-        OR p_url NOT LIKE ('https://%/storage/v1/object/public/slotly-media/' || p_business::text || '/%')
+        OR p_url NOT LIKE ('https://%/storage/v1/object/public/slotly-media/' || p_business::text || '/' || p_kind || '-%')
       THEN
         RAISE EXCEPTION 'invalid_url';
       END IF;
