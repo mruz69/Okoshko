@@ -12,28 +12,30 @@ export default function ProfileHeader({ name, emoji, profile }) {
   const logo = profile && !logoBad ? safeImageUrl(profile.logo_url) : null;
 
   return (
-    <header className="text-center">
+    <header className="text-left">
       {cover ? (
         <img
           src={cover}
           alt=""
           referrerPolicy="no-referrer"
           onError={() => setCoverBad(true)}
-          className="h-32 w-full rounded-2xl object-cover"
+          className="-mx-4 -mt-6 mb-0 h-36 w-[calc(100%+2rem)] object-cover"
         />
       ) : null}
-      {logo ? (
-        <img
-          src={logo}
-          alt=""
-          referrerPolicy="no-referrer"
-          onError={() => setLogoBad(true)}
-          className={`mx-auto h-20 w-20 rounded-full border-4 border-white bg-white object-cover ${cover ? '-mt-10' : 'mb-2'}`}
-        />
-      ) : emoji ? (
-        <div className="text-4xl mb-2">{emoji}</div>
-      ) : null}
-      <h1 className={`text-2xl font-semibold text-gray-900 ${logo && cover ? 'mt-2' : ''}`}>{name}</h1>
+      <div className={`flex min-w-0 items-end gap-3 ${cover ? '-mt-9 px-4' : 'pt-0'}`}>
+        {logo ? (
+          <img
+            src={logo}
+            alt=""
+            referrerPolicy="no-referrer"
+            onError={() => setLogoBad(true)}
+            className="h-20 w-20 shrink-0 rounded-full border-4 border-white bg-white object-cover shadow-sm"
+          />
+        ) : emoji ? (
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-white bg-slate-100 text-3xl shadow-sm">{emoji}</div>
+        ) : null}
+        <h1 className="min-w-0 flex-1 break-words pb-1 text-left text-2xl font-semibold text-gray-900">{name}</h1>
+      </div>
     </header>
   );
 }
