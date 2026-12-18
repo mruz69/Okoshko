@@ -408,15 +408,15 @@ export default function App() {
   const bookingsLabel = String(terms.booking_plural || 'Записи');
   const tabItems = business
     ? [
-        { key: 'home', icon: '🏠', label: t('tabs.home') },
-        { key: 'services', icon: '🛍', label: t('tabs.services') },
-        ...(extra && extra.reviews_available === true ? [{ key: 'reviews', icon: '⭐', label: t('tabs.reviews') }] : []),
-        ...(extra && extra.news_available === true ? [{ key: 'news', icon: '📰', label: t('tabs.news') }] : []),
-        { key: 'bookings', icon: '📋', label: bookingsLabel },
+        { key: 'home', icon: 'home', label: t('tabs.home') },
+        { key: 'services', icon: 'bag', label: t('tabs.services') },
+        ...(extra && extra.reviews_available === true ? [{ key: 'reviews', icon: 'star', label: t('tabs.reviews') }] : []),
+        ...(extra && extra.news_available === true ? [{ key: 'news', icon: 'news', label: t('tabs.news') }] : []),
+        { key: 'bookings', icon: 'clipboard', label: bookingsLabel },
       ]
     : [
-        { key: 'home', icon: '🏠', label: t('tabs.home') },
-        { key: 'bookings', icon: '📋', label: bookingsLabel },
+        { key: 'home', icon: 'home', label: t('tabs.home') },
+        { key: 'bookings', icon: 'clipboard', label: bookingsLabel },
       ];
 
   /* Панель вкладок скрыта внутри записи (время, подтверждение, «Вы записаны»),

@@ -29,6 +29,7 @@ import AboutEdit from './AboutEdit';
 import { tab as tab_about } from './aboutText';
 import { tdoc, openDoc } from './docLink';
 import { restoreCabinetScheme, syncCabinetTheme } from './themeSync';
+import Icon from '../components/Icon.jsx';
 
 /* Цвет кабинета из памяти устройства: ставим до первого показа экранов */
 restoreCabinetScheme();
@@ -36,7 +37,7 @@ restoreCabinetScheme();
 const TABS = ['bookings', 'schedule', 'services', 'clients', 'more'];
 const TABS_PRO = ['bookings', 'schedule', 'services', 'clients', 'report', 'more'];
 const hasReport = (b) => ['pro', 'business'].indexOf(String((b && b.plan) || 'free').toLowerCase()) !== -1;
-const ICONS = { bookings: '📋', schedule: '🗓', services: '✂️', clients: '👥', report: '📊', more: '⋯' };
+const ICONS = { bookings: 'clipboard', schedule: 'calendar', services: 'scissors', clients: 'users', report: 'chart', more: 'more' };
 
 function MenuRow({ title, hint, onClick }) {
   return (
@@ -257,11 +258,11 @@ export default function Cabinet() {
         {curTab === 'report' && <Report ctx={ctx} today={today} />}
         {curTab === 'more' && <More ctx={ctx} businesses={data.businesses} onSwitch={(id) => load(false, id)} onAdd={startAdd} />}
       </div>
-      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+      <nav aria-label="Основная навигация кабинета" className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 shadow-[0_-4px_18px_rgba(15,23,42,0.04)] backdrop-blur-md" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         <div className="mx-auto flex max-w-md">
           {tabs.map((k) => (
-            <button key={k} type="button" onClick={() => setTab(k)} className={`flex-1 py-2 text-center text-xs ${curTab === k ? 'font-semibold text-blue-600' : 'text-slate-500'}`}>
-              <div className="text-lg leading-6">{ICONS[k]}</div>
+            <button key={k} type="button" onClick={() => setTab(k)} aria-current={curTab === k ? 'page' : undefined} aria-label={k === 'report' ? trp('tab') : t('tab.' + k)} className={`flex-1 min-w-0 min-h-[56px] px-0.5 py-2 text-center text-[11px] leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset ${curTab === k ? 'font-semibold text-blue-600' : 'text-slate-500'}`}>
+              <div className="mb-1 flex justify-center"><Icon name={ICONS[k]} size={21} strokeWidth={curTab === k ? 2.1 : 1.7} /></div>
               {k === 'report' ? trp('tab') : t('tab.' + k)}
             </button>
           ))}
