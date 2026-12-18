@@ -106,11 +106,15 @@ function brandCss(b) {
     :root:root .slotly-client .text-gray-900,
     :root:root .slotly-client .text-slate-900,
     :root:root .slotly-client .text-gray-800,
-    :root:root .slotly-client .text-slate-800 { color: var(--brand-text-light) !important; }
+    :root:root .slotly-client .text-slate-800,
+    :root:root .slotly-client .text-gray-700,
+    :root:root .slotly-client .text-slate-700 { color: var(--brand-text-light) !important; }
     :root:root.dark .slotly-client .text-gray-900,
     :root:root.dark .slotly-client .text-slate-900,
     :root:root.dark .slotly-client .text-gray-800,
-    :root:root.dark .slotly-client .text-slate-800 { color: var(--brand-text-dark) !important; }
+    :root:root.dark .slotly-client .text-slate-800,
+    :root:root.dark .slotly-client .text-gray-700,
+    :root:root.dark .slotly-client .text-slate-700 { color: var(--brand-text-dark) !important; }
   `;
   return `:root:root {
     --r-lg: ${r[0]}; --r-xl: ${r[1]}; --r-2xl: ${r[2]};
