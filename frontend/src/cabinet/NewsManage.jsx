@@ -123,7 +123,7 @@ export default function NewsManage({ ctx }) {
   }
 
   async function remove() {
-    if (busy || !form || !form.id) return;
+    if (busy || mediaBusy || !form || !form.id) return;
     setBusy(true);
     setErr(null);
     try {
@@ -177,14 +177,14 @@ export default function NewsManage({ ctx }) {
         <Btn className="w-full" busy={busy || mediaBusy} onClick={save}>
           {busy ? tnw('saving') : tnw('save')}
         </Btn>
-        <Btn variant="secondary" className="w-full" onClick={() => setForm(null)}>
+        <Btn variant="secondary" className="w-full" disabled={busy || mediaBusy} onClick={() => setForm(null)}>
           {tnw('cancel')}
         </Btn>
         {form.id ? (
           askDel ? (
             <div className="space-y-2 rounded-xl bg-slate-50 p-3">
               <div className="text-sm text-slate-900">{tnw('deleteAsk')}</div>
-              <Btn className="w-full" onClick={remove}>
+              <Btn className="w-full" busy={busy} onClick={remove}>
                 {tnw('deleteYes')}
               </Btn>
               <Btn variant="secondary" className="w-full" onClick={() => setAskDel(false)}>
