@@ -83,7 +83,7 @@ export default function Share({ slug, name, ctx }) {
       }).catch(() => {});
     }
     return () => { active = false; };
-  }, []);
+  }, [slug]);
 
   const qrData = useMemo(() => {
     try {
