@@ -17,7 +17,7 @@
 - `frontend/src/cabinet/ProfileEdit.jsx` — контактные данные бизнеса.
 - `frontend/src/cabinet/AboutEdit.jsx` — текст «О нас».
 - `frontend/src/cabinet/Plan.jsx` и `planLifeText.js` — тариф и срок действия.
-- `frontend/src/cabinet/NewsManage.jsx` — управление новостями.
+- `frontend/src/cabinet/NewsManage.jsx` — управление новостями и загрузка изображений.
 - `frontend/src/cabinet/Report.jsx`, `ReportCharts.jsx`, `ReportExpenses.jsx` — отчёт, графики и расходы.
 
 ## Клиентская часть
@@ -25,7 +25,7 @@
 - `frontend/src/App.jsx` — загрузка Mini App, клиентские вкладки и сценарий записи.
 - `frontend/src/screens/Home.jsx` — главная клиентская страница.
 - `frontend/src/screens/ProfileHeader.jsx` — единая шапка бизнеса и контактные действия.
-- `frontend/src/screens/Catalog.jsx` — каталог услуг.
+- `frontend/src/screens/Catalog.jsx` — каталог услуг и клиентские миниатюры.
 - `frontend/src/screens/News.jsx` — клиентские новости.
 - `frontend/src/components/Tabs.jsx` — монохромная нижняя панель вкладок на SVG-иконках.
 
@@ -40,6 +40,7 @@
 ## База данных
 
 - `supabase/migrations/` — миграции, которые должны храниться в Git вместе с изменениями схемы.
+- `supabase/functions/rapid-processor/index.ts` — Edge Function для безопасной загрузки и удаления медиа; проверяет Telegram initData и связывает файл с бизнесом.
 - `20261218123334_add_brand_text_color.sql` — ключ цвета текста темы бренда и серверная проверка значения.
 
 ## Документация
