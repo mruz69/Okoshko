@@ -67,7 +67,7 @@ export function ProfileLinks({ profile }) {
               </a>
             ) : (
               <button key={it.key} type="button" onClick={() => openExternal(it.url)} className={cls}>
-                {it.icon} {tc(it.key)}
+                <span className="flex flex-col items-center gap-1"><Icon name={it.icon} size={20} /><span>{tc(it.key)}</span></span>
               </button>
             )
           )}
