@@ -5,13 +5,14 @@
 
 ## Текущий статус
 
-**Текущий UI/UX-план: этап 19.** Навигация и единый экран дизайна реализованы в PR #7; preview Vercel собран успешно. После слияния и проверки в Telegram можно переходить к этапу 20 (загрузка изображений).
+**Текущий UI/UX-план: этап 20.** Этап 19 перенесён в `main` и задеплоен в Production. По этапу 20 добавлена миграция и обновлена Edge Function загрузки; интерфейс новостей, услуг и клиентского каталога проходит Preview-проверку.
 
 ## Последняя работа по UI/UX
 
 - PR #6: каркас навигации «Ещё» → «Настройки» и Telegram BackButton уже перенесён в `main`.
 - PR #7: единый экран «Дизайн интерфейса», ColorPicker, FontSelect, цвет текста с контрастным fallback, обновлённый предпросмотр, QR-шаблоны, стальная палитра отчёта и сводка срока тарифа.
-- Preview: `https://okoshko-oqtdedueu-mruz69.vercel.app` — Vercel deployment READY для коммита `6717829` (включает локальную генерацию QR и обновлённую документацию; более поздние коммиты проверяются отдельно).
+- Production Stage 19: `https://okoshko-xi.vercel.app` — deployment READY после merge PR #7.
+- Stage 20: миграция `stage20_media_uploads` применена; Edge Function `rapid-processor` ACTIVE, version 3. Preview сборка фронтенда ещё проверяется.
 - Supabase migration `20261218123334_add_brand_text_color` применена; SQL smoke test для валидного, невалидного и старого theme payload прошёл.
 - Реальные действия внутри Telegram на Android/iOS ещё не подтверждены. Production не обновлять до проверки PR и принятия UI.
 
