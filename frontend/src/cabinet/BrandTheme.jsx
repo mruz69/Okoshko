@@ -85,10 +85,10 @@ export default function BrandTheme({ ctx, embedded = false }) {
   const rawHex = form.scheme === 'custom' ? form.accent : (SCHEMES.find((s) => s.id === form.scheme) || SCHEMES[0]).hex;
   const hex = brandAccentHex(form);
   const darkened = isHex(rawHex) && readableAccent(rawHex) !== rawHex.toLowerCase();
-  const textAdjusted = !!form.text && brandTextColor(form, dark) !== form.text.toLowerCase();
   /* Режим бизнеса: предпросмотры показывают его, а не режим устройства */
   const pageDark = document.documentElement.classList.contains('dark');
   const dark = form.mode === 'dark' ? true : form.mode === 'light' ? false : pageDark;
+  const textAdjusted = !!form.text && brandTextColor(form, dark) !== form.text.toLowerCase();
   const modeClass = form.mode === 'dark' ? 'force-dark' : form.mode === 'light' ? 'force-light' : '';
   const r = RADII[form.radius];
   const previewStyle = {
