@@ -4,8 +4,9 @@ import WebApp from '@twa-dev/sdk';
    и подготовка картинки на телефоне: уменьшение и перекодирование. */
 const BASE = String((import.meta.env && import.meta.env.VITE_SUPABASE_URL) || 'https://aocwziwslltvqcnvphdr.supabase.co').replace(/\/$/, '');
 const MEDIA_URL = BASE + '/functions/v1/rapid-processor';
-const LIMITS = { logo: 512, cover: 1280 };
+const LIMITS = { logo: 512, cover: 1280, post: 1280, service: 800 };
 const MAX_BYTES = 2 * 1024 * 1024;
+const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 
 export async function mediaCall(action, params) {
   let res;
@@ -63,8 +64,10 @@ function blobToBase64(blob) {
   });
 }
 
-/* Файл с телефона → base64 уменьшенной картинки. Логотип: WebP или PNG (прозрачность сохраняется), обложка: JPEG. */
+/* Файл с телефона → base64 уменьшенной картинки. Логотип: WebP/PNG, остальные типы: JPEG. */
 export async function prepareImage(file, kind) {
+  if (!file || !LIMITS[kind]) throw new Error('bad_request');
+  if (file.size > MAX_SOURCE_BYTES) throw new Error('image_too_large');
   const img = await loadImage(file);
   const iw = img.naturalWidth || img.width;
   const ih = img.naturalHeight || img.height;
@@ -76,6 +79,7 @@ export async function prepareImage(file, kind) {
   canvas.width = w;
   canvas.height = h;
   const g = canvas.getContext('2d');
+  if (!g) throw new Error('bad_image');
   if (kind === 'cover') {
     g.fillStyle = '#ffffff';
     g.fillRect(0, 0, w, h);

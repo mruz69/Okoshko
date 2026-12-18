@@ -1,6 +1,8 @@
 import { t } from '../i18n/index.js';
 import { formatMoney, formatDuration, plural, cartTotals } from '../lib/format.js';
 import { Notice, Button } from '../components/ui.jsx';
+import { safeImageUrl } from '../lib/safeUrl.js';
+import Icon from '../components/Icon.jsx';
 
 export default function Catalog({ business, selected, onToggle, onNext }) {
   const services = business.services || [];
@@ -25,15 +27,24 @@ export default function Catalog({ business, selected, onToggle, onNext }) {
                 (on ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white')
               }
             >
-              <div className="flex justify-between gap-3">
-                <span className="font-medium">{s.title}</span>
-                <span className="whitespace-nowrap font-medium">{formatMoney(s.price, business.currency)}</span>
+              <div className="flex items-start gap-3">
+                {safeImageUrl(s.image_url) ? (
+                  <img src={safeImageUrl(s.image_url)} alt="" referrerPolicy="no-referrer" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+                ) : (
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400"><Icon name="image" size={20} /></div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0 font-medium">{s.title}</span>
+                    <span className="whitespace-nowrap font-medium">{formatMoney(s.price, business.currency)}</span>
+                  </div>
+                  {s.description ? <p className="text-sm text-gray-500 mt-1">{s.description}</p> : null}
+                  <p className="text-sm text-gray-500 mt-1">
+                    {formatDuration(s.duration_minutes)}
+                    {on ? ' · ' + t('catalog.added') : ''}
+                  </p>
+                </div>
               </div>
-              {s.description ? <p className="text-sm text-gray-500 mt-1">{s.description}</p> : null}
-              <p className="text-sm text-gray-500 mt-1">
-                {formatDuration(s.duration_minutes)}
-                {on ? ' · ' + t('catalog.added') : ''}
-              </p>
             </button>
           );
         })}
