@@ -42,18 +42,28 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
         <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-4">
           <ProfileHeader name={name} emoji={emoji} profile={profile} />
           <div className="rounded-xl border border-blue-600 bg-blue-50 p-3">
-            <div className="flex justify-between gap-3">
-              <span className="font-medium text-slate-900">{tm('brand.pvService1')}</span>
-              <span className="font-medium text-slate-900">{formatMoney(25, currency)}</span>
+            <div className="flex items-start gap-3">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-white/80 text-slate-400"><Icon name="image" size={20} /></div>
+              <div className="min-w-0 flex-1">
+                <div className="flex justify-between gap-3">
+                  <span className="font-medium text-slate-900">{tm('brand.pvService1')}</span>
+                  <span className="font-medium text-slate-900">{formatMoney(25, currency)}</span>
+                </div>
+                <p className="mt-1 text-sm text-slate-500">{tm('brand.pvSelected')}</p>
+              </div>
             </div>
-            <p className="mt-1 text-sm text-slate-500">{tm('brand.pvSelected')}</p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-3">
-            <div className="flex justify-between gap-3">
-              <span className="font-medium text-slate-900">{tm('brand.pvService2')}</span>
-              <span className="font-medium text-slate-900">{formatMoney(40, currency)}</span>
+            <div className="flex items-start gap-3">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400"><Icon name="image" size={20} /></div>
+              <div className="min-w-0 flex-1">
+                <div className="flex justify-between gap-3">
+                  <span className="font-medium text-slate-900">{tm('brand.pvService2')}</span>
+                  <span className="font-medium text-slate-900">{formatMoney(40, currency)}</span>
+                </div>
+                <p className="mt-1 text-sm text-slate-500">{tm('brand.pvDuration')}</p>
+              </div>
             </div>
-            <p className="mt-1 text-sm text-slate-500">{tm('brand.pvDuration')}</p>
           </div>
         </div>
 
