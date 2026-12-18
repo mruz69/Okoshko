@@ -137,12 +137,6 @@ function MenuRow({ title, hint, onClick }) {
     </div>
   );
 }
-     ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 export default function Cabinet() {
   const [state, setState] = useState({ loading: true, error: null, data: null });
