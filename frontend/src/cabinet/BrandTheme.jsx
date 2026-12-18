@@ -7,6 +7,7 @@ import BrandPreview, { PV } from './BrandPreview';
 import MediaEditor from './MediaEditor';
 import { SCHEMES, accentVars, isHex, readableAccent } from '../lib/accent.js';
 import { DEFAULT_BRAND, RADII, FONTS, MODES, normalizeBrand, brandAccentHex } from '../lib/brand.js';
+import { formatMoney } from '../lib/format.js';
 
 const RADIUS_KEYS = ['sharp', 'normal', 'round'];
 
@@ -194,14 +195,14 @@ export default function BrandTheme({ ctx, embedded = false }) {
           <div className="rounded-xl border border-blue-600 bg-blue-50 p-3">
             <div className="flex justify-between gap-3">
               <span className="font-medium text-slate-900">{tm('brand.pvService1')}</span>
-              <span className="font-medium text-slate-900">25 €</span>
+              <span className="font-medium text-slate-900">{formatMoney(25, ctx.business.currency)}</span>
             </div>
             <p className="mt-1 text-sm text-slate-500">{tm('brand.pvSelected')}</p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-3">
             <div className="flex justify-between gap-3">
               <span className="font-medium text-slate-900">{tm('brand.pvService2')}</span>
-              <span className="font-medium text-slate-900">40 €</span>
+              <span className="font-medium text-slate-900">{formatMoney(40, ctx.business.currency)}</span>
             </div>
             <p className="mt-1 text-sm text-slate-500">{tm('brand.pvDuration')}</p>
           </div>
@@ -238,6 +239,7 @@ export default function BrandTheme({ ctx, embedded = false }) {
           profile={media}
           emoji={form.emoji}
           name={ctx.business.name}
+          currency={ctx.business.currency}
           onClose={() => setFull(false)}
         />
       )}
