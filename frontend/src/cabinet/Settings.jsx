@@ -40,7 +40,7 @@ function toForm(d) {
   };
 }
 
-export default function Settings({ ctx }) {
+export default function Settings({ ctx, nameOnly = false }) {
   const [state, setState] = useState({ loading: true, error: null, data: null });
   const [form, setForm] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -105,73 +105,77 @@ export default function Settings({ ctx }) {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-lg font-semibold">{tm('set.title')}</h1>
+      {!nameOnly && <h1 className="text-lg font-semibold">{tm('set.title')}</h1>}
 
       <div className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-500">{tm('set.profile')}</h2>
+        {!nameOnly && <h2 className="text-sm font-semibold text-slate-500">{tm('set.profile')}</h2>}
         <Field label={tm('set.name')}>
           <Input value={form.name} maxLength={80} onChange={(e) => set({ name: e.target.value })} />
         </Field>
-        <Field label={tm('set.currency')}>
-          <Select value={form.currency} onChange={(e) => set({ currency: e.target.value })}>
-            {withCurrent(CURRENCIES, form.currency).map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={tm('set.timezone')} hint={tm('set.timezoneHint')}>
-          <Input value={data.timezone} disabled readOnly />
-        </Field>
+        {!nameOnly && (
+          <Field label={tm('set.currency')}>
+            <Select value={form.currency} onChange={(e) => set({ currency: e.target.value })}>
+              {withCurrent(CURRENCIES, form.currency).map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={tm('set.timezone')} hint={tm('set.timezoneHint')}>
+            <Input value={data.timezone} disabled readOnly />
+          </Field>
+        )}
       </div>
 
-      <div className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-500">{tm('set.rules')}</h2>
-        <Field label={tm('set.lead')} hint={tm('set.leadHint')}>
-          <Select value={form.lead} onChange={(e) => set({ lead: num(e) })}>
-            {withCurrent(LEADS, form.lead).map((v) => (
-              <option key={v} value={v}>
-                {minLabel(v)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={tm('set.horizon')}>
-          <Select value={form.hor} onChange={(e) => set({ hor: num(e) })}>
-            {withCurrent(HORIZONS, form.hor).map((v) => (
-              <option key={v} value={v}>
-                {tm('set.v.d', { n: v })}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={tm('set.step')} hint={tm('set.stepHint')}>
-          <Select value={form.step} onChange={(e) => set({ step: num(e) })}>
-            {withCurrent(STEPS, form.step).map((v) => (
-              <option key={v} value={v}>
-                {tm('set.v.min', { n: v })}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field
-          label={
-            <>
-              {tm('set.cancel')} {!data.cancel_policy_allowed && <Badge tone="blue">Pro</Badge>}
-            </>
-          }
-          hint={cancelLocked ? tm('set.cancelLocked') : tm('set.cancelHint')}
-        >
-          <Select value={form.cancel} disabled={cancelLocked} onChange={(e) => set({ cancel: num(e) })}>
-            {withCurrent(CANCELS, form.cancel).map((v) => (
-              <option key={v} value={v}>
-                {hoursLabel(v)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      </div>
+      {!nameOnly && (
+        <div className="space-y-3">
+          <h2 className="text-sm font-semibold text-slate-500">{tm('set.rules')}</h2>
+          <Field label={tm('set.lead')} hint={tm('set.leadHint')}>
+            <Select value={form.lead} onChange={(e) => set({ lead: num(e) })}>
+              {withCurrent(LEADS, form.lead).map((v) => (
+                <option key={v} value={v}>
+                  {minLabel(v)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={tm('set.horizon')}>
+            <Select value={form.hor} onChange={(e) => set({ hor: num(e) })}>
+              {withCurrent(HORIZONS, form.hor).map((v) => (
+                <option key={v} value={v}>
+                  {tm('set.v.d', { n: v })}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={tm('set.step')} hint={tm('set.stepHint')}>
+            <Select value={form.step} onChange={(e) => set({ step: num(e) })}>
+              {withCurrent(STEPS, form.step).map((v) => (
+                <option key={v} value={v}>
+                  {tm('set.v.min', { n: v })}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field
+            label={
+              <>
+                {tm('set.cancel')} {!data.cancel_policy_allowed && <Badge tone="blue">Pro</Badge>}
+              </>
+            }
+            hint={cancelLocked ? tm('set.cancelLocked') : tm('set.cancelHint')}
+          >
+            <Select value={form.cancel} disabled={cancelLocked} onChange={(e) => set({ cancel: num(e) })}>
+              {withCurrent(CANCELS, form.cancel).map((v) => (
+                <option key={v} value={v}>
+                  {hoursLabel(v)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+      )}
 
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
       <Btn className="w-full" busy={busy} disabled={!form.name.trim()} onClick={save}>
