@@ -2,6 +2,7 @@ import React from 'react';
 import Appearance from './Appearance';
 import BrandTheme from './BrandTheme';
 import AboutEdit from './AboutEdit';
+import Settings from './Settings';
 
 function Section({ title, children }) {
   return (
@@ -18,6 +19,9 @@ export default function Design({ ctx }) {
     <div className="space-y-4">
       <h1 className="text-lg font-semibold">Дизайн интерфейса</h1>
       <p className="text-sm text-slate-600">Настройте внешний вид кабинета и страницы онлайн-записи в одном месте.</p>
+      <Section title="Название бизнеса">
+        <Settings ctx={ctx} nameOnly />
+      </Section>
       <Section title="Внешний вид кабинета">
         <Appearance ctx={ctx} embedded />
       </Section>
