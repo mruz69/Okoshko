@@ -17,8 +17,8 @@ export default function Home({ business, extra, nextBooking, onServices, onBooki
       <ProfileLinks profile={profile} />
 
       {about ? (
-        <section className="rounded-2xl bg-white border border-gray-200 p-4">
-          <h2 className="text-sm font-medium text-gray-500 mb-1">{th('home.about')}</h2>
+        <section className="space-y-1">
+          <h2 className="text-sm font-medium text-gray-500">{th('home.about')}</h2>
           <p className="text-gray-900 whitespace-pre-line">{about}</p>
         </section>
       ) : null}
