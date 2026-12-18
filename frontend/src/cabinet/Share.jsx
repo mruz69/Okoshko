@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import WebApp from '@twa-dev/sdk';
 import QRCode from 'qrcode';
 import { t, clientLink, copyText, openUrl } from './lib';
 import { Btn } from './ui';
