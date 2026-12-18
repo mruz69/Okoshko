@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { tm } from './moreText';
 import { setForcedMode } from '../lib/theme.js';
 import Icon from '../components/Icon.jsx';
-import { safeImageUrl } from '../lib/safeUrl.js';
+import ProfileHeader from '../screens/ProfileHeader.jsx';
 import { formatMoney } from '../lib/format.js';
 
 export const PV = {
@@ -25,12 +25,10 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
   }, [mode]);
 
   const noteMode = mode === 'light' ? PV.noteLight : mode === 'dark' ? PV.noteDark : PV.noteAuto;
-  const cover = safeImageUrl(profile && profile.cover_url);
-  const logo = safeImageUrl(profile && profile.logo_url);
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/65 p-3" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))', paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
-      <div className="relative flex h-full max-h-[900px] w-full max-w-md flex-col overflow-hidden rounded-[2rem] border-[6px] border-slate-800 bg-white shadow-2xl" style={style} aria-label="Предпросмотр страницы записи">
+      <div className="slotly-client relative flex h-full max-h-[900px] w-full max-w-md flex-col overflow-hidden rounded-[2rem] border-[6px] border-slate-800 bg-white shadow-2xl" style={style} aria-label="Предпросмотр страницы записи">
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
           <div className="min-w-0">
             <span className="inline-flex rounded-full bg-blue-600 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">Предпросмотр</span>
@@ -42,15 +40,7 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
         </div>
 
         <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-4">
-          <div className="text-center">
-            {cover ? <img src={cover} alt="" referrerPolicy="no-referrer" className="h-28 w-full rounded-2xl object-cover" /> : null}
-            {logo ? (
-              <img src={logo} alt="" referrerPolicy="no-referrer" className={`mx-auto h-16 w-16 rounded-full border-4 border-white bg-white object-cover ${cover ? '-mt-8' : 'mb-2'}`} />
-            ) : emoji ? (
-              <div className="mb-1 text-3xl">{emoji}</div>
-            ) : null}
-            <div className="text-xl font-bold text-slate-900">{name}</div>
-          </div>
+          <ProfileHeader name={name} emoji={emoji} profile={profile} />
           <div className="rounded-xl border border-blue-600 bg-blue-50 p-3">
             <div className="flex justify-between gap-3">
               <span className="font-medium text-slate-900">{tm('brand.pvService1')}</span>
