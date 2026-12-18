@@ -27,6 +27,7 @@ export default function NewsManage({ ctx }) {
   const [askDel, setAskDel] = useState(false);
   const [mediaBusy, setMediaBusy] = useState(false);
   const [mediaError, setMediaError] = useState(null);
+  const [saved, setSaved] = useState(false);
 
   const load = useCallback(async () => {
     setList((s) => ({ ...s, loading: true, error: null }));
@@ -47,6 +48,7 @@ export default function NewsManage({ ctx }) {
     setAskDel(false);
     setMediaError(null);
     setMediaBusy(false);
+    setSaved(false);
     setForm(
       p
         ? {
@@ -62,6 +64,7 @@ export default function NewsManage({ ctx }) {
   }
 
   function set(k, v) {
+    setSaved(false);
     setForm((f) => ({ ...f, [k]: v }));
   }
 
@@ -84,6 +87,7 @@ export default function NewsManage({ ctx }) {
         is_published: form.is_published,
       });
       setForm((current) => ({ ...current, id: (saved && saved.id) || current.id, image_url: (saved && saved.image_url) || current.image_url }));
+      setSaved(true);
       await load();
     } catch (e) {
       setErr(newsErr(e));
@@ -99,6 +103,7 @@ export default function NewsManage({ ctx }) {
       const data = await prepareImage(file, 'post');
       const result = await mediaCall('upload', { business_id: ctx.business.id, kind: 'post', target_id: form.id, data });
       set('image_url', result && (result.image_url || result.url) || '');
+      setSaved(true);
       await load();
     } catch (e) {
       setMediaError(mediaErr(e));
@@ -114,6 +119,7 @@ export default function NewsManage({ ctx }) {
     try {
       await mediaCall('remove', { business_id: ctx.business.id, kind: 'post', target_id: form.id });
       set('image_url', '');
+      setSaved(true);
       await load();
     } catch (e) {
       setMediaError(mediaErr(e));
@@ -142,6 +148,7 @@ export default function NewsManage({ ctx }) {
       <div className="space-y-3">
         <h1 className="text-lg font-semibold">{form.id ? tnw('editTitle') : tnw('newTitle')}</h1>
         {err ? <Notice kind="error">{err}</Notice> : null}
+        {saved ? <p className="text-xs font-medium text-emerald-700">Новость сохранена.</p> : null}
         <FieldBox label={tnw('f.title')}>
           <input className={INPUT} maxLength={120} value={form.title} onChange={(e) => set('title', e.target.value)} />
         </FieldBox>
@@ -178,7 +185,7 @@ export default function NewsManage({ ctx }) {
           {busy ? tnw('saving') : tnw('save')}
         </Btn>
         <Btn variant="secondary" className="w-full" disabled={busy || mediaBusy} onClick={() => setForm(null)}>
-          {tnw('cancel')}
+          {form.id ? 'Закрыть' : tnw('cancel')}
         </Btn>
         {form.id ? (
           askDel ? (
