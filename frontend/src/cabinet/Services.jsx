@@ -43,7 +43,7 @@ export function ServiceForm({ service, ctx, onSave, onClose, saveLabel }) {
   };
 
   const uploadImage = async (file) => {
-    if (!savedId || mediaBusy) return;
+    if (!savedId || mediaBusy || busy) return;
     setMediaBusy(true);
     setMediaError('');
     try {
@@ -103,15 +103,15 @@ export function ServiceForm({ service, ctx, onSave, onClose, saveLabel }) {
           )}
           {savedId ? (
             <>
-              <label className={`inline-flex w-full items-center justify-center rounded-xl bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-sm ${mediaBusy ? 'pointer-events-none opacity-50' : ''}`}>
+              <label className={`inline-flex w-full items-center justify-center rounded-xl bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-sm ${mediaBusy || busy ? 'pointer-events-none opacity-50' : ''}`}>
                 {mediaBusy ? 'Загружаем…' : imageUrl ? 'Заменить изображение' : 'Загрузить с устройства'}
-                <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={mediaBusy} onChange={(e) => {
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={mediaBusy || busy} onChange={(e) => {
                   const file = e.target.files && e.target.files[0];
                   e.target.value = '';
                   if (file) uploadImage(file);
                 }} />
               </label>
-              {imageUrl ? <Btn variant="secondary" className="w-full" disabled={mediaBusy} onClick={removeImage}>Удалить изображение</Btn> : null}
+              {imageUrl ? <Btn variant="secondary" className="w-full" disabled={mediaBusy || busy} onClick={removeImage}>Удалить изображение</Btn> : null}
             </>
           ) : (
             <p className="text-xs text-slate-500">Сначала сохраните услугу, затем можно добавить изображение. JPEG, PNG или WebP, до 2 МБ.</p>
