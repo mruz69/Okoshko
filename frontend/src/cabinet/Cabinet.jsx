@@ -120,7 +120,7 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
 
       <div className="space-y-2">
         <h2 className="text-sm font-semibold text-slate-500">{t('more.link')}</h2>
-        <Share slug={b.slug} name={b.name} />
+        <Share slug={b.slug} name={b.name} ctx={ctx} />
         <Btn variant="secondary" className="w-full" onClick={() => openUrl(clientLink(b.slug))}>
           {t('more.openAsClient')}
         </Btn>
