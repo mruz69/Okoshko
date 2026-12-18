@@ -66,7 +66,7 @@ export default function NewsManage({ ctx }) {
   }
 
   async function save() {
-    if (busy) return;
+    if (busy || mediaBusy) return;
     const title = form.title.trim();
     const img = form.image_url.trim();
     const link = form.link_url.trim();
@@ -174,7 +174,7 @@ export default function NewsManage({ ctx }) {
           <input type="checkbox" className="h-5 w-5" checked={form.is_published} onChange={(e) => set('is_published', e.target.checked)} />
           {tnw('f.publish')}
         </label>
-        <Btn className="w-full" onClick={save}>
+        <Btn className="w-full" busy={busy || mediaBusy} onClick={save}>
           {busy ? tnw('saving') : tnw('save')}
         </Btn>
         <Btn variant="secondary" className="w-full" onClick={() => setForm(null)}>
