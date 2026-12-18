@@ -92,7 +92,7 @@ export default function NewsManage({ ctx }) {
   }
 
   async function uploadImage(file) {
-    if (!form || !form.id || mediaBusy) return;
+    if (!form || !form.id || mediaBusy || busy) return;
     setMediaBusy(true);
     setMediaError(null);
     try {
@@ -157,13 +157,13 @@ export default function NewsManage({ ctx }) {
             )}
             <label className={`inline-flex w-full items-center justify-center rounded-xl bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-sm ${!form.id || mediaBusy ? 'pointer-events-none opacity-50' : ''}`}>
               {mediaBusy ? tnw('f.uploading') : form.image_url ? tnw('f.replaceImage') : tnw('f.uploadImage')}
-              <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={!form.id || mediaBusy} onChange={(e) => {
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={!form.id || mediaBusy || busy} onChange={(e) => {
                 const file = e.target.files && e.target.files[0];
                 e.target.value = '';
                 if (file) uploadImage(file);
               }} />
             </label>
-            {form.image_url && form.id ? <Btn variant="secondary" className="w-full" disabled={mediaBusy} onClick={removeImage}>{tnw('f.removeImage')}</Btn> : null}
+            {form.image_url && form.id ? <Btn variant="secondary" className="w-full" disabled={mediaBusy || busy} onClick={removeImage}>{tnw('f.removeImage')}</Btn> : null}
             {mediaError ? <Notice kind="error">{mediaError}</Notice> : null}
           </div>
         </FieldBox>
