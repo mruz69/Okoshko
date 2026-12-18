@@ -109,7 +109,7 @@ export default function ColorPicker({ value, onChange, label = 'Цвет акц�
                   onClick={() => choose(preset)}
                   aria-label={preset}
                   aria-pressed={selected === (isText ? preset : readableAccent(preset))}
-                  className={`h-12 rounded-xl border-2 ${selected === readableAccent(preset) ? 'border-blue-600 ring-2 ring-blue-100' : 'border-slate-200'}`}
+                  className={`h-12 rounded-xl border-2 ${selected === (isText ? preset : readableAccent(preset)) ? 'border-blue-600 ring-2 ring-blue-100' : 'border-slate-200'}`}
                   style={{ backgroundColor: preset }}
                 />
               ))}
