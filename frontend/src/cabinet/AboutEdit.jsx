@@ -4,7 +4,7 @@ import { tab, aboutErr } from './aboutText';
 
 const MAX = 500;
 
-export default function AboutEdit({ ctx }) {
+export default function AboutEdit({ ctx, embedded = false }) {
   const [state, setState] = useState({ loading: true, error: null, saved: { about: '', visible: true } });
   const [form, setForm] = useState({ about: '', visible: true });
   const [busy, setBusy] = useState(false);
@@ -60,7 +60,7 @@ export default function AboutEdit({ ctx }) {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-lg font-semibold">{tab('title')}</h1>
+      {!embedded && <h1 className="text-lg font-semibold">{tab('title')}</h1>}
       <p className="text-sm text-slate-600">{tab('intro')}</p>
       <Field label={tab('label')} hint={`${tab('hint')} (${form.about.length}/${MAX})`}>
         <textarea
