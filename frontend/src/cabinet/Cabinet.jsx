@@ -3,6 +3,7 @@ import WebApp from '@twa-dev/sdk';
 import { t, errorText, ownerApi, todayIn, clientLink, openUrl } from './lib';
 import { Spinner, Notice, Btn, Badge } from './ui';
 import { tm } from './moreText';
+import { planLife, tpl } from './planLifeText';
 import { setTerms } from '../i18n/index.js';
 import Wizard from './Wizard';
 import { twz } from './wizardText';
@@ -50,6 +51,15 @@ function MenuRow({ title, hint, onClick }) {
 
 function More({ ctx, businesses, onSwitch, onAdd }) {
   const b = ctx.business;
+  const [planSummary, setPlanSummary] = useState(null);
+  useEffect(() => {
+    let active = true;
+    ctx.call('plan_info').then((data) => {
+      if (!active) return;
+      setPlanSummary({ plan: data.plan, life: planLife(data.plan, data.plan_expires_at) });
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [ctx.business.id]);
   const [views, setViews] = useState([]);
   const view = views.length ? views[views.length - 1] : null;
   const navigate = (next) => setViews((stack) => [...stack, next]);
@@ -103,7 +113,9 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
       <div className="space-y-1">
         <h1 className="text-lg font-semibold">{b.name}</h1>
         <div className="text-xs text-slate-500">{b.timezone} · {b.currency}</div>
-        <div className="text-xs text-slate-500">{tm('more.plan')}: <Badge tone="blue">{String(b.plan || 'free').toUpperCase()}</Badge></div>
+        <div className="text-xs text-slate-500">{tm('more.plan')}: <Badge tone="blue">{String(planSummary && planSummary.life && planSummary.life.expired ? 'free' : planSummary && planSummary.plan || b.plan || 'free').toUpperCase()}</Badge></div>
+        {planSummary && planSummary.life && !planSummary.life.expired && <div className="text-xs text-slate-500">{tpl('active', planSummary.life)}</div>}
+        {planSummary && planSummary.life && planSummary.life.expired && <div className="text-xs text-amber-700">{tpl('expired')}</div>}
       </div>
 
       <div className="space-y-2">
