@@ -107,6 +107,7 @@ function statusFor(code: string): number {
   if (code === "post_not_found" || code === "service_not_found") return 404;
   if (code === "image_too_large") return 413;
   if (code === "bad_image") return 415;
+  if (code === "internal") return 500;
   return 400;
 }
 
