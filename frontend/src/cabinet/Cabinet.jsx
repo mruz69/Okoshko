@@ -63,7 +63,7 @@ function MenuRow({ title, hint, onClick }) {
       className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm active:bg-slate-50"
       aria-label="Назад"
     >
-      <Icon name="arrow-left" size={17} />
+      <Icon name="chevron" size={17} className="rotate-180" />
       {tm('more2.back')}
     </button>
   );
