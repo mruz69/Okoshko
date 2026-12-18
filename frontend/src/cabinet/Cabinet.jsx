@@ -21,12 +21,8 @@ import NewsManage from './NewsManage';
 import Report from './Report';
 import { trp } from './reportText';
 import { tnw } from './newsText';
-import Appearance from './Appearance';
-import BrandTheme from './BrandTheme';
+import Design from './Design';
 import ProfileEdit from './ProfileEdit';
-import { tpf } from './profileText';
-import AboutEdit from './AboutEdit';
-import { tab as tab_about } from './aboutText';
 import { tdoc, openDoc } from './docLink';
 import { restoreCabinetScheme, syncCabinetTheme } from './themeSync';
 import { useTelegramBackButton } from './backNav';
@@ -95,10 +91,7 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
         {view === 'settings-plan' && <Plan ctx={ctx} />}
         {view === 'settings-templates' && <Templates ctx={ctx} />}
         {view === 'settings-integrations' && <Integrations />}
-        {view === 'appearance' && <Appearance ctx={ctx} />}
-        {view === 'brand' && <BrandTheme ctx={ctx} />}
-        {view === 'profile' && <ProfileEdit ctx={ctx} />}
-        {view === 'about' && <AboutEdit ctx={ctx} />}
+        {view === 'design' && <Design ctx={ctx} />}
         {view === 'reviews' && <ReviewsManage ctx={ctx} />}
         {view === 'news' && <NewsManage ctx={ctx} />}
       </div>
@@ -122,7 +115,7 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
       </div>
 
       <div className="space-y-2">
-        <MenuRow title={tm('more2.appearance')} hint={tm('more2.appearanceHint')} onClick={() => navigate('appearance')} />
+        <MenuRow title={tm('more2.design')} hint={tm('more2.designHint')} onClick={() => navigate('design')} />
         <MenuRow title={trc('menu.title')} hint={trc('menu.hint')} onClick={() => navigate('reviews')} />
         <MenuRow title={tnw('menu.title')} hint={tnw('menu.hint')} onClick={() => navigate('news')} />
         <MenuRow title={tm('more2.settings')} hint={tm('more2.settingsHint')} onClick={() => navigate('settings')} />
