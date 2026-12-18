@@ -113,6 +113,7 @@ export default function Settings({ ctx, nameOnly = false }) {
           <Input value={form.name} maxLength={80} onChange={(e) => set({ name: e.target.value })} />
         </Field>
         {!nameOnly && (
+          <>
           <Field label={tm('set.currency')}>
             <Select value={form.currency} onChange={(e) => set({ currency: e.target.value })}>
               {withCurrent(CURRENCIES, form.currency).map((c) => (
@@ -125,6 +126,7 @@ export default function Settings({ ctx, nameOnly = false }) {
           <Field label={tm('set.timezone')} hint={tm('set.timezoneHint')}>
             <Input value={data.timezone} disabled readOnly />
           </Field>
+          </>
         )}
       </div>
 
