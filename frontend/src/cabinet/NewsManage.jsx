@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Spinner, Notice, Btn, Badge } from './ui';
 import { tnw, newsErr, postDate } from './newsText';
+import { mediaCall, prepareImage } from './mediaApi';
+import { mediaErr } from './mediaText';
+import { safeImageUrl } from '../lib/safeUrl.js';
 
 const EMPTY = { id: null, title: '', body: '', image_url: '', link_url: '', is_published: true };
 const URL_RE = /^https:\/\/\S+$/i;
@@ -22,6 +25,8 @@ export default function NewsManage({ ctx }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const [askDel, setAskDel] = useState(false);
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const [mediaError, setMediaError] = useState(null);
 
   const load = useCallback(async () => {
     setList((s) => ({ ...s, loading: true, error: null }));
@@ -40,6 +45,8 @@ export default function NewsManage({ ctx }) {
   function openForm(p) {
     setErr(null);
     setAskDel(false);
+    setMediaError(null);
+    setMediaBusy(false);
     setForm(
       p
         ? {
@@ -68,7 +75,7 @@ export default function NewsManage({ ctx }) {
     setBusy(true);
     setErr(null);
     try {
-      await ctx.call('post_save', {
+      const saved = await ctx.call('post_save', {
         id: form.id || undefined,
         title,
         body: form.body.trim(),
@@ -76,12 +83,43 @@ export default function NewsManage({ ctx }) {
         link_url: link,
         is_published: form.is_published,
       });
-      setForm(null);
+      setForm((current) => ({ ...current, id: (saved && saved.id) || current.id, image_url: (saved && saved.image_url) || current.image_url }));
       await load();
     } catch (e) {
       setErr(newsErr(e));
     }
     setBusy(false);
+  }
+
+  async function uploadImage(file) {
+    if (!form || !form.id || mediaBusy) return;
+    setMediaBusy(true);
+    setMediaError(null);
+    try {
+      const data = await prepareImage(file, 'post');
+      const result = await mediaCall('upload', { business_id: ctx.business.id, kind: 'post', target_id: form.id, data });
+      set('image_url', result && (result.image_url || result.url) || '');
+      await load();
+    } catch (e) {
+      setMediaError(mediaErr(e));
+    } finally {
+      setMediaBusy(false);
+    }
+  }
+
+  async function removeImage() {
+    if (!form || !form.id || mediaBusy) return;
+    setMediaBusy(true);
+    setMediaError(null);
+    try {
+      await mediaCall('remove', { business_id: ctx.business.id, kind: 'post', target_id: form.id });
+      set('image_url', '');
+      await load();
+    } catch (e) {
+      setMediaError(mediaErr(e));
+    } finally {
+      setMediaBusy(false);
+    }
   }
 
   async function remove() {
@@ -110,8 +148,24 @@ export default function NewsManage({ ctx }) {
         <FieldBox label={tnw('f.body')}>
           <textarea className={INPUT} rows={6} maxLength={5000} value={form.body} onChange={(e) => set('body', e.target.value)} />
         </FieldBox>
-        <FieldBox label={tnw('f.image')} hint={tnw('f.urlHint')}>
-          <input className={INPUT} inputMode="url" autoCapitalize="none" value={form.image_url} onChange={(e) => set('image_url', e.target.value)} />
+        <FieldBox label={tnw('f.image')} hint={form.id ? tnw('f.imageHint') : tnw('f.imageSaveFirst')}>
+          <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            {safeImageUrl(form.image_url) ? (
+              <img src={safeImageUrl(form.image_url)} alt="" referrerPolicy="no-referrer" className="h-36 w-full rounded-lg object-cover" />
+            ) : (
+              <div className="flex h-24 items-center justify-center rounded-lg bg-white text-sm text-slate-400">{tnw('f.noImage')}</div>
+            )}
+            <label className={`inline-flex w-full items-center justify-center rounded-xl bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-sm ${!form.id || mediaBusy ? 'pointer-events-none opacity-50' : ''}`}>
+              {mediaBusy ? tnw('f.uploading') : form.image_url ? tnw('f.replaceImage') : tnw('f.uploadImage')}
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={!form.id || mediaBusy} onChange={(e) => {
+                const file = e.target.files && e.target.files[0];
+                e.target.value = '';
+                if (file) uploadImage(file);
+              }} />
+            </label>
+            {form.image_url && form.id ? <Btn variant="secondary" className="w-full" disabled={mediaBusy} onClick={removeImage}>{tnw('f.removeImage')}</Btn> : null}
+            {mediaError ? <Notice kind="error">{mediaError}</Notice> : null}
+          </div>
         </FieldBox>
         <FieldBox label={tnw('f.link')} hint={tnw('f.urlHint')}>
           <input className={INPUT} inputMode="url" autoCapitalize="none" value={form.link_url} onChange={(e) => set('link_url', e.target.value)} />
