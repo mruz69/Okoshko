@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Btn } from './ui';
 import { tm } from './moreText';
 import { setForcedMode } from '../lib/theme.js';
+import Icon from '../components/Icon.jsx';
 
 /* Строки предпросмотра лежат здесь, чтобы не трогать moreText.js */
 export const PV = {
@@ -12,7 +13,7 @@ export const PV = {
   noteLight: ' Режим: светлая.',
   noteDark: ' Режим: тёмная.',
   tabs: ['Главная', 'Услуги', 'Отзывы', 'Новости', 'Мои записи'],
-  icons: ['🏠', '✂️', '⭐', '📰', '📋'],
+  icons: ['home', 'bag', 'star', 'news', 'clipboard'],
   activeTab: 1,
   total: 'Выбрано: 1 · 25 €',
 };
@@ -75,7 +76,7 @@ export default function BrandPreview({ style, emoji, name, profile, mode, onClos
       <div className="flex border-t border-slate-200 bg-white" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         {PV.tabs.map((label, i) => (
           <div key={label} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${i === PV.activeTab ? 'font-semibold text-blue-600' : 'text-slate-500'}`}>
-            <span className="text-lg leading-none">{PV.icons[i]}</span>
+            <Icon name={PV.icons[i]} size={20} />
             <span>{label}</span>
           </div>
         ))}
