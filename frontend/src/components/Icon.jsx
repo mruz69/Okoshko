@@ -13,6 +13,7 @@ const PATHS = {
   chart: <><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/></>,
   more: <><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></>,
   chevron: <path d="m9 18 6-6-6-6"/>,
+  image: <><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></>,
 };
 export default function Icon({ name, size = 20, className = '', strokeWidth = 1.8 }) {
   return (
