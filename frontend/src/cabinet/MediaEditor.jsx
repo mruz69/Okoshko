@@ -2,22 +2,24 @@ import React, { useEffect, useState } from 'react';
 import { Spinner, Notice, Btn } from './ui';
 import { tmd, mediaErr } from './mediaText';
 import { mediaCall, prepareImage } from './mediaApi';
+import { safeImageUrl } from '../lib/safeUrl.js';
 
 function Slot({ kind, url, busy, onPick, onRemove }) {
   const round = kind === 'logo';
   const size = round ? 'h-16 w-16 rounded-full' : 'h-16 w-32 rounded-xl';
+  const imageUrl = safeImageUrl(url);
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-medium text-slate-700">{tmd(kind)}</h3>
       <div className="flex items-center gap-3">
-        {url ? (
-          <img src={url} alt="" className={`${size} object-cover`} />
+        {imageUrl ? (
+          <img src={imageUrl} alt="" referrerPolicy="no-referrer" className={`${size} object-cover`} />
         ) : (
           <div className={`flex items-center justify-center bg-slate-100 text-slate-400 ${size}`}>🖼</div>
         )}
         <div className="flex flex-col gap-2">
           <label className={`inline-flex items-center justify-center rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-900 ${busy ? 'pointer-events-none opacity-50' : ''}`}>
-            {busy ? tmd('uploading') : url ? tmd('replace') : tmd('choose')}
+            {busy ? tmd('uploading') : imageUrl ? tmd('replace') : tmd('choose')}
             <input
               type="file"
               accept="image/*"
@@ -30,7 +32,7 @@ function Slot({ kind, url, busy, onPick, onRemove }) {
               }}
             />
           </label>
-          {url ? (
+          {imageUrl ? (
             <Btn variant="secondary" disabled={busy} onClick={onRemove}>
               {tmd('remove')}
             </Btn>
