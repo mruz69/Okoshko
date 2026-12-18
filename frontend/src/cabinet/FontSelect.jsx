@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FONTS, GOOGLE_FONTS, loadFont } from '../lib/brand.js';
 import { tm } from './moreText';
 
@@ -11,6 +11,9 @@ const NAMES = {
 
 export default function FontSelect({ value, onChange, disabled = false }) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (GOOGLE_FONTS[value]) loadFont(value);
+  }, [value]);
   const currentName = NAMES[value] || tm('brand.font.' + value);
 
   const choose = (key) => {
