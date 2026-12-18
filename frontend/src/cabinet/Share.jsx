@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import { t, clientLink, copyText, openUrl } from './lib';
 import { Btn } from './ui';
 import { safeImageUrl } from '../lib/safeUrl.js';
+import { normalizeBrand, brandAccentHex } from '../lib/brand.js';
 
 const TEMPLATES = [
   { id: 'classic', label: 'Классический' },
@@ -67,6 +68,7 @@ export default function Share({ slug, name, ctx }) {
   const [open, setOpen] = useState(false);
   const [template, setTemplate] = useState('classic');
   const [logoUrl, setLogoUrl] = useState(null);
+  const [brandColor, setBrandColor] = useState('#38536b');
   const [qrError, setQrError] = useState(null);
   const [downloadMessage, setDownloadMessage] = useState('');
 
@@ -76,18 +78,21 @@ export default function Share({ slug, name, ctx }) {
       ctx.call('profile_get').then((d) => {
         if (active) setLogoUrl(safeImageUrl(d && d.profile && d.profile.logo_url));
       }).catch(() => {});
+      ctx.call('brand_get').then((d) => {
+        if (active) setBrandColor(brandAccentHex(normalizeBrand(d && d.theme)));
+      }).catch(() => {});
     }
     return () => { active = false; };
   }, []);
 
   const qrData = useMemo(() => {
     try {
-      const svg = makeQrSvg(link, name, template, '#38536b', logoUrl);
+      const svg = makeQrSvg(link, name, template, brandColor, logoUrl);
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     } catch (e) {
       return null;
     }
-  }, [link, name, template, logoUrl]);
+  }, [link, name, template, brandColor, logoUrl]);
 
   const copy = async () => {
     setCopied(await copyText(link));
@@ -120,7 +125,7 @@ export default function Share({ slug, name, ctx }) {
         </Btn>
         <Btn onClick={share}>{t('share.send')}</Btn>
       </div>
-      <Btn variant="secondary" className="w-full" onClick={() => { setOpen(true); setDownloadMessage(''); }}>
+      <Btn variant="secondary" className="w-full" onClick={() => { setOpen(true); setDownloadMessage(''); setQrError(null); }}>
         Получить QR-код
       </Btn>
 
