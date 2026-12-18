@@ -12,7 +12,8 @@ export default function Tabs({ items, tab, onTab }) {
           key={it.key}
           type="button"
           onClick={() => onTab(it.key)}
-          aria-current={it.key === tab ? 'page' : undefined}\n          aria-label={it.label}
+          aria-current={it.key === tab ? 'page' : undefined}
+          aria-label={it.label}
           className={
             'flex-1 min-w-0 min-h-[56px] flex flex-col items-center justify-center gap-1 px-0.5 py-2 text-[11px] leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset ' +
             (it.key === tab ? 'text-blue-700 font-semibold' : 'text-gray-500')
