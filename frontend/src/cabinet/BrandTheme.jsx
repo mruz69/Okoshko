@@ -6,7 +6,7 @@ import ColorPicker from './ColorPicker';
 import BrandPreview, { PV } from './BrandPreview';
 import MediaEditor from './MediaEditor';
 import { SCHEMES, accentVars, isHex, readableAccent } from '../lib/accent.js';
-import { DEFAULT_BRAND, RADII, FONTS, MODES, normalizeBrand, brandAccentHex } from '../lib/brand.js';
+import { DEFAULT_BRAND, RADII, FONTS, MODES, normalizeBrand, brandAccentHex, brandTextColor } from '../lib/brand.js';
 import { formatMoney } from '../lib/format.js';
 
 const RADIUS_KEYS = ['sharp', 'normal', 'round'];
@@ -85,6 +85,7 @@ export default function BrandTheme({ ctx, embedded = false }) {
   const rawHex = form.scheme === 'custom' ? form.accent : (SCHEMES.find((s) => s.id === form.scheme) || SCHEMES[0]).hex;
   const hex = brandAccentHex(form);
   const darkened = isHex(rawHex) && readableAccent(rawHex) !== rawHex.toLowerCase();
+  const textAdjusted = !!form.text && brandTextColor(form, dark) !== form.text.toLowerCase();
   /* Режим бизнеса: предпросмотры показывают его, а не режим устройства */
   const pageDark = document.documentElement.classList.contains('dark');
   const dark = form.mode === 'dark' ? true : form.mode === 'light' ? false : pageDark;
@@ -95,6 +96,8 @@ export default function BrandTheme({ ctx, embedded = false }) {
     '--r-lg': r[0],
     '--r-xl': r[1],
     '--r-2xl': r[2],
+    '--brand-text-light': brandTextColor(form, false),
+    '--brand-text-dark': brandTextColor(form, true),
     fontFamily: FONTS[form.font],
   };
 
@@ -148,6 +151,11 @@ export default function BrandTheme({ ctx, embedded = false }) {
           </div>
           <ColorPicker value={form.scheme === 'custom' ? form.accent : rawHex} onChange={pickCustom} label={tm('brand.custom')} />
           {darkened && <p className="text-xs text-slate-500">{tm('brand.darkened')}</p>}
+          <div className="space-y-2 pt-2">
+            <h3 className="text-sm font-semibold text-slate-700">Цвет текста</h3>
+            <ColorPicker kind="text" value={form.text || '#111827'} onChange={(value) => set({ text: value })} label="Цвет текста" />
+            {textAdjusted && <p className="text-xs text-amber-700">Для текущей темы цвет автоматически заменяется на контрастный, чтобы сохранить читаемость.</p>}
+          </div>
         </div>
 
         <div className="space-y-2">
@@ -187,7 +195,7 @@ export default function BrandTheme({ ctx, embedded = false }) {
 
       <div className="space-y-2">
         <h2 className="text-sm font-semibold text-slate-500">{tm('brand.preview')}</h2>
-        <div className={`space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 ${modeClass}`} style={previewStyle}>
+        <div className={`slotly-client space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 ${modeClass}`} style={previewStyle}>
           <div className="text-lg font-bold text-slate-900">
             {form.emoji ? form.emoji + ' ' : ''}
             {ctx.business.name}
