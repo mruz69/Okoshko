@@ -11,7 +11,7 @@
 3. [x] Добавить `services.image_url`, действие `service_image_set` и клиентскую обёртку `client_act_public_business2`, не меняя `get_public_business`.
 4. [x] В `NewsManage` добавить загрузку с устройства, миниатюру и удаление; старые внешние URL новостей сохраняются, пока их не заменят.
 5. [x] В форме услуги добавить загрузку, миниатюру и удаление; в клиентском каталоге показывать изображение или заглушку.
-6. [ ] Проверить реальные upload/replace/remove сценарии в Telegram, запрет чужих путей и лимит 2 МБ; затем Preview build и Production deploy.
+6. [ ] GitHub Actions build прошёл. Осталось проверить upload/replace/remove в Telegram, запрет чужих путей и лимит 2 МБ; затем создать Vercel Preview и Production deploy после сброса дневного лимита.
 
 ## Ограничения
 
