@@ -13,7 +13,7 @@ export const PV = {
   noteLight: ' Режим: светлая.',
   noteDark: ' Режим: тёмная.',
   tabs: ['Главная', 'Услуги', 'Отзывы', 'Новости', 'Мои записи'],
-  icons: ['home', 'bag', 'star', 'news', 'clipboard'],
+  icons: ['home', 'scissors', 'star', 'news', 'clipboard'],
   activeTab: 1,
   total: 'Выбрано: 1 · 25 €',
 };
