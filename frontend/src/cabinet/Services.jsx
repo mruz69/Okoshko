@@ -26,6 +26,7 @@ export function ServiceForm({ service, ctx, onSave, onClose, saveLabel }) {
   const bufs = BUFFERS.includes(Number(buf)) ? BUFFERS : [...BUFFERS, Number(buf)].sort((a, b) => a - b);
 
   const submit = async () => {
+    if (busy || mediaBusy) return;
     if (!title.trim()) return setErr(t('err.title_required'));
     if (price !== '' && (!Number.isFinite(Number(price)) || Number(price) < 0)) return setErr(t('err.invalid_price'));
     setBusy(true);
@@ -120,7 +121,7 @@ export function ServiceForm({ service, ctx, onSave, onClose, saveLabel }) {
       </Field>
       {err && <Notice kind="error">{err}</Notice>}
       <div className="flex gap-2 pt-1">
-        {onClose && <Btn variant="secondary" className="flex-1" onClick={onClose}>{t('common.cancel')}</Btn>}
+        {onClose && <Btn variant="secondary" className="flex-1" disabled={busy || mediaBusy} onClick={onClose}>{t('common.cancel')}</Btn>}
         <Btn className="flex-1" busy={busy || mediaBusy} onClick={submit}>{saveLabel || t('common.save')}</Btn>
       </div>
     </div>
