@@ -5,6 +5,7 @@ const PRESETS = [
   '#38536b', '#3f6474', '#526b61', '#6b5b73',
   '#78595a', '#6c6255', '#465569', '#5c6672',
 ];
+const TEXT_PRESETS = ['#111827', '#334155', '#64748b', '#94a3b8', '#cbd5e1', '#f8fafc'];
 
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 
@@ -34,9 +35,13 @@ function hslToHex(h, s, l) {
   return '#' + rgb.map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
 }
 
-export default function ColorPicker({ value, onChange, label = 'Цвет акцента', disabled = false }) {
+export default function ColorPicker({ value, onChange, label = 'Цвет акцента', disabled = false, kind = 'accent' }) {
   const [open, setOpen] = useState(false);
   const [hex, setHex] = useState(isHex(value) ? value.toLowerCase() : PRESETS[0]);
+  const isText = kind === 'text';
+  const palette = isText ? [...TEXT_PRESETS, ...PRESETS] : PRESETS;
+  const minBrightness = isText ? 8 : 24;
+  const maxBrightness = isText ? 92 : 48;
   const [hue, setHue] = useState(210);
   const [brightness, setBrightness] = useState(34);
 
@@ -46,20 +51,20 @@ export default function ColorPicker({ value, onChange, label = 'Цвет акц�
       setHex(next);
       const [h, , l] = hexToHsl(next);
       setHue(Math.round(h));
-      setBrightness(clamp(Math.round(l), 24, 48));
+      setBrightness(clamp(Math.round(l), minBrightness, maxBrightness));
     }
   }, [value]);
 
-  const selected = isHex(hex) ? readableAccent(hex) : PRESETS[0];
-  const preview = useMemo(() => hslToHex(hue, 42, brightness), [hue, brightness]);
+  const selected = isHex(hex) ? (isText ? hex : readableAccent(hex)) : PRESETS[0];
+  const preview = useMemo(() => hslToHex(hue, isText ? 32 : 42, brightness), [hue, brightness, isText]);
 
   const choose = (next) => {
     if (!isHex(next)) return;
-    const safe = readableAccent(next.toLowerCase());
+    const safe = isText ? next.toLowerCase() : readableAccent(next.toLowerCase());
     setHex(safe);
     const [h, , l] = hexToHsl(safe);
     setHue(Math.round(h));
-    setBrightness(clamp(Math.round(l), 24, 48));
+    setBrightness(clamp(Math.round(l), minBrightness, maxBrightness));
     onChange(safe);
   };
 
@@ -97,13 +102,13 @@ export default function ColorPicker({ value, onChange, label = 'Цвет акц�
             </div>
 
             <div className="grid grid-cols-4 gap-3">
-              {PRESETS.map((preset) => (
+              {palette.map((preset) => (
                 <button
                   key={preset}
                   type="button"
                   onClick={() => choose(preset)}
                   aria-label={preset}
-                  aria-pressed={selected === readableAccent(preset)}
+                  aria-pressed={selected === (isText ? preset : readableAccent(preset))}
                   className={`h-12 rounded-xl border-2 ${selected === readableAccent(preset) ? 'border-blue-600 ring-2 ring-blue-100' : 'border-slate-200'}`}
                   style={{ backgroundColor: preset }}
                 />
@@ -118,19 +123,19 @@ export default function ColorPicker({ value, onChange, label = 'Цвет акц�
               <input id="slotly-color-hue" type="range" min="0" max="359" value={hue} onChange={(e) => {
                 const nextHue = Number(e.target.value);
                 setHue(nextHue);
-                choose(hslToHex(nextHue, 42, brightness));
+                choose(hslToHex(nextHue, isText ? 32 : 42, brightness));
               }} className="w-full accent-slate-600" />
               <div className="flex items-center justify-between">
                 <label htmlFor="slotly-color-brightness" className="text-sm font-medium text-slate-700">Яркость</label>
                 <span className="text-xs tabular-nums text-slate-500">{brightness}%</span>
               </div>
-              <input id="slotly-color-brightness" type="range" min="24" max="48" value={brightness} onChange={(e) => {
+              <input id="slotly-color-brightness" type="range" min={minBrightness} max={maxBrightness} value={brightness} onChange={(e) => {
                 const nextBrightness = Number(e.target.value);
                 setBrightness(nextBrightness);
-                choose(hslToHex(hue, 42, nextBrightness));
+                choose(hslToHex(hue, isText ? 32 : 42, nextBrightness));
               }} className="w-full accent-slate-600" />
               <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-3">
-                <span className="h-10 w-10 rounded-full" style={{ backgroundColor: readableAccent(preview) }} />
+                <span className="h-10 w-10 rounded-full" style={{ backgroundColor: isText ? preview : readableAccent(preview) }} />
                 <div className="min-w-0 flex-1">
                   <label htmlFor="slotly-color-hex" className="block text-xs text-slate-500">HEX</label>
                   <input id="slotly-color-hex" value={hex} maxLength={7} onChange={(e) => {
