@@ -79,6 +79,7 @@ export async function prepareImage(file, kind) {
   canvas.width = w;
   canvas.height = h;
   const g = canvas.getContext('2d');
+  if (!g) throw new Error('bad_image');
   if (kind === 'cover') {
     g.fillStyle = '#ffffff';
     g.fillRect(0, 0, w, h);
