@@ -82,7 +82,6 @@ export default function Share({ slug, name, ctx }) {
 
   const qrData = useMemo(() => {
     try {
-      setQrError(null);
       const svg = makeQrSvg(link, name, template, '#38536b', logoUrl);
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     } catch (e) {
