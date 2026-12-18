@@ -415,8 +415,8 @@ export default function App() {
         { key: 'bookings', icon: 'clipboard', label: bookingsLabel },
       ]
     : [
-        { key: 'home', icon: '🏠', label: t('tabs.home') },
-        { key: 'bookings', icon: '📋', label: bookingsLabel },
+        { key: 'home', icon: 'home', label: t('tabs.home') },
+        { key: 'bookings', icon: 'clipboard', label: bookingsLabel },
       ];
 
   /* Панель вкладок скрыта внутри записи (время, подтверждение, «Вы записаны»),
