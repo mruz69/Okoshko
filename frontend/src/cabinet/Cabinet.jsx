@@ -29,6 +29,7 @@ import AboutEdit from './AboutEdit';
 import { tab as tab_about } from './aboutText';
 import { tdoc, openDoc } from './docLink';
 import { restoreCabinetScheme, syncCabinetTheme } from './themeSync';
+import { useTelegramBackButton } from './backNav';
 import Icon from '../components/Icon.jsx';
 
 /* Цвет кабинета из памяти устройства: ставим до первого показа экранов */
@@ -53,50 +54,65 @@ function MenuRow({ title, hint, onClick }) {
 
 function More({ ctx, businesses, onSwitch, onAdd }) {
   const b = ctx.business;
-  const [view, setView] = useState(null);
+  const [views, setViews] = useState([]);
+  const view = views.length ? views[views.length - 1] : null;
+  const navigate = (next) => setViews((stack) => [...stack, next]);
+  const back = useCallback(() => setViews((stack) => stack.slice(0, -1)), []);
+
+  useTelegramBackButton(!!view, back);
+
+  const backButton = (
+    <button
+      type="button"
+      onClick={back}
+      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm active:bg-slate-50"
+      aria-label="Назад"
+    >
+      <Icon name="chevron" size={17} className="rotate-180" />
+      {tm('more2.back')}
+    </button>
+  );
 
   if (view) {
     return (
-      <div className="space-y-3">
-        <Btn variant="ghost" onClick={() => setView(null)}>
-          {tm('more2.back')}
-        </Btn>
-        {view === 'settings' && <Settings ctx={ctx} />}
+      <div className="space-y-4">
+        {backButton}
+        {view === 'settings' && (
+          <>
+            <h1 className="text-lg font-semibold">{tm('more2.settings')}</h1>
+            <div className="space-y-2">
+              <MenuRow title={tm('settings.main')} hint={tm('settings.mainHint')} onClick={() => navigate('settings-main')} />
+              <MenuRow title={tm('settings.contacts')} hint={tm('settings.contactsHint')} onClick={() => navigate('settings-contacts')} />
+              <MenuRow title={tm('more2.plan')} hint={tm('more2.planHint')} onClick={() => navigate('settings-plan')} />
+              <MenuRow title={tm('more2.templates')} hint={tm('more2.templatesHint')} onClick={() => navigate('settings-templates')} />
+              <MenuRow title={tm('more2.integrations')} hint={tm('more2.integrationsHint')} onClick={() => navigate('settings-integrations')} />
+              <MenuRow title={tdoc('doc.title')} hint={tdoc('doc.hint')} onClick={openDoc} />
+            </div>
+          </>
+        )}
+        {view === 'settings-main' && <Settings ctx={ctx} />}
+        {view === 'settings-contacts' && <ProfileEdit ctx={ctx} />}
+        {view === 'settings-plan' && <Plan ctx={ctx} />}
+        {view === 'settings-templates' && <Templates ctx={ctx} />}
+        {view === 'settings-integrations' && <Integrations />}
         {view === 'appearance' && <Appearance ctx={ctx} />}
         {view === 'brand' && <BrandTheme ctx={ctx} />}
         {view === 'profile' && <ProfileEdit ctx={ctx} />}
         {view === 'about' && <AboutEdit ctx={ctx} />}
-        {view === 'templates' && <Templates ctx={ctx} />}
         {view === 'reviews' && <ReviewsManage ctx={ctx} />}
         {view === 'news' && <NewsManage ctx={ctx} />}
-        {view === 'plan' && <Plan ctx={ctx} />}
-        {view === 'integrations' && <Integrations />}
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <h1 className="text-lg font-semibold">{b.name}</h1>
-      <div className="space-y-2">
-        <MenuRow title={tm('more2.settings')} hint={tm('more2.settingsHint')} onClick={() => setView('settings')} />
-        <MenuRow title={tm('more2.appearance')} hint={tm('more2.appearanceHint')} onClick={() => setView('appearance')} />
-        <MenuRow title={tm('more2.brand')} hint={tm('more2.brandHint')} onClick={() => setView('brand')} />
-        <MenuRow title={tpf('menu.title')} hint={tpf('menu.hint')} onClick={() => setView('profile')} />
-        <MenuRow title={tab_about('menu.title')} hint={tab_about('menu.hint')} onClick={() => setView('about')} />
-        <MenuRow title={tm('more2.templates')} hint={tm('more2.templatesHint')} onClick={() => setView('templates')} />
-        <MenuRow title={trc('menu.title')} hint={trc('menu.hint')} onClick={() => setView('reviews')} />
-        <MenuRow title={tnw('menu.title')} hint={tnw('menu.hint')} onClick={() => setView('news')} />
-        <MenuRow title={tm('more2.plan')} hint={tm('more2.planHint')} onClick={() => setView('plan')} />
-        <MenuRow title={tm('more2.integrations')} hint={tm('more2.integrationsHint')} onClick={() => setView('integrations')} />
-        <MenuRow title={tdoc('doc.title')} hint={tdoc('doc.hint')} onClick={openDoc} />
-        {!hasReport(b) && (
-          <div className="rounded-xl bg-slate-50 p-3">
-            <span className="block text-sm font-medium text-slate-900">{trp('tab')}</span>
-            <span className="block text-xs text-slate-500">{trp('locked')}</span>
-          </div>
-        )}
+      <div className="space-y-1">
+        <h1 className="text-lg font-semibold">{b.name}</h1>
+        <div className="text-xs text-slate-500">{b.timezone} · {b.currency}</div>
+        <div className="text-xs text-slate-500">{tm('more.plan')}: <Badge tone="blue">{String(b.plan || 'free').toUpperCase()}</Badge></div>
       </div>
+
       <div className="space-y-2">
         <h2 className="text-sm font-semibold text-slate-500">{t('more.link')}</h2>
         <Share slug={b.slug} name={b.name} />
@@ -104,17 +120,14 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
           {t('more.openAsClient')}
         </Btn>
       </div>
-      <div className="space-y-1 rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
-        <div>
-          {t('more.timezone')}: {b.timezone}
-        </div>
-        <div>
-          {t('more.currency')}: {b.currency}
-        </div>
-        <div>
-          {t('more.plan')}: <Badge tone="blue">{String(b.plan || 'free').toUpperCase()}</Badge>
-        </div>
+
+      <div className="space-y-2">
+        <MenuRow title={tm('more2.appearance')} hint={tm('more2.appearanceHint')} onClick={() => navigate('appearance')} />
+        <MenuRow title={trc('menu.title')} hint={trc('menu.hint')} onClick={() => navigate('reviews')} />
+        <MenuRow title={tnw('menu.title')} hint={tnw('menu.hint')} onClick={() => navigate('news')} />
+        <MenuRow title={tm('more2.settings')} hint={tm('more2.settingsHint')} onClick={() => navigate('settings')} />
       </div>
+
       <MenuRow title={twz('add.title')} hint={twz('add.hint')} onClick={onAdd} />
       {businesses.length > 1 && (
         <div className="space-y-2">

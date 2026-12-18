@@ -18,6 +18,10 @@ const ru = {
   'more2.back': '← Назад',
   'more2.retry': 'Повторить',
 
+  'settings.main': 'Основное',
+  'settings.mainHint': 'Валюта, часовой пояс и правила записи',
+  'settings.contacts': 'Контактные данные',
+  'settings.contactsHint': 'Телефон, адрес и ссылки для клиентов',
   'set.title': 'Настройки',
   'set.profile': 'Профиль бизнеса',
   'set.name': 'Название',
