@@ -142,7 +142,7 @@ function sniffImage(bytes: Uint8Array): { mime: string; ext: string } | null {
   return null;
 }
 
-function pathOf(url: unknown, businessId: string): string | null {
+function pathOf(url: unknown, businessId: string, kind: string, targetId: string | null): string | null {
   if (typeof url !== "string" || !url) return null;
   try {
     const parsed = new URL(url);
@@ -153,8 +153,11 @@ function pathOf(url: unknown, businessId: string): string | null {
     const rawPath = parsed.pathname.slice(index + marker.length);
     const path = decodeURIComponent(rawPath);
     const segments = path.split("/");
+    const expectedPrefix = kind === "logo" || kind === "cover"
+      ? businessId + "/" + kind + "-"
+      : businessId + "/" + kind + "/" + String(targetId ?? "") + "/";
     if (
-      !path.startsWith(businessId + "/") ||
+      !path.startsWith(expectedPrefix) ||
       segments.length < 2 ||
       segments.some((part) => !part || part === "." || part === "..")
     ) return null;
@@ -249,7 +252,7 @@ Deno.serve(async (req: Request) => {
     return reply({ ok: false, error: code }, statusFor(code));
   }
 
-  const oldPath = pathOf(prepared?.old_url, businessId);
+  const oldPath = pathOf(prepared?.old_url, businessId, kind, targetId);
 
   if (action === "remove") {
     const { data: attached, error: attachError } = await attach(user.id, businessId, kind, targetId, null);
