@@ -9,7 +9,7 @@ import { applyCabinetTheme, getCabinetTheme } from './themeSync';
 
 const MODES = ['auto', 'light', 'dark'];
 
-export default function Appearance({ ctx }) {
+export default function Appearance({ ctx, embedded = false }) {
   const [mode, setMode] = useState(getThemeMode());
   const [theme, setTheme] = useState(getCabinetTheme());
   const [allowed, setAllowed] = useState(false);
@@ -74,7 +74,7 @@ export default function Appearance({ ctx }) {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-lg font-semibold">{tm('app.title')}</h1>
+      {!embedded && <h1 className="text-lg font-semibold">{tm('app.title')}</h1>}
 
       <div className="space-y-2">
         <h2 className="text-sm font-semibold text-slate-500">{tm('app.mode')}</h2>
