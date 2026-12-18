@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import WebApp from '@twa-dev/sdk';
 import { trn, newsDate, newsShort, NEWS_CUT } from '../i18n/news.js';
+import { safeHttpsUrl, safeImageUrl } from '../lib/safeUrl.js';
 
-function openLink(url) {
+function openLink(value) {
+  const url = safeHttpsUrl(value);
+  if (!url) return;
   try {
     WebApp.openLink(url);
   } catch (e) {
-    window.open(url, '_blank', 'noopener');
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 }
 
@@ -16,14 +19,17 @@ function Post({ post }) {
   const body = (post.body || '').trim();
   const long = body.length > NEWS_CUT;
   const shown = long && !open ? newsShort(body) : body;
+  const imageUrl = safeImageUrl(post.image_url);
+  const linkUrl = safeHttpsUrl(post.link_url);
 
   return (
     <article className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-      {post.image_url && imgOk && (
+      {imageUrl && imgOk && (
         <img
-          src={post.image_url}
+          src={imageUrl}
           alt=""
           loading="lazy"
+          referrerPolicy="no-referrer"
           onError={() => setImgOk(false)}
           className="max-h-64 w-full bg-gray-100 object-cover"
         />
@@ -45,10 +51,10 @@ function Post({ post }) {
             {open ? trn('less') : trn('more')}
           </button>
         )}
-        {post.link_url && (
+        {linkUrl && (
           <button
             type="button"
-            onClick={() => openLink(post.link_url)}
+            onClick={() => openLink(linkUrl)}
             className="mt-3 block w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white"
           >
             {trn('link')}
