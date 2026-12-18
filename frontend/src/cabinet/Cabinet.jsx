@@ -47,7 +47,12 @@ function MenuRow({ title, hint, onClick }) {
         <span className="block text-sm font-medium text-slate-900">{title}</span>
         <span className="block text-xs text-slate-500">{hint}</span>
       </span>
-      <span className="textfunction More({ ctx, businesses, onSwitch, onAdd }) {
+      <span className="text-xl text-slate-400">›</span>
+    </button>
+  );
+}
+
+function More({ ctx, businesses, onSwitch, onAdd }) {
   const b = ctx.business;
   const [views, setViews] = useState([]);
   const view = views.length ? views[views.length - 1] : null;
