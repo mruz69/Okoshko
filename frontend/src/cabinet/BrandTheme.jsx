@@ -37,7 +37,7 @@ function Choice({ on, onClick, children, style }) {
   );
 }
 
-export default function BrandTheme({ ctx }) {
+export default function BrandTheme({ ctx, embedded = false }) {
   const [state, setState] = useState({ loading: true, error: null, allowed: false, saved: null });
   const [form, setForm] = useState(DEFAULT_BRAND);
   const [hexText, setHexText] = useState('');
@@ -121,7 +121,7 @@ export default function BrandTheme({ ctx }) {
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-2">
-        <h1 className="text-lg font-semibold">{tm('brand.title')}</h1>
+        {!embedded && <h1 className="text-lg font-semibold">{tm('brand.title')}</h1>}
         {!allowed && <Badge tone="blue">Pro</Badge>}
       </div>
       {!allowed ? <Notice>{tm('brand.locked')}</Notice> : <p className="text-sm text-slate-600">{tm('brand.intro')}</p>}
