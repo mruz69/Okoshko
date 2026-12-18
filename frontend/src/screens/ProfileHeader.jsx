@@ -2,13 +2,14 @@ import { useState } from 'react';
 import WebApp from '@twa-dev/sdk';
 import { tc } from '../i18n/contacts.js';
 import Icon from '../components/Icon.jsx';
+import { safeHttpsUrl, safeImageUrl } from '../lib/safeUrl.js';
 
 /* Шапка главной: обложка, логотип (или эмодзи), название. Картинка, которая не загрузилась, скрывается. */
 export default function ProfileHeader({ name, emoji, profile }) {
   const [coverBad, setCoverBad] = useState(false);
   const [logoBad, setLogoBad] = useState(false);
-  const cover = profile && profile.cover_url && !coverBad ? profile.cover_url : null;
-  const logo = profile && profile.logo_url && !logoBad ? profile.logo_url : null;
+  const cover = profile && !coverBad ? safeImageUrl(profile.cover_url) : null;
+  const logo = profile && !logoBad ? safeImageUrl(profile.logo_url) : null;
 
   return (
     <header className="text-center">
@@ -37,11 +38,13 @@ export default function ProfileHeader({ name, emoji, profile }) {
   );
 }
 
-function openExternal(url) {
+function openExternal(value) {
+  const url = safeHttpsUrl(value);
+  if (!url) return;
   try {
     WebApp.openLink(url);
   } catch (e) {
-    window.open(url, '_blank');
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 }
 
