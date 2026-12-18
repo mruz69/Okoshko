@@ -4,6 +4,7 @@ import { tm } from './moreText';
 import { setForcedMode } from '../lib/theme.js';
 import Icon from '../components/Icon.jsx';
 import { safeImageUrl } from '../lib/safeUrl.js';
+import { formatMoney } from '../lib/format.js';
 
 /* Строки предпросмотра лежат здесь, чтобы не трогать moreText.js */
 export const PV = {
@@ -16,11 +17,11 @@ export const PV = {
   tabs: ['Главная', 'Услуги', 'Отзывы', 'Новости', 'Мои записи'],
   icons: ['home', 'scissors', 'star', 'news', 'clipboard'],
   activeTab: 1,
-  total: 'Выбрано: 1 · 25 €',
+  total: 'Выбрано: 1',
 };
 
 /* Клиентский вид на весь экран. style приходит из BrandTheme (цвета, скругления, шрифт). */
-export default function BrandPreview({ style, emoji, name, profile, mode, onClose }) {
+export default function BrandPreview({ style, emoji, name, profile, mode, currency, onClose }) {
   /* Пока предпросмотр открыт, режим бизнеса действует на весь экран; при закрытии возвращается личный */
   useEffect(() => {
     setForcedMode(mode === 'light' || mode === 'dark' ? mode : null);
@@ -54,14 +55,14 @@ export default function BrandPreview({ style, emoji, name, profile, mode, onClos
         <div className="rounded-xl border border-blue-600 bg-blue-50 p-3">
           <div className="flex justify-between gap-3">
             <span className="font-medium text-slate-900">{tm('brand.pvService1')}</span>
-            <span className="font-medium text-slate-900">25 €</span>
+            <span className="font-medium text-slate-900">{formatMoney(25, currency)}</span>
           </div>
           <p className="mt-1 text-sm text-slate-500">{tm('brand.pvSelected')}</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-3">
           <div className="flex justify-between gap-3">
             <span className="font-medium text-slate-900">{tm('brand.pvService2')}</span>
-            <span className="font-medium text-slate-900">40 €</span>
+            <span className="font-medium text-slate-900">{formatMoney(40, currency)}</span>
           </div>
           <p className="mt-1 text-sm text-slate-500">{tm('brand.pvDuration')}</p>
         </div>
@@ -69,7 +70,7 @@ export default function BrandPreview({ style, emoji, name, profile, mode, onClos
 
       <div className="space-y-2 border-t border-slate-200 bg-white p-3">
         <div className="flex items-center justify-between text-sm text-slate-700">
-          <span>{PV.total}</span>
+          <span>{PV.total} · {formatMoney(25, currency)}</span>
         </div>
         <div className="w-full rounded-xl bg-blue-600 px-4 py-3 text-center font-medium text-white">{tm('brand.pvButton')}</div>
       </div>
