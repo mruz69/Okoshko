@@ -52,9 +52,9 @@ function openExternal(value) {
 export function ProfileLinks({ profile }) {
   const p = profile || {};
   const items = [];
-  const phone = String(p.phone || '').replace(/[^+\\d]/g, '');
+  const phone = String(p.phone || '').replace(/[^+\d]/g, '');
   const instagram = String(p.instagram || '').trim().replace(/^@/, '');
-  if (phone && /^\\+?\\d{3,20}$/.test(phone)) items.push({ key: 'call', icon: 'phone', href: 'tel:' + phone });
+  if (phone && /^\+?\d{3,20}$/.test(phone)) items.push({ key: 'call', icon: 'phone', href: 'tel:' + phone });
   if (/^[A-Za-z0-9._]{1,30}$/.test(instagram)) items.push({ key: 'instagram', icon: 'instagram', url: 'https://instagram.com/' + instagram });
   const mapUrl = safeHttpsUrl(p.map_url);
   if (mapUrl) items.push({ key: 'map', icon: 'pin', url: mapUrl });
