@@ -20,7 +20,7 @@
 - Supabase advisors выявили ранее существовавшие предупреждения по mutable search_path у 11 вспомогательных функций и extension `pg_net` в public; это отдельный security-hardening backlog, не ошибка Stage 20.
 - Stage 21: проверены `Cabinet.jsx`, `Design.jsx`, `Settings.jsx`, `Share.jsx`, `NewsManage.jsx`, `Services.jsx`; меню и сценарии из `docs/Documentation.md` соответствуют коду. `OWNER_GUIDE.md` актуален для краткого старта, правка не требуется.
 - Для PDF найден скрипт `docs/build/build.sh` (Pandoc + XeLaTeX); PDF ещё не пересобран. Обработчик `/help` в этом frontend-репозитории не найден, поэтому его текст нельзя считать проверенным без исходника Telegram-бота.
-- Открытых PR на момент проверки нет; текущие изменения аудита Stage 21 оформляются отдельным PR.
+- PR #11: аудит документации Stage 21, проверка меню и фиксация актуального статуса; merged в `main`. Других открытых PR после merge нет.
 - **Остаётся:** проверить upload/replace/remove для новости и услуги в Telegram, лимит 2 MiB и отказ для чужого business/target path; отдельно пройти Android/iOS навигацию, QR и предпросмотр. Без валидной Telegram-сессии владельца эти сценарии нельзя достоверно подтвердить только SQL-проверкой.
 
 ## Данные проекта (без секретов)
