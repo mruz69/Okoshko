@@ -5,8 +5,8 @@ import { tr } from '../i18n/reschedule.js';
 
 export default function MyBookings({ state, onCancel, onReload, onReschedule }) {
   return (
-    <div>
-      <h2 className="text-lg font-semibold mb-3">{t('bookings.title')}</h2>
+    <div className="slotly-flow slotly-bookings space-y-4">
+      <div className="slotly-flow-heading"><p className="slotly-eyebrow">ВАШИ ВИЗИТЫ</p><h2 className="slotly-section-title">{t('bookings.title')}</h2></div>
 
       {state.loading ? <Spinner /> : null}
 
@@ -22,10 +22,10 @@ export default function MyBookings({ state, onCancel, onReload, onReschedule }) 
       <div className="space-y-3">
         {!state.loading && !state.error
           ? state.bookings.map((b) => (
-              <div key={b.id} className="rounded-xl border border-gray-200 bg-white p-3" data-testid={'booking-' + b.id}>
+              <div key={b.id} className="slotly-booking-card rounded-2xl border p-4" data-testid={'booking-' + b.id}>
                 <div className="flex justify-between gap-3">
                   <span className="font-medium">{b.business_name}</span>
-                  <span className="text-xs rounded-full bg-gray-100 px-2 py-1 h-fit">{t('status_names.' + b.status)}</span>
+                  <span className="slotly-booking-status text-xs rounded-full px-2 py-1 h-fit">{t('status_names.' + b.status)}</span>
                 </div>
                 <div className="text-sm mt-1">{fullDateLabel(b.starts_at, b.timezone)}</div>
                 <div className="text-sm text-gray-500">{(b.items || []).join(', ')}</div>
