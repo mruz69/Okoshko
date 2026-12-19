@@ -40,8 +40,8 @@ export function Confirm({ business, services, slot, defaultName, submitting, err
   const [lock, setLock] = useState({ name: false, phone: false });
   const alive = useRef(true);
   const totals = cartTotals(services, services.map((s) => s.id));
-  const field = 'w-full rounded-xl border border-gray-300 p-3 bg-white';
-  const lockedField = 'w-full rounded-xl border border-gray-200 p-3 bg-gray-100 text-gray-500';
+  const field = 'slotly-input w-full rounded-xl border p-3';
+  const lockedField = 'slotly-input is-locked w-full rounded-xl border p-3';
 
   useEffect(() => {
     alive.current = true;
@@ -100,11 +100,11 @@ export function Confirm({ business, services, slot, defaultName, submitting, err
   };
 
   return (
-    <div className="pb-8">
+    <div className="slotly-flow slotly-confirm pb-8 space-y-4">
       <BackLink onBack={onBack} />
-      <h2 className="text-lg font-semibold mb-3">{t('confirm.title')}</h2>
+      <div className="slotly-flow-heading"><p className="slotly-eyebrow">ШАГ 3 · ПОСЛЕДНИЙ ШАГ</p><h2 className="slotly-section-title">{t('confirm.title')}</h2><p className="slotly-muted text-sm mt-1">Проверьте детали и оставьте контакты</p></div>
 
-      <div className="rounded-xl border border-gray-200 bg-white p-3 space-y-2 mb-4" data-testid="summary">
+      <div className="slotly-summary-card rounded-2xl border p-4 space-y-3 mb-4" data-testid="summary">
         <div>
           <div className="text-xs text-gray-500">{t('confirm.when')}</div>
           <div className="font-medium" data-testid="when">{fullDateLabel(slot.start, business.timezone)}</div>
@@ -172,7 +172,7 @@ export function Confirm({ business, services, slot, defaultName, submitting, err
 
       {error ? <div className="mt-3"><Notice tone="error" text={errorText(error)} /></div> : null}
 
-      <p className="text-xs text-gray-400 mt-3 mb-3">{t('confirm.consent')}</p>
+      <p className="slotly-muted text-xs mt-3 mb-3">{t('confirm.consent')}</p>
       <Button
         testId="submit"
         disabled={submitting || !name.trim()}

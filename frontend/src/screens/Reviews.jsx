@@ -82,7 +82,7 @@ export default function Reviews({ business, startBookingId, onStartUsed }) {
   if (state.loading && !state.list) return <Spinner />;
   if (state.error) {
     return (
-      <div className="space-y-3">
+      <div className="slotly-flow slotly-reviews space-y-4">
         <Notice tone="error" text={errorText(state.error)} />
         <button type="button" onClick={load} className="w-full rounded-xl border border-gray-200 bg-white py-3 font-medium">
           {trv('retry')}
@@ -96,7 +96,7 @@ export default function Reviews({ business, startBookingId, onStartUsed }) {
 
   return (
     <div className="space-y-3">
-      <div className="rounded-xl border border-gray-200 bg-white p-3 flex items-center justify-between" data-testid="rating">
+      <div className="slotly-rating-card rounded-2xl border p-4 flex items-center justify-between" data-testid="rating">
         <div className="text-lg font-bold">
           {Number(list.rating_count) > 0 ? '⭐ ' + avgText(list.rating_avg) : trv('tab')}
         </div>
@@ -111,7 +111,7 @@ export default function Reviews({ business, startBookingId, onStartUsed }) {
         <button
           type="button"
           onClick={() => setFormFor(rv.id)}
-          className="w-full rounded-xl bg-blue-600 text-white py-3 font-medium"
+          className="slotly-primary-cta w-full"
         >
           {rv.has_review ? trv('edit') : trv('rate')}
         </button>
@@ -120,7 +120,7 @@ export default function Reviews({ business, startBookingId, onStartUsed }) {
       {(list.items || []).length === 0 ? <Notice text={trv('none')} /> : null}
 
       {(list.items || []).map((x) => (
-        <div key={x.id} className="rounded-xl border border-gray-200 bg-white p-3 space-y-1">
+        <div key={x.id} className="slotly-review-card rounded-2xl border p-4 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="font-medium">{x.author_name}</div>
             <div className="text-sm">{'⭐'.repeat(Number(x.rating) || 0)}</div>

@@ -100,3 +100,32 @@ body {
 @media (min-width: 640px) {
   .slotly-home, .slotly-catalog { padding-left: 1.5rem; padding-right: 1.5rem; }
 }
+
+
+/* Booking flow and supporting tabs — same Slotly editorial language. */
+.slotly-flow { color: var(--slotly-ink); }
+.slotly-flow-heading { padding: .25rem 0 .45rem; }
+.slotly-flow-heading .slotly-section-title { margin-top: .35rem; }
+.slotly-day-chip { flex: 0 0 auto; border-color: var(--slotly-line); background: var(--slotly-card); color: var(--slotly-muted); border-radius: 999px; padding: .65rem .95rem; }
+.slotly-day-chip.is-active { background: var(--slotly-ink); color: var(--slotly-paper); border-color: var(--slotly-ink); }
+.slotly-time-chip { border-color: var(--slotly-line); background: var(--slotly-card); color: var(--slotly-ink); border-radius: .85rem; }
+.slotly-time-chip:active { background: #e9d8c8; border-color: var(--slotly-accent); }
+.slotly-summary-card, .slotly-booking-card, .slotly-rating-card, .slotly-review-card, .slotly-news-card { background: var(--slotly-card); border-color: var(--slotly-line); color: var(--slotly-ink); }
+.slotly-summary-card { box-shadow: 0 8px 26px rgba(48,39,35,.035); }
+.slotly-input { background: var(--slotly-card); color: var(--slotly-ink); border-color: var(--slotly-line); outline: none; }
+.slotly-input:focus { border-color: var(--slotly-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--slotly-accent) 15%, transparent); }
+.slotly-input.is-locked { opacity: .7; }
+.slotly-booking-status { background: #eee5dc; color: #59453e; }
+.slotly-rating-card { background: linear-gradient(135deg,#eee1d5,#fbf7f2); }
+.slotly-review-card { line-height: 1.5; }
+.slotly-news-card { box-shadow: 0 7px 24px rgba(48,39,35,.035); }
+.slotly-news-image { background: #eee5dc; }
+.slotly-news-link { background: #382e2a; color: #fff; }
+.slotly-profile-header { margin-bottom: .15rem; }
+.slotly-profile-logo { border-color: var(--slotly-paper); background: #ead9ca; color: #59453e; }
+.slotly-profile-name { color: var(--slotly-ink); font-family: Georgia,'Times New Roman',serif; letter-spacing: -.03em; }
+.slotly-contact-tile { background: var(--slotly-card); border-color: var(--slotly-line); color: var(--slotly-ink); border-radius: 1rem; }
+.slotly-contact-tile:active { border-color: var(--slotly-accent); background: rgba(218,198,181,.25); }
+:root.dark .slotly-booking-status { background: #49423d; color: #f5eee7; }
+:root.dark .slotly-rating-card { background: linear-gradient(135deg,#38302a,#24211f); }
+:root.dark .slotly-news-link { background: #e8c19e; color: #211b17; }
