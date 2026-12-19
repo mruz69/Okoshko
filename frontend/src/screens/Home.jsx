@@ -1,10 +1,6 @@
 import { th, fmtWhen } from '../i18n/home.js';
 import ProfileHeader, { ProfileLinks } from './ProfileHeader.jsx';
 
-/* Главная: название, описание, специалисты, кнопка к услугам, ближайшая запись.
-   Экран чисто показывающий: данные приходят из App.jsx.
-   business: ответ public_business; extra: ответ public_extra;
-   nextBooking: ближайшая запись из my_bookings или null. */
 export default function Home({ business, extra, nextBooking, onServices, onBookings }) {
   const about = extra && extra.about;
   const staff = (extra && extra.staff) || [];
@@ -12,52 +8,59 @@ export default function Home({ business, extra, nextBooking, onServices, onBooki
   const profile = (extra && extra.profile) || {};
 
   return (
-    <div className="px-4 pt-6 pb-4 space-y-4">
+    <div className="slotly-home px-4 pt-5 pb-5 space-y-6">
       <ProfileHeader name={business && business.name} emoji={emoji} profile={profile} />
+      <div className="slotly-home-intro">
+        <p className="slotly-eyebrow">SLOTLY · BEAUTY & CARE</p>
+        <p className="slotly-tagline">Красота. Забота. Результат.</p>
+      </div>
       <ProfileLinks profile={profile} />
 
       {about ? (
-        <section className="space-y-1">
-          <h2 className="text-sm font-medium text-gray-500">{th('home.about')}</h2>
-          <p className="text-gray-900 whitespace-pre-line">{about}</p>
+        <section className="slotly-editorial space-y-2">
+          <h2 className="slotly-section-title">{th('home.about')}</h2>
+          <p className="slotly-muted whitespace-pre-line">{about}</p>
         </section>
       ) : null}
 
       {staff.length > 1 ? (
-        <section className="rounded-2xl bg-white border border-gray-200 p-4">
-          <h2 className="text-sm font-medium text-gray-500 mb-1">{th('home.team')}</h2>
-          <ul className="text-gray-900 space-y-1">
+        <section className="slotly-editorial space-y-3">
+          <h2 className="slotly-section-title">{th('home.team')}</h2>
+          <div className="slotly-team-list">
             {staff.map((s, i) => (
-              <li key={i}>{s.name}</li>
+              <div className="slotly-team-person" key={s.id || s.name || i}>
+                <span className="slotly-team-avatar" aria-hidden="true">{String(s.name || '?').trim().slice(0, 1).toUpperCase()}</span>
+                <span>{s.name}</span>
+              </div>
             ))}
-          </ul>
+          </div>
         </section>
       ) : null}
 
-      <button
-        type="button"
-        onClick={onServices}
-        className="w-full rounded-xl bg-blue-600 text-white py-3 font-medium"
-      >
-        {th('home.go')}
-      </button>
+      <section className="slotly-booking-promo">
+        <div>
+          <p className="slotly-eyebrow">ВАШЕ ВРЕМЯ ДЛЯ СЕБЯ</p>
+          <h2>Выберите услугу<br />и удобное время</h2>
+        </div>
+        <button type="button" onClick={onServices} className="slotly-primary-cta">
+          <span>{th('home.go')}</span><span aria-hidden="true">→</span>
+        </button>
+      </section>
 
       {nextBooking ? (
-        <section className="rounded-2xl bg-white border border-gray-200 p-4">
-          <h2 className="text-sm font-medium text-gray-500 mb-1">{th('home.next')}</h2>
-          <div className="text-gray-900 font-medium">
-            {fmtWhen(nextBooking.starts_at, nextBooking.timezone)}
+        <section className="slotly-next-booking">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="slotly-section-title">{th('home.next')}</h2>
+            <span className="slotly-status-dot" aria-hidden="true" />
           </div>
+          <div className="slotly-next-date">{fmtWhen(nextBooking.starts_at, nextBooking.timezone)}</div>
           {nextBooking.items && nextBooking.items.length ? (
-            <div className="text-gray-500 text-sm">{nextBooking.items.join(', ')}</div>
+            <div className="slotly-muted text-sm">{nextBooking.items.join(', ')}</div>
           ) : null}
-          <div className="text-gray-500 text-sm">{th('home.st.' + nextBooking.status)}</div>
-          <button type="button" onClick={onBookings} className="mt-2 text-blue-600 text-sm font-medium">
-            {th('home.all')}
-          </button>
+          <div className="slotly-muted text-sm mt-1">{th('home.st.' + nextBooking.status)}</div>
+          <button type="button" onClick={onBookings} className="slotly-text-link mt-3">{th('home.all')} →</button>
         </section>
       ) : null}
     </div>
   );
 }
-// конец файла Home.jsx
