@@ -129,3 +129,104 @@ body {
 :root.dark .slotly-booking-status { background: #49423d; color: #f5eee7; }
 :root.dark .slotly-rating-card { background: linear-gradient(135deg,#38302a,#24211f); }
 :root.dark .slotly-news-link { background: #e8c19e; color: #211b17; }
+
+
+/* Slotly owner workspace — matching the warm editorial client design. */
+.slotly-owner {
+  --owner-paper: #fbf7f2;
+  --owner-card: #fffdfa;
+  --owner-line: #e8ddd3;
+  --owner-ink: #302723;
+  --owner-muted: #81736b;
+  --owner-accent: #59453e;
+  min-height: 100vh;
+  background: var(--owner-paper);
+  color: var(--owner-ink);
+  font-family: var(--font-sans);
+}
+.slotly-owner-content { padding-top: max(1.1rem, env(safe-area-inset-top)); }
+.slotly-owner-eyebrow {
+  color: var(--owner-muted);
+  font-size: .62rem;
+  font-weight: 750;
+  letter-spacing: .16em;
+  line-height: 1.5;
+}
+.slotly-owner-heading {
+  margin: .25rem 0 0;
+  color: var(--owner-ink);
+  font: 600 1.7rem/1.12 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.035em;
+}
+.slotly-owner-lead { max-width: 34rem; color: var(--owner-muted); font-size: .88rem; line-height: 1.55; }
+.slotly-owner-business-head { padding: .35rem 0 1rem; }
+.slotly-owner-menu-row {
+  min-height: 4.2rem;
+  padding: .9rem 1rem;
+  border: 1px solid var(--owner-line);
+  border-radius: 1rem;
+  background: var(--owner-card);
+  color: var(--owner-ink);
+  box-shadow: 0 5px 18px rgba(48,39,35,.025);
+  transition: border-color .18s, transform .18s, background .18s;
+}
+.slotly-owner-menu-row:active { transform: scale(.99); border-color: #bca694; background: #f5eee7; }
+.slotly-owner-menu-row span span:first-child { color: var(--owner-ink); font-weight: 650; }
+.slotly-owner-menu-row span span:last-child { color: var(--owner-muted); line-height: 1.4; }
+.slotly-owner-card {
+  padding: 1.1rem;
+  border: 1px solid var(--owner-line);
+  border-radius: 1.25rem;
+  background: var(--owner-card);
+  box-shadow: 0 8px 26px rgba(48,39,35,.035);
+}
+.slotly-owner-card-title {
+  color: var(--owner-ink);
+  font: 600 1.18rem/1.22 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.02em;
+}
+.slotly-owner-design .slotly-owner-page-head { padding: .25rem .15rem .65rem; }
+.slotly-owner :is(h1,h2,h3) { color: var(--owner-ink); }
+.slotly-owner :is(input,select,textarea) {
+  border-color: var(--owner-line) !important;
+  border-radius: .8rem !important;
+  background-color: #fffdfa !important;
+  color: var(--owner-ink) !important;
+  min-height: 2.75rem;
+}
+.slotly-owner :is(input,select,textarea):focus {
+  border-color: #9c806d !important;
+  box-shadow: 0 0 0 3px rgba(156,128,109,.13) !important;
+  outline: none;
+}
+.slotly-owner button:focus-visible { outline-color: #9c806d; }
+.slotly-owner-nav {
+  border-color: var(--owner-line) !important;
+  background: rgba(251,247,242,.96) !important;
+  box-shadow: 0 -6px 24px rgba(48,39,35,.055) !important;
+}
+.slotly-owner-tab { color: var(--owner-muted) !important; }
+.slotly-owner-tab.is-active { color: var(--owner-accent) !important; }
+.slotly-owner :is(.bg-slate-50,.bg-slate-100) { background-color: #f4ede6; }
+.slotly-owner :is(.border-slate-200,.border-slate-300) { border-color: var(--owner-line); }
+.slotly-owner :is(.text-slate-900,.text-slate-800,.text-slate-700) { color: var(--owner-ink); }
+.slotly-owner :is(.text-slate-600,.text-slate-500) { color: var(--owner-muted); }
+.slotly-owner .text-blue-600 { color: var(--owner-accent); }
+.slotly-owner .border-blue-600 { border-color: var(--owner-accent); }
+.slotly-owner .bg-blue-600 { background-color: var(--owner-accent); }
+.slotly-owner .ring-blue-500 { --tw-ring-color: #9c806d; }
+:root.dark .slotly-owner {
+  --owner-paper: #171615;
+  --owner-card: #24211f;
+  --owner-line: #49423d;
+  --owner-ink: #f5eee7;
+  --owner-muted: #b7aaa0;
+  --owner-accent: #e8c19e;
+}
+:root.dark .slotly-owner :is(input,select,textarea) { background-color: #292522 !important; color: var(--owner-ink) !important; }
+:root.dark .slotly-owner :is(.bg-slate-50,.bg-slate-100) { background-color: #302b27; }
+:root.dark .slotly-owner-nav { background: rgba(30,27,25,.96) !important; }
+@media (min-width: 640px) {
+  .slotly-owner-content { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .slotly-owner-design { padding: 0 .25rem; }
+}
