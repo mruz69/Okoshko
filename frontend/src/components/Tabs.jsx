@@ -1,11 +1,12 @@
 import Icon from './Icon.jsx';
 
-/* Нижняя панель вкладок клиента: единый набор контурных иконок вместо эмодзи. */
+/* Нижняя панель клиента: спокойная навигация с контурными иконками. */
 export default function Tabs({ items, tab, onTab }) {
   return (
     <nav
-      className="fixed bottom-0 inset-x-0 z-20 flex border-t border-gray-200 bg-white/95 backdrop-blur-md shadow-[0_-4px_18px_rgba(15,23,42,0.04)]"
+      className="slotly-tabs fixed bottom-0 inset-x-0 z-20 flex backdrop-blur-md"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      aria-label="Основная навигация"
     >
       {(items || []).map((it) => (
         <button
@@ -14,12 +15,9 @@ export default function Tabs({ items, tab, onTab }) {
           onClick={() => onTab(it.key)}
           aria-current={it.key === tab ? 'page' : undefined}
           aria-label={it.label}
-          className={
-            'flex-1 min-w-0 min-h-[56px] flex flex-col items-center justify-center gap-1 px-0.5 py-2 text-[11px] leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset ' +
-            (it.key === tab ? 'text-blue-700 font-semibold' : 'text-gray-500')
-          }
+          className={'slotly-tab flex-1 min-w-0 min-h-[58px] flex flex-col items-center justify-center gap-1 px-0.5 py-2 text-[10px] leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset ' + (it.key === tab ? 'is-active' : '')}
         >
-          <Icon name={it.icon} size={21} strokeWidth={it.key === tab ? 2.1 : 1.7} />
+          <Icon name={it.icon} size={20} strokeWidth={it.key === tab ? 2.2 : 1.65} />
           <span className="truncate max-w-full">{it.label}</span>
         </button>
       ))}
