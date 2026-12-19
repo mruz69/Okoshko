@@ -4,10 +4,13 @@ import BrandTheme from './BrandTheme';
 import AboutEdit from './AboutEdit';
 import Settings from './Settings';
 
-function Section({ title, children }) {
+function Section({ title, children, eyebrow }) {
   return (
-    <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
-      <h2 className="text-sm font-semibold text-slate-700">{title}</h2>
+    <section className="slotly-owner-card space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
+      <div className="space-y-1">
+        {eyebrow && <div className="slotly-owner-eyebrow">{eyebrow}</div>}
+        <h2 className="slotly-owner-card-title">{title}</h2>
+      </div>
       {children}
     </section>
   );
@@ -16,19 +19,22 @@ function Section({ title, children }) {
 /* Unified design workspace: device appearance, customer-facing brand, and business story. */
 export default function Design({ ctx }) {
   return (
-    <div className="space-y-4">
-      <h1 className="text-lg font-semibold">Дизайн интерфейса</h1>
-      <p className="text-sm text-slate-600">Настройте внешний вид кабинета и страницы онлайн-записи в одном месте.</p>
-      <Section title="Название бизнеса">
+    <div className="slotly-owner slotly-owner-design space-y-4">
+      <header className="slotly-owner-page-head">
+        <div className="slotly-owner-eyebrow">ВАШ БРЕНД · ВАШЕ ПРОСТРАНСТВО</div>
+        <h1 className="slotly-owner-heading">Дизайн интерфейса</h1>
+        <p className="slotly-owner-lead">Настройте внешний вид кабинета и страницы онлайн-записи в единой визуальной системе Slotly.</p>
+      </header>
+      <Section eyebrow="01 · БИЗНЕС" title="Название бизнеса">
         <Settings ctx={ctx} nameOnly />
       </Section>
-      <Section title="Внешний вид кабинета">
+      <Section eyebrow="02 · КАБИНЕТ" title="Внешний вид кабинета">
         <Appearance ctx={ctx} embedded />
       </Section>
-      <Section title="Внешний вид записи для клиентов">
+      <Section eyebrow="03 · КЛИЕНТСКИЙ ОПЫТ" title="Внешний вид записи для клиентов">
         <BrandTheme ctx={ctx} embedded />
       </Section>
-      <Section title="О нас">
+      <Section eyebrow="04 · ИСТОРИЯ" title="О нас">
         <AboutEdit ctx={ctx} embedded />
       </Section>
     </div>
