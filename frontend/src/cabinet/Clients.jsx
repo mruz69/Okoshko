@@ -152,7 +152,7 @@ export default function Clients({ ctx }) {
   }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="space-y-3">
+    <div className="slotly-owner-screen space-y-3">
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold">{t('tab.clients')}</h1>
         <Btn onClick={() => setOpen(null)}>{t('clients.add')}</Btn>
