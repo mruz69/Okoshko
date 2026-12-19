@@ -1,0 +1,48 @@
+name: Build documentation PDF
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "docs/Documentation.md"
+      - "docs/build/**"
+      - ".github/workflows/docs-pdf.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: docs-pdf-main
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Install PDF toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc texlive-xetex texlive-latex-extra texlive-fonts-recommended fonts-dejavu-core
+
+      - name: Generate PDF
+        working-directory: docs/build
+        run: bash build.sh ../Documentation.md ../../frontend/public/Documentation.pdf
+
+      - name: Commit updated PDF
+        run: |
+          if git diff --quiet -- frontend/public/Documentation.pdf; then
+            echo "Documentation PDF is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/public/Documentation.pdf
+          git commit -m "docs: regenerate PDF documentation"
+          git push origin main
