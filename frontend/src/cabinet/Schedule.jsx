@@ -232,7 +232,7 @@ export default function Schedule({ ctx, today }) {
                 onClick={() => setSel(d)}
                 className={`min-w-[3.1rem] rounded-xl px-1 py-2 text-center ${d === sel ? 'bg-blue-600 text-white' : wdOf(d) ? 'bg-slate-100 text-slate-900' : 'bg-white text-slate-400 ring-1 ring-slate-200'}`}
               >
-                <div className="text-xs">{t('dow.short.' + dow)}</div>
+                <div className="slotly-owner-screen text-xs">{t('dow.short.' + dow)}</div>
                 <div className="text-base font-semibold">{Number(d.slice(8))}</div>
                 <div className={`mx-auto h-1.5 w-1.5 rounded-full ${has ? (d === sel ? 'bg-white' : 'bg-blue-600') : 'bg-transparent'}`} />
               </button>
