@@ -19,22 +19,22 @@ export default function ProfileHeader({ name, emoji, profile }) {
           alt=""
           referrerPolicy="no-referrer"
           onError={() => setCoverBad(true)}
-          className="-mx-4 -mt-6 mb-0 h-36 w-[calc(100%+2rem)] object-cover"
+          className="slotly-profile-cover"
         />
       ) : null}
-      <div className={`flex min-w-0 items-start gap-3 ${cover ? 'px-4' : 'pt-0'}`}>
+      <div className={`slotly-profile-identity ${cover ? 'has-cover' : 'without-cover'}`}>
         {logo ? (
           <img
             src={logo}
             alt=""
             referrerPolicy="no-referrer"
             onError={() => setLogoBad(true)}
-            className={`slotly-profile-logo h-20 w-20 shrink-0 rounded-full border-4 object-cover shadow-sm ${cover ? '-mt-9' : ''}`}
+            className="slotly-profile-logo"
           />
         ) : emoji ? (
-          <div className={`slotly-profile-logo flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 text-3xl shadow-sm ${cover ? '-mt-9' : ''}`}>{emoji}</div>
+          <div className="slotly-profile-logo slotly-profile-logo-fallback">{emoji}</div>
         ) : null}
-        <h1 className="slotly-profile-name min-w-0 flex-1 break-words pt-1 text-left text-2xl font-semibold leading-tight">{name}</h1>
+        <h1 className="slotly-profile-name">{name}</h1>
       </div>
     </header>
   );
