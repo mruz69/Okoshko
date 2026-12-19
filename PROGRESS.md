@@ -5,18 +5,22 @@
 
 ## Текущий статус
 
-**Текущий UI/UX-план: приёмка этапов 19–20; следующий — этап 21.** Этап 19 и реализация этапа 20 находятся в `main`. Новый Production deployment с актуального `main` успешно создан и READY; Production alias `https://okoshko-xi.vercel.app` назначен на новый deployment. Реальная проверка загрузки медиа внутри Telegram и сквозная приёмка Android/iOS ещё не выполнены.
+**Текущий UI/UX-план: этап 21 — финальная приёмка и документация.** Реализация этапов 19–20 находится в `main`; актуальный Production deployment с commit `b3e5a325466fed139c5b1e634baefb48c7dac08c` — READY, alias `https://okoshko-xi.vercel.app` назначен. Документация сверена с текущим интерфейсом. Реальные проверки медиа внутри Telegram и сквозная приёмка Android/iOS ещё не выполнены; PDF и текст `/help` требуют отдельной синхронизации.
 
 ## Последняя работа по UI/UX
 
 - PR #6: каркас навигации «Ещё» → «Настройки» и Telegram BackButton перенесён в `main`.
 - PR #7: единый экран «Дизайн интерфейса», ColorPicker, FontSelect, цвет текста с контрастным fallback, обновлённый предпросмотр, QR-шаблоны, стальная палитра отчёта и сводка срока тарифа.
 - PR #8: Stage 20 — загрузка изображений новостей и услуг, клиентские миниатюры и серверные медиа-операции; merged в `main`.
-- Production Stage 20: deployment `dpl_HQgPTAps8kBuc8VtQDy3VYYqpMUP` — READY, commit `a00b101`; alias `https://okoshko-xi.vercel.app`.
-- Vercel build: Vite production build успешно завершён; 233 модуля преобразованы, deployment READY. За последние 30 минут в runtime error logs этого deployment записей не найдено.
-- Supabase migration `20261218124940_stage20_media_uploads` применена; `services.image_url` существует; бакет `slotly-media` public-read, ограничение 2 MiB и MIME JPEG/PNG/WebP подтверждены.
+- PR #9: индекс плана, карта кода, документация Stage 20 и карточка Stage 21; merged в `main`.
+- PR #10: обновление списка услуг после загрузки/удаления изображения; merged в `main`.
+- Текущий Production deployment: `dpl_HmJmSGF7wPcLXxzemEDHDp9Xd9Zf` — READY, branch `main`, commit `b3e5a325466fed139c5b1e634baefb48c7dac08c`; alias `https://okoshko-xi.vercel.app`.
+- Supabase migration `20261218124653_stage20_media_uploads` применена; `services.image_url` существует; бакет `slotly-media` public-read, ограничение 2 MiB и MIME JPEG/PNG/WebP подтверждены.
 - Edge Function `rapid-processor` ACTIVE, version 4. Функции `media_prepare`, `media_attach`, `owner_service_image_set`, `client_act_public_business2` доступны только `service_role`; у SECURITY DEFINER задан фиксированный search_path.
 - Supabase advisors выявили ранее существовавшие предупреждения по mutable search_path у 11 вспомогательных функций и extension `pg_net` в public; это отдельный security-hardening backlog, не ошибка Stage 20.
+- Stage 21: проверены `Cabinet.jsx`, `Design.jsx`, `Settings.jsx`, `Share.jsx`, `NewsManage.jsx`, `Services.jsx`; меню и сценарии из `docs/Documentation.md` соответствуют коду. `OWNER_GUIDE.md` актуален для краткого старта, правка не требуется.
+- Для PDF найден скрипт `docs/build/build.sh` (Pandoc + XeLaTeX); PDF ещё не пересобран. Обработчик `/help` в этом frontend-репозитории не найден, поэтому его текст нельзя считать проверенным без исходника Telegram-бота.
+- Открытых PR на момент проверки нет; текущие изменения аудита Stage 21 оформляются отдельным PR.
 - **Остаётся:** проверить upload/replace/remove для новости и услуги в Telegram, лимит 2 MiB и отказ для чужого business/target path; отдельно пройти Android/iOS навигацию, QR и предпросмотр. Без валидной Telegram-сессии владельца эти сценарии нельзя достоверно подтвердить только SQL-проверкой.
 
 ## Данные проекта (без секретов)
