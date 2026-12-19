@@ -18,6 +18,8 @@
 - `frontend/src/cabinet/AboutEdit.jsx` — текст «О нас».
 - `frontend/src/cabinet/Plan.jsx` и `planLifeText.js` — тариф и срок действия.
 - `frontend/src/cabinet/NewsManage.jsx` — управление новостями и загрузка изображений.
+- `frontend/src/cabinet/Services.jsx` — управление услугами, загрузка изображений и предпросмотр миниатюр.
+- `frontend/src/cabinet/mediaApi.js` и `mediaText.js` — подготовка и отправка медиа, пользовательские ошибки загрузки.
 - `frontend/src/cabinet/Report.jsx`, `ReportCharts.jsx`, `ReportExpenses.jsx` — отчёт, графики и расходы.
 
 ## Клиентская часть
@@ -41,12 +43,14 @@
 
 - `supabase/migrations/` — миграции, которые должны храниться в Git вместе с изменениями схемы.
 - `supabase/functions/rapid-processor/index.ts` — Edge Function для безопасной загрузки и удаления медиа; проверяет Telegram initData и связывает файл с бизнесом.
-- `20261218123334_add_brand_text_color.sql` — ключ цвета текста темы бренда и серверная проверка значения.
+- `supabase/migrations/20261218123334_add_brand_text_color.sql` — ключ цвета текста темы бренда и серверная проверка значения.
+- `supabase/migrations/20261218124653_stage20_media_uploads.sql` — колонка image_url, безопасные media RPC и расширение клиентского каталога.
 
-## Документация
+## Документация и планы
 
 - `docs/Documentation.md` — полная инструкция владельца и клиента.
 - `docs/OWNER_GUIDE.md` — краткий старт владельца.
 - `docs/PLAN_INDEX.md` — индекс текущего UI/UX-плана.
-- `docs/PLAN_STAGE_20.md` — карточка следующего этапа.
+- `docs/PLAN_STAGE_20.md` — реализация и оставшаяся приёмка загрузки медиа.
+- `docs/PLAN_STAGE_21.md` — следующая приёмка, документация и подготовка запуска.
 - `PROGRESS.md` — журнал статуса проекта.

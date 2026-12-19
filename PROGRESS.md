@@ -5,16 +5,19 @@
 
 ## Текущий статус
 
-**Текущий UI/UX-план: этап 20.** Этап 19 перенесён в `main` и задеплоен в Production. Этап 20 объединён в `main`; GitHub Actions build прошёл. Миграция и Edge Function загрузки активны. Vercel достиг дневного лимита бесплатных деплоев, поэтому новый Preview/Production пока не создан; Production остаётся на этапе 19.
+**Текущий UI/UX-план: приёмка этапов 19–20; следующий — этап 21.** Этап 19 и реализация этапа 20 находятся в `main`. Новый Production deployment с актуального `main` успешно создан и READY; Production alias `https://okoshko-xi.vercel.app` назначен на новый deployment. Реальная проверка загрузки медиа внутри Telegram и сквозная приёмка Android/iOS ещё не выполнены.
 
 ## Последняя работа по UI/UX
 
-- PR #6: каркас навигации «Ещё» → «Настройки» и Telegram BackButton уже перенесён в `main`.
+- PR #6: каркас навигации «Ещё» → «Настройки» и Telegram BackButton перенесён в `main`.
 - PR #7: единый экран «Дизайн интерфейса», ColorPicker, FontSelect, цвет текста с контрастным fallback, обновлённый предпросмотр, QR-шаблоны, стальная палитра отчёта и сводка срока тарифа.
-- Production Stage 19: `https://okoshko-xi.vercel.app` — deployment READY после merge PR #7.
-- Stage 20: PR #8 merged; GitHub Actions frontend build — success. Миграция `stage20_media_uploads` применена; Edge Function `rapid-processor` ACTIVE, version 4. Vercel deploy для коммита `786f100` ожидает сброса дневного лимита; реальная загрузка в Telegram ещё не проверена.
-- Supabase migration `20261218123334_add_brand_text_color` применена; SQL smoke test для валидного, невалидного и старого theme payload прошёл.
-- Реальные действия внутри Telegram на Android/iOS ещё не подтверждены. Production не обновлять до проверки PR и принятия UI.
+- PR #8: Stage 20 — загрузка изображений новостей и услуг, клиентские миниатюры и серверные медиа-операции; merged в `main`.
+- Production Stage 20: deployment `dpl_HQgPTAps8kBuc8VtQDy3VYYqpMUP` — READY, commit `a00b101`; alias `https://okoshko-xi.vercel.app`.
+- Vercel build: Vite production build успешно завершён; 233 модуля преобразованы, deployment READY. За последние 30 минут в runtime error logs этого deployment записей не найдено.
+- Supabase migration `20261218124940_stage20_media_uploads` применена; `services.image_url` существует; бакет `slotly-media` public-read, ограничение 2 MiB и MIME JPEG/PNG/WebP подтверждены.
+- Edge Function `rapid-processor` ACTIVE, version 4. Функции `media_prepare`, `media_attach`, `owner_service_image_set`, `client_act_public_business2` доступны только `service_role`; у SECURITY DEFINER задан фиксированный search_path.
+- Supabase advisors выявили ранее существовавшие предупреждения по mutable search_path у 11 вспомогательных функций и extension `pg_net` в public; это отдельный security-hardening backlog, не ошибка Stage 20.
+- **Остаётся:** проверить upload/replace/remove для новости и услуги в Telegram, лимит 2 MiB и отказ для чужого business/target path; отдельно пройти Android/iOS навигацию, QR и предпросмотр. Без валидной Telegram-сессии владельца эти сценарии нельзя достоверно подтвердить только SQL-проверкой.
 
 ## Данные проекта (без секретов)
 
@@ -26,10 +29,10 @@
 | Supabase project ref | `aocwziwslltvqcnvphdr` |
 | Supabase Project URL | `https://aocwziwslltvqcnvphdr.supabase.co` |
 | Регион Supabase | Frankfurt (eu-central-1) |
-| GitHub-репозиторий | `okoshko` (приватный) |
+| GitHub-репозиторий | `mruz69/Okoshko` (внутреннее имя — okoshko) |
 | Хостинг фронтенда | Vercel, план Hobby, Root Directory `frontend` |
 | Загрузка файлов | с телефона (GitHub: Add file → Create new file, путь с папками в имени файла) |
-| Ссылка на Mini App (после этапа 5) | `https://t.me/slotlyby_bot/app?startapp=<business_slug>` |
+| Ссылка на Mini App | `https://t.me/slotlyby_bot/app?startapp=<business_slug>` |
 
 ## Секреты (хранятся только у владельца, в чат не отправляются)
 
@@ -64,6 +67,7 @@
 ## Заметки на будущее
 
 - Этап 3: Supabase использует новые API-ключи (publishable/secret). Схему выдачи собственного JWT в `auth-telegram` проверить по актуальной документации Supabase до написания кода.
+- Security backlog: разобрать 11 предупреждений mutable search_path и перенос `pg_net` из public; перед исправлением проверить зависимости и текущие вызовы.
 
 ## Открытые вопросы (раздел 11 ТЗ)
 
