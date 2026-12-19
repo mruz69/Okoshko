@@ -50,6 +50,11 @@ export function ServiceForm({ service, ctx, onSave, onClose, saveLabel }) {
       const data = await prepareImage(file, 'service');
       const result = await mediaCall('upload', { business_id: ctx.business.id, kind: 'service', target_id: savedId, data });
       setImageUrl((result && (result.image_url || result.url)) || '');
+      try {
+        await ctx.reload();
+      } catch {
+        // The uploaded image is already saved; keep the local preview if refresh fails.
+      }
     } catch (e) {
       setMediaError(mediaErr(e));
     } finally {
@@ -64,6 +69,11 @@ export function ServiceForm({ service, ctx, onSave, onClose, saveLabel }) {
     try {
       await mediaCall('remove', { business_id: ctx.business.id, kind: 'service', target_id: savedId });
       setImageUrl('');
+      try {
+        await ctx.reload();
+      } catch {
+        // The image is already removed; keep the local empty preview if refresh fails.
+      }
     } catch (e) {
       setMediaError(mediaErr(e));
     } finally {
