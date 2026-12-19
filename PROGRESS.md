@@ -5,23 +5,23 @@
 
 ## Текущий статус
 
-**Текущий UI/UX-план: этап 21 — финальная приёмка и документация.** Реализация этапов 19–20 находится в `main`; актуальный Production deployment с commit `b3e5a325466fed139c5b1e634baefb48c7dac08c` — READY, alias `https://okoshko-xi.vercel.app` назначен. Документация сверена с текущим интерфейсом. Реальные проверки медиа внутри Telegram и сквозная приёмка Android/iOS ещё не выполнены; PDF и текст `/help` требуют отдельной синхронизации.
+**Текущий UI/UX-план: этап 21 — финальная приёмка и документация.** Этапы 19–20 реализованы; дополнительные визуальные проходы клиентской части и кабинета владельца (PR #13–#16) также перенесены в `main`. Production deployment commit `8329514705ef440007099c0147036025d0452bd4` — READY, production aliases назначены. Frontend production build подтверждён Vercel. Supabase содержит 4 миграции из текущего журнала проекта; `rapid-processor` ACTIVE (v4). Полный ручной Telegram acceptance на Android/iOS и реальные медиа-сценарии всё ещё требуют отдельной проверки.
 
 ## Последняя работа по UI/UX
 
-- PR #6: каркас навигации «Ещё» → «Настройки» и Telegram BackButton перенесён в `main`.
-- PR #7: единый экран «Дизайн интерфейса», ColorPicker, FontSelect, цвет текста с контрастным fallback, обновлённый предпросмотр, QR-шаблоны, стальная палитра отчёта и сводка срока тарифа.
-- PR #8: Stage 20 — загрузка изображений новостей и услуг, клиентские миниатюры и серверные медиа-операции; merged в `main`.
-- PR #9: индекс плана, карта кода, документация Stage 20 и карточка Stage 21; merged в `main`.
-- PR #10: обновление списка услуг после загрузки/удаления изображения; merged в `main`.
-- Текущий Production deployment: `dpl_HmJmSGF7wPcLXxzemEDHDp9Xd9Zf` — READY, branch `main`, commit `b3e5a325466fed139c5b1e634baefb48c7dac08c`; alias `https://okoshko-xi.vercel.app`.
-- Supabase migration `20261218124653_stage20_media_uploads` применена; `services.image_url` существует; бакет `slotly-media` public-read, ограничение 2 MiB и MIME JPEG/PNG/WebP подтверждены.
-- Edge Function `rapid-processor` ACTIVE, version 4. Функции `media_prepare`, `media_attach`, `owner_service_image_set`, `client_act_public_business2` доступны только `service_role`; у SECURITY DEFINER задан фиксированный search_path.
-- Supabase advisors выявили ранее существовавшие предупреждения по mutable search_path у 11 вспомогательных функций и extension `pg_net` в public; это отдельный security-hardening backlog, не ошибка Stage 20.
-- Stage 21: проверены `Cabinet.jsx`, `Design.jsx`, `Settings.jsx`, `Share.jsx`, `NewsManage.jsx`, `Services.jsx`; меню и сценарии из `docs/Documentation.md` соответствуют коду. `OWNER_GUIDE.md` актуален для краткого старта, правка не требуется.
-- Для PDF найден скрипт `docs/build/build.sh` (Pandoc + XeLaTeX); PDF ещё не пересобран. Обработчик `/help` в этом frontend-репозитории не найден, поэтому его текст нельзя считать проверенным без исходника Telegram-бота.
-- PR #11: аудит документации Stage 21, проверка меню и фиксация актуального статуса; merged в `main`. Других открытых PR после merge нет.
-- **Остаётся:** проверить upload/replace/remove для новости и услуги в Telegram, лимит 2 MiB и отказ для чужого business/target path; отдельно пройти Android/iOS навигацию, QR и предпросмотр. Без валидной Telegram-сессии владельца эти сценарии нельзя достоверно подтвердить только SQL-проверкой.
+- PR #6–#12: навигация, единый дизайн, медиа, документация и автоматическая сборка PDF — merged в `main`.
+- PR #13: первый визуальный проход клиентских экранов — главная, каталог, вкладки.
+- PR #14: визуальный проход записи, подтверждения, истории записей, отзывов и новостей.
+- PR #15: визуальное обновление кабинета владельца и рабочего пространства дизайна.
+- PR #16: единая визуальная система кабинета — записи, расписание, услуги, клиенты, отчёты, новости и отзывы.
+- Последний Production deployment: `dpl_2j11CEafU9a5ZaRNzwL6RKwGBynq` — READY, branch `main`, commit `8329514705ef440007099c0147036025d0452bd4`; aliases `https://okoshko-mruz69.vercel.app` и `https://okoshko-git-main-mruz69.vercel.app`.
+- Vercel Preview для PR #16: READY; визуальные изменения PR #16 перенесены в `main`.
+- PDF документации: GitHub Actions run `50470858118` завершился успешно; шаги установки toolchain, генерации PDF и commit PDF — success. Текущий `frontend/public/Documentation.pdf` присутствует в репозитории.
+- Supabase migration history: `20261217141750`, `20261217141826`, `20261218123334`, `20261218124940`; Edge Function `rapid-processor` ACTIVE, version 4.
+- Supabase security checks: остаются 11 предупреждений mutable search_path у вспомогательных функций и предупреждение о `pg_net` в схеме `public`. Это отдельный security-hardening backlog; без анализа зависимостей автоматически не меняем.
+- Последняя проверка GitHub: открытых PR нет. Production runtime-log API вернул 403 Forbidden, поэтому отсутствие новых runtime errors подтвердить не удалось.
+- **Остаётся:** ручная приёмка Android/iOS; upload/replace/remove для новости и услуги, проверки размера/MIME/владельца/target path; сверка команды `/help` (исходника Telegram-бота в доступных репозиториях нет); повторная проверка runtime logs при наличии доступа.
+
 
 ## Данные проекта (без секретов)
 

@@ -21,6 +21,7 @@
 - `frontend/src/cabinet/Services.jsx` — управление услугами, загрузка изображений и предпросмотр миниатюр.
 - `frontend/src/cabinet/mediaApi.js` и `mediaText.js` — подготовка и отправка медиа, пользовательские ошибки загрузки.
 - `frontend/src/cabinet/Report.jsx`, `ReportCharts.jsx`, `ReportExpenses.jsx` — отчёт, графики и расходы.
+- Owner UI visual system: общие классы `.slotly-owner-screen` в `frontend/src/index.css` применяются на экранах записей, расписания, услуг, клиентов, отчётов, новостей и отзывов; поведение экранов и API остаются в соответствующих компонентах.
 
 ## Клиентская часть
 
