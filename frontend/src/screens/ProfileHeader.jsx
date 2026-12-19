@@ -38,6 +38,7 @@ export default function ProfileHeader({ name, emoji, profile }) {
       </div>
     </header>
   );
+}
 
 function openExternal(value) {
   const url = safeHttpsUrl(value);
