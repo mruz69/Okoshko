@@ -1,8 +1,16 @@
+import { useState } from 'react';
 import { t } from '../i18n/index.js';
 import { formatMoney, formatDuration, plural, cartTotals } from '../lib/format.js';
 import { Notice, Button } from '../components/ui.jsx';
 import { safeImageUrl } from '../lib/safeUrl.js';
 import Icon from '../components/Icon.jsx';
+
+function ServiceImage({ url }) {
+  const [failed, setFailed] = useState(false);
+  const image = safeImageUrl(url);
+  if (!image || failed) return <div className="slotly-service-image slotly-service-placeholder"><Icon name="sparkles" size={23} /></div>;
+  return <img src={image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="slotly-service-image" />;
+}
 
 export default function Catalog({ business, selected, onToggle, onNext }) {
   const services = business.services || [];
@@ -21,7 +29,6 @@ export default function Catalog({ business, selected, onToggle, onNext }) {
       <div className="space-y-3">
         {services.map((s) => {
           const on = selected.includes(s.id);
-          const image = safeImageUrl(s.image_url);
           return (
             <button
               key={s.id}
@@ -30,11 +37,7 @@ export default function Catalog({ business, selected, onToggle, onNext }) {
               aria-pressed={on}
               className={'slotly-service-card ' + (on ? 'is-selected' : '')}
             >
-              {image ? (
-                <img src={image} alt="" referrerPolicy="no-referrer" className="slotly-service-image" />
-              ) : (
-                <div className="slotly-service-image slotly-service-placeholder"><Icon name="sparkles" size={23} /></div>
-              )}
+              <ServiceImage url={s.image_url} />
               <span className="slotly-service-copy">
                 <span className="slotly-service-title">{s.title}</span>
                 {s.description ? <span className="slotly-service-description">{s.description}</span> : null}
