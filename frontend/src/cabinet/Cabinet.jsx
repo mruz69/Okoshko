@@ -39,7 +39,7 @@ const ICONS = { bookings: 'clipboard', schedule: 'calendar', services: 'scissors
 
 function MenuRow({ title, hint, onClick }) {
   return (
-    <button type="button" onClick={onClick} className="flex w-full items-center justify-between rounded-xl bg-slate-50 p-3 text-left active:bg-slate-100">
+    <button type="button" onClick={onClick} className="slotly-owner-menu-row flex w-full items-center justify-between rounded-xl bg-slate-50 p-3 text-left active:bg-slate-100">
       <span>
         <span className="block text-sm font-medium text-slate-900">{title}</span>
         <span className="block text-xs text-slate-500">{hint}</span>
@@ -81,11 +81,11 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
 
   if (view) {
     return (
-      <div className="space-y-4">
+      <div className="slotly-owner space-y-4">
         {backButton}
         {view === 'settings' && (
           <>
-            <h1 className="text-lg font-semibold">{tm('more2.settings')}</h1>
+            <h1 className="slotly-owner-heading">{tm('more2.settings')}</h1>
             <div className="space-y-2">
               <MenuRow title={tm('settings.main')} hint={tm('settings.mainHint')} onClick={() => navigate('settings-main')} />
               <MenuRow title={tm('settings.contacts')} hint={tm('settings.contactsHint')} onClick={() => navigate('settings-contacts')} />
@@ -109,9 +109,10 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-1">
-        <h1 className="text-lg font-semibold">{b.name}</h1>
+    <div className="slotly-owner space-y-4">
+      <div className="slotly-owner-business-head space-y-1">
+        <div className="slotly-owner-eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</div>
+        <h1 className="slotly-owner-heading">{b.name}</h1>
         <div className="text-xs text-slate-500">{b.timezone} · {b.currency}</div>
         <div className="text-xs text-slate-500">{tm('more.plan')}: <Badge tone="blue">{String(planSummary && planSummary.life && planSummary.life.expired ? 'free' : planSummary && planSummary.plan || b.plan || 'free').toUpperCase()}</Badge></div>
         {planSummary && planSummary.life && !planSummary.life.expired && <div className="text-xs text-slate-500">{tpl('active', planSummary.life)}</div>}
@@ -267,8 +268,8 @@ export default function Cabinet() {
   const tabs = hasReport(business) ? TABS_PRO : TABS;
   const curTab = tabs.indexOf(tab) !== -1 ? tab : 'bookings';
   return (
-    <div className="mx-auto min-h-screen max-w-md bg-white pb-24">
-      <div className="p-4">
+    <div className="slotly-owner mx-auto min-h-screen max-w-md pb-24">
+      <div className="slotly-owner-content p-4">
         {curTab === 'bookings' && <Bookings ctx={ctx} today={today} />}
         {curTab === 'schedule' && <Schedule ctx={ctx} today={today} />}
         {curTab === 'services' && <Services ctx={ctx} />}
@@ -276,10 +277,10 @@ export default function Cabinet() {
         {curTab === 'report' && <Report ctx={ctx} today={today} />}
         {curTab === 'more' && <More ctx={ctx} businesses={data.businesses} onSwitch={(id) => load(false, id)} onAdd={startAdd} />}
       </div>
-      <nav aria-label="Основная навигация кабинета" className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 shadow-[0_-4px_18px_rgba(15,23,42,0.04)] backdrop-blur-md" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+      <nav aria-label="Основная навигация кабинета" className="slotly-owner-nav fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 shadow-[0_-4px_18px_rgba(15,23,42,0.04)] backdrop-blur-md" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         <div className="mx-auto flex max-w-md">
           {tabs.map((k) => (
-            <button key={k} type="button" onClick={() => setTab(k)} aria-current={curTab === k ? 'page' : undefined} aria-label={k === 'report' ? trp('tab') : t('tab.' + k)} className={`flex-1 min-w-0 min-h-[56px] px-0.5 py-2 text-center text-[11px] leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset ${curTab === k ? 'font-semibold text-blue-600' : 'text-slate-500'}`}>
+            <button key={k} type="button" onClick={() => setTab(k)} aria-current={curTab === k ? 'page' : undefined} aria-label={k === 'report' ? trp('tab') : t('tab.' + k)} className={`slotly-owner-tab flex-1 min-w-0 min-h-[56px] px-0.5 py-2 text-center text-[11px] leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset ${curTab === k ? 'is-active font-semibold text-blue-600' : 'text-slate-500'}`}>
               <div className="mb-1 flex justify-center"><Icon name={ICONS[k]} size={21} strokeWidth={curTab === k ? 2.1 : 1.7} /></div>
               {k === 'report' ? trp('tab') : t('tab.' + k)}
             </button>
