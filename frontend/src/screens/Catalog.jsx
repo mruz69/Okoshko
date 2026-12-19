@@ -12,52 +12,51 @@ export default function Catalog({ business, selected, onToggle, onNext }) {
   if (services.length === 0) return <Notice text={t('catalog.empty')} />;
 
   return (
-    <div className="pb-28">
-      <h2 className="text-lg font-semibold mb-3">{t('catalog.title')}</h2>
-      <div className="space-y-2">
+    <div className="slotly-catalog pb-28">
+      <div className="slotly-catalog-heading">
+        <p className="slotly-eyebrow">SLOTLY · УХОД И ВПЕЧАТЛЕНИЯ</p>
+        <h2 className="slotly-section-title">{t('catalog.title')}</h2>
+        <p className="slotly-muted text-sm">Выберите то, что подходит именно вам</p>
+      </div>
+      <div className="space-y-3">
         {services.map((s) => {
           const on = selected.includes(s.id);
+          const image = safeImageUrl(s.image_url);
           return (
             <button
               key={s.id}
               onClick={() => onToggle(s.id)}
               data-testid={'service-' + s.id}
-              className={
-                'w-full text-left rounded-xl border p-3 ' +
-                (on ? 'border-blue-600 bg-blue-50' : 'border-gray-200 bg-white')
-              }
+              aria-pressed={on}
+              className={'slotly-service-card ' + (on ? 'is-selected' : '')}
             >
-              <div className="flex items-start gap-3">
-                {safeImageUrl(s.image_url) ? (
-                  <img src={safeImageUrl(s.image_url)} alt="" referrerPolicy="no-referrer" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
-                ) : (
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400"><Icon name="image" size={20} /></div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="min-w-0 font-medium">{s.title}</span>
-                    <span className="whitespace-nowrap font-medium">{formatMoney(s.price, business.currency)}</span>
-                  </div>
-                  {s.description ? <p className="text-sm text-gray-500 mt-1">{s.description}</p> : null}
-                  <p className="text-sm text-gray-500 mt-1">
-                    {formatDuration(s.duration_minutes)}
-                    {on ? ' · ' + t('catalog.added') : ''}
-                  </p>
-                </div>
-              </div>
+              {image ? (
+                <img src={image} alt="" referrerPolicy="no-referrer" className="slotly-service-image" />
+              ) : (
+                <div className="slotly-service-image slotly-service-placeholder"><Icon name="sparkles" size={23} /></div>
+              )}
+              <span className="slotly-service-copy">
+                <span className="slotly-service-title">{s.title}</span>
+                {s.description ? <span className="slotly-service-description">{s.description}</span> : null}
+                <span className="slotly-service-duration">{formatDuration(s.duration_minutes)}{on ? ' · ' + t('catalog.added') : ''}</span>
+              </span>
+              <span className="slotly-service-price">
+                <span>{formatMoney(s.price, business.currency)}</span>
+                <Icon name={on ? 'check' : 'chevron-right'} size={17} />
+              </span>
             </button>
           );
         })}
       </div>
 
       {totals.count > 0 ? (
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3" data-testid="cart-bar">
+        <div className="slotly-cart-bar" data-testid="cart-bar">
           <div className="max-w-md mx-auto flex items-center justify-between gap-3">
             <div className="text-sm">
-              <div className="font-medium" data-testid="cart-count">
+              <div className="font-semibold" data-testid="cart-count">
                 {totals.count} {plural(totals.count, [t('catalog.one'), t('catalog.few'), t('catalog.many')])}
               </div>
-              <div className="text-gray-500" data-testid="cart-sum">
+              <div className="slotly-muted" data-testid="cart-sum">
                 {formatDuration(totals.minutes)} · {formatMoney(totals.price, business.currency)}
               </div>
             </div>
