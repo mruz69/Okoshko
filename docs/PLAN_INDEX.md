@@ -4,9 +4,9 @@
 
 | Этап | Содержание | Статус |
 |---|---|---|
-| 19 | Навигация, настройки, дизайн интерфейса, предпросмотр, QR, отчётная палитра и шапка тарифа | Реализация в main и Production READY; Telegram Android/iOS acceptance pending |
-| 20 | Загрузка изображений новостей и услуг, серверные медиа-операции | Реализация в main и Production READY; серверная конфигурация проверена; Telegram upload/security runtime checks pending |
-| 21 | Финальная приёмка, документация и подготовка запуска | В работе; сверка меню и основного гайда завершена; PDF, `/help`, Android/iOS и media runtime acceptance pending |
+| 19 | Навигация, настройки, дизайн интерфейса, предпросмотр, QR, отчётная палитра и шапка тарифа | Реализация в main; клиентские и owner UI pass PR #13–#16 merged; Production READY; Telegram Android/iOS acceptance pending |
+| 20 | Загрузка изображений новостей и услуг, серверные медиа-операции | Реализация в main и Production READY; миграции и Edge Function проверены; Telegram upload/security runtime checks pending |
+| 21 | Финальная приёмка, документация и подготовка запуска | В работе; документация сверена, PDF workflow успешно выполнен; `/help`, Android/iOS и media runtime acceptance pending; production build READY |
 
 ## Этап 19 — контрольные пункты
 
