@@ -12,7 +12,7 @@
   --c-gray-50: 249 250 251; --c-gray-100: 243 244 246; --c-gray-200: 229 231 235; --c-gray-300: 209 213 219; --c-gray-400: 156 163 175; --c-gray-500: 107 114 128; --c-gray-600: 75 85 99; --c-gray-700: 55 65 81; --c-gray-800: 31 41 55; --c-gray-900: 17 24 39;
   --c-slate-50: 248 250 252; --c-slate-100: 241 245 249; --c-slate-200: 226 232 240; --c-slate-300: 203 213 225; --c-slate-400: 148 163 184; --c-slate-500: 100 116 139; --c-slate-600: 71 85 105; --c-slate-700: 51 65 85; --c-slate-800: 30 41 59; --c-slate-900: 15 23 42;
   --c-blue-50: 239 246 255; --c-blue-100: 219 234 254; --c-blue-200: 191 219 254; --c-blue-300: 147 197 253; --c-blue-400: 96 165 250; --c-blue-500: 59 130 246; --c-blue-600: 37 99 235; --c-blue-700: 29 78 216; --c-blue-800: 30 64 175; --c-blue-900: 30 58 138;
-  --c-red-50: 254 242 242; --c-red-100: 254 226 226; --c-red-200: 254 202 202; --c-red-300: 252 165 165; --c-red-400: 248 113 113; --c-red-500: 239 68 68; --c-red-600: 220 38 38; --c-red-700: 185 28 28; --c-red-800: 153 27 27; --c-red-900: 127 29 29;
+  --c-red-50: 254 242 242; --c-red-100: 254 226 226; --c-red-200: 252 202 202; --c-red-300: 252 165 165; --c-red-400: 248 113 113; --c-red-500: 239 68 68; --c-red-600: 220 38 38; --c-red-700: 185 28 28; --c-red-800: 153 27 27; --c-red-900: 127 29 29;
   --c-amber-50: 255 251 235; --c-amber-100: 254 243 199; --c-amber-200: 253 230 138; --c-amber-300: 252 211 77; --c-amber-400: 251 191 36; --c-amber-500: 245 158 11; --c-amber-600: 217 119 6; --c-amber-700: 180 83 9; --c-amber-800: 146 64 14; --c-amber-900: 120 53 15;
   --c-green-50: 240 253 244; --c-green-100: 220 252 231; --c-green-200: 187 247 208; --c-green-300: 134 239 172; --c-green-400: 74 222 128; --c-green-500: 34 197 94; --c-green-600: 22 163 74; --c-green-700: 21 128 61; --c-green-800: 22 101 52; --c-green-900: 20 83 45;
   --r-lg: 0.5rem;
@@ -41,4 +41,62 @@ body {
   background-color: rgb(var(--c-page));
   color: rgb(var(--c-gray-900));
 }
-/* конец файла index.css */
+
+/* Slotly client experience — warm editorial surfaces, serif display type and quiet controls. */
+.slotly-client {
+  --slotly-paper: #fbf7f2;
+  --slotly-card: rgba(255,255,255,.78);
+  --slotly-line: #e8ddd3;
+  --slotly-ink: #302723;
+  --slotly-muted: #81736b;
+  --slotly-accent: var(--brand-accent, #59453e);
+  background: var(--slotly-paper) !important;
+  color: var(--slotly-ink);
+  font-family: var(--font-sans);
+}
+:root.dark .slotly-client {
+  --slotly-paper: #171615;
+  --slotly-card: rgba(43,41,39,.92);
+  --slotly-line: #49423d;
+  --slotly-ink: #f5eee7;
+  --slotly-muted: #b7aaa0;
+  --slotly-accent: #e8c19e;
+}
+.slotly-home { color: var(--slotly-ink); }
+.slotly-home-intro { margin-top: -1.15rem; padding-left: .2rem; }
+.slotly-eyebrow { color: var(--slotly-muted); font-size: .62rem; font-weight: 700; letter-spacing: .16em; }
+.slotly-tagline { color: var(--slotly-muted); font-size: .9rem; margin-top: .2rem; }
+.slotly-section-title { color: var(--slotly-ink); font-family: Georgia, 'Times New Roman', serif; font-size: 1.35rem; line-height: 1.2; font-weight: 600; letter-spacing: -.025em; }
+.slotly-muted { color: var(--slotly-muted); }
+.slotly-editorial { padding: 1rem 0; border-top: 1px solid var(--slotly-line); }
+.slotly-team-list { display: flex; gap: .6rem; overflow-x: auto; padding-bottom: .2rem; }
+.slotly-team-person { display: flex; align-items: center; gap: .5rem; padding: .55rem .75rem .55rem .5rem; border: 1px solid var(--slotly-line); border-radius: 999px; white-space: nowrap; font-size: .85rem; }
+.slotly-team-avatar { width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%; background: #ead9ca; color: #59453e; font-size: .8rem; font-weight: 700; }
+.slotly-booking-promo { display: grid; gap: 1.2rem; padding: 1.15rem; border-radius: 1.25rem; background: linear-gradient(135deg,#eee1d5,#f7eee7); border: 1px solid var(--slotly-line); }
+.slotly-booking-promo h2 { margin-top: .45rem; color: #302723; font: 600 1.45rem/1.18 Georgia,'Times New Roman',serif; }
+.slotly-primary-cta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; padding: .85rem 1rem; border-radius: 999px; background: #382e2a; color: #fff; font-size: .95rem; font-weight: 600; }
+.slotly-next-booking { padding: 1rem; border: 1px solid var(--slotly-line); border-radius: 1.1rem; background: var(--slotly-card); }
+.slotly-next-date { margin-top: .65rem; font: 600 1.1rem Georgia,'Times New Roman',serif; }
+.slotly-status-dot { width: .55rem; height: .55rem; border-radius: 50%; background: #9caa85; box-shadow: 0 0 0 4px rgba(156,170,133,.16); }
+.slotly-text-link { color: var(--slotly-accent); font-size: .85rem; font-weight: 700; }
+.slotly-catalog { color: var(--slotly-ink); }
+.slotly-catalog-heading { padding: .25rem 0 1.1rem; }
+.slotly-catalog-heading .slotly-section-title { margin-top: .35rem; }
+.slotly-service-card { display: flex; align-items: center; gap: .8rem; width: 100%; padding: .55rem; border: 1px solid var(--slotly-line); border-radius: 1.05rem; background: var(--slotly-card); text-align: left; color: var(--slotly-ink); transition: border-color .18s, transform .18s, background .18s; }
+.slotly-service-card:active { transform: scale(.99); }
+.slotly-service-card.is-selected { border-color: var(--slotly-accent); background: rgba(218,198,181,.25); box-shadow: 0 0 0 1px var(--slotly-accent) inset; }
+.slotly-service-image { width: 5.2rem; height: 4.6rem; flex: 0 0 5.2rem; object-fit: cover; border-radius: .8rem; }
+.slotly-service-placeholder { display: grid; place-items: center; background: #eee5dc; color: #8c796b; }
+.slotly-service-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: .2rem; }
+.slotly-service-title { color: var(--slotly-ink); font: 600 1rem Georgia,'Times New Roman',serif; }
+.slotly-service-description { color: var(--slotly-muted); font-size: .76rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.slotly-service-duration { color: var(--slotly-muted); font-size: .7rem; }
+.slotly-service-price { display: flex; align-items: center; gap: .15rem; white-space: nowrap; font-size: .78rem; font-weight: 600; }
+.slotly-cart-bar { position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; padding: .8rem 1rem calc(.8rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--slotly-line); background: var(--slotly-paper); color: var(--slotly-ink); }
+.slotly-tabs { border-top: 1px solid var(--slotly-line); background: color-mix(in srgb, var(--slotly-paper) 94%, transparent); box-shadow: 0 -5px 20px rgba(40,30,24,.045); }
+.slotly-tab { color: var(--slotly-muted); }
+.slotly-tab.is-active { color: var(--slotly-accent); font-weight: 700; }
+.slotly-tab:focus-visible { --tw-ring-color: var(--slotly-accent); }
+@media (min-width: 640px) {
+  .slotly-home, .slotly-catalog { padding-left: 1.5rem; padding-right: 1.5rem; }
+}
