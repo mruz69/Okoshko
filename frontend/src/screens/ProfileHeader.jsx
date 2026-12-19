@@ -12,7 +12,7 @@ export default function ProfileHeader({ name, emoji, profile }) {
   const logo = profile && !logoBad ? safeImageUrl(profile.logo_url) : null;
 
   return (
-    <header className="text-left">
+    <header className="slotly-profile-header text-left">
       {cover ? (
         <img
           src={cover}
@@ -29,12 +29,12 @@ export default function ProfileHeader({ name, emoji, profile }) {
             alt=""
             referrerPolicy="no-referrer"
             onError={() => setLogoBad(true)}
-            className="h-20 w-20 shrink-0 rounded-full border-4 border-white bg-white object-cover shadow-sm"
+            className="slotly-profile-logo h-20 w-20 shrink-0 rounded-full border-4 object-cover shadow-sm"
           />
         ) : emoji ? (
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-white bg-slate-100 text-3xl shadow-sm">{emoji}</div>
+          <div className="slotly-profile-logo flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 text-3xl shadow-sm">{emoji}</div>
         ) : null}
-        <h1 className="min-w-0 flex-1 break-words pb-1 text-left text-2xl font-semibold text-gray-900">{name}</h1>
+        <h1 className="slotly-profile-name min-w-0 flex-1 break-words pb-1 text-left text-2xl font-semibold">{name}</h1>
       </div>
     </header>
   );
@@ -62,7 +62,7 @@ export function ProfileLinks({ profile }) {
   if (mapUrl) items.push({ key: 'map', icon: 'pin', url: mapUrl });
   if (!p.address && !items.length) return null;
 
-  const cls = 'flex-1 min-w-0 rounded-xl border border-gray-200 bg-white py-3 px-2 text-center text-sm font-medium text-gray-800 transition-colors';
+  const cls = 'slotly-contact-tile flex-1 min-w-0 rounded-xl border py-3 px-2 text-center text-sm font-medium transition-colors';
   return (
     <section className="space-y-2">
       {p.address ? <p className="text-center text-sm text-gray-500">{p.address}</p> : null}
