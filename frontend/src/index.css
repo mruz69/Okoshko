@@ -263,9 +263,9 @@ body {
 .slotly-owner-screen :is(.border-slate-100,.border-slate-200,.border-slate-300) { border-color: var(--owner-line); }
 .slotly-owner-screen :is(.text-slate-950,.text-slate-900,.text-slate-800,.text-slate-700) { color: var(--owner-ink); }
 .slotly-owner-screen :is(.text-slate-600,.text-slate-500,.text-slate-400) { color: var(--owner-muted); }
-.slotly-owner-screen :is(.bg-blue-600,.hover\\:bg-blue-700) { background-color: var(--owner-accent); }
+.slotly-owner-screen :is(.bg-blue-600) { background-color: var(--owner-accent); }
 .slotly-owner-screen :is(.text-blue-600,.text-blue-700) { color: var(--owner-accent); }
 .slotly-owner-screen :is(.ring-blue-500,.focus\\:ring-blue-500) { --tw-ring-color: #9c806d; }
 :root.dark .slotly-owner-screen :is(.rounded-xl.bg-slate-50,.rounded-2xl.bg-slate-50,.bg-slate-50\\/80) { background: #302b27; }
 :root.dark .slotly-owner-screen :is(.rounded-xl.bg-white,.rounded-2xl.bg-white) { background: var(--owner-card); }
-:root.dark .slotly-owner-screen :is(.bg-blue-600,.hover\\:bg-blue-700) { background-color: var(--owner-accent); }
+:root.dark .slotly-owner-screen :is(.bg-blue-600) { background-color: var(--owner-accent); }
