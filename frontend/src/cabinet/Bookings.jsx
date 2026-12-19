@@ -62,7 +62,7 @@ export default function Bookings({ ctx, today }) {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="slotly-owner-screen space-y-4">
       <div className="flex items-center gap-2">
         <div className="flex min-h-11 flex-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1 text-sm" role="group" aria-label={t('bookings.scope.upcoming')}>
           {['upcoming', 'history'].map((s) => (

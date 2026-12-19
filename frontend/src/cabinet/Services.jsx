@@ -188,7 +188,7 @@ export default function Services({ ctx }) {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="slotly-owner-screen space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-slate-950">{t('tab.services')}</h1>

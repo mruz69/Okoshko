@@ -209,7 +209,7 @@ export default function NewsManage({ ctx }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="slotly-owner-screen space-y-3">
       <h1 className="text-lg font-semibold">{tnw('head')}</h1>
       <Btn className="w-full" onClick={() => openForm(null)}>
         {tnw('add')}

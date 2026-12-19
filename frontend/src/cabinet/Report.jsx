@@ -76,7 +76,7 @@ export default function Report({ ctx, today }) {
   const bk = (d && d.bookings) || {};
 
   return (
-    <div className="space-y-3">
+    <div className="slotly-owner-screen space-y-3">
       <h1 className="text-lg font-semibold">{trp('head')}</h1>
       <div className="flex gap-2">
         <Btn variant={offset === 0 ? 'primary' : 'secondary'} className="flex-1" onClick={() => setOffset(0)}>

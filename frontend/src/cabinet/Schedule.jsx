@@ -209,7 +209,7 @@ export default function Schedule({ ctx, today }) {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="slotly-owner-screen space-y-3">
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold">{t('tab.schedule')}</h1>
         <Btn variant="secondary" onClick={() => setSheet('gen')}>
