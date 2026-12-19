@@ -84,7 +84,7 @@ export default function ReviewsManage({ ctx }) {
   const items = d.items || [];
 
   return (
-    <div className="space-y-4">
+    <div className="slotly-owner-screen space-y-4">
       <h1 className="text-lg font-semibold">{trc('title')}</h1>
       <Notice>{trc('intro')}</Notice>
 
