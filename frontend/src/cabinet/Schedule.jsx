@@ -209,7 +209,7 @@ export default function Schedule({ ctx, today }) {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="slotly-owner-screen space-y-3">
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold">{t('tab.schedule')}</h1>
         <Btn variant="secondary" onClick={() => setSheet('gen')}>
@@ -232,7 +232,7 @@ export default function Schedule({ ctx, today }) {
                 onClick={() => setSel(d)}
                 className={`min-w-[3.1rem] rounded-xl px-1 py-2 text-center ${d === sel ? 'bg-blue-600 text-white' : wdOf(d) ? 'bg-slate-100 text-slate-900' : 'bg-white text-slate-400 ring-1 ring-slate-200'}`}
               >
-                <div className="slotly-owner-screen text-xs">{t('dow.short.' + dow)}</div>
+                <div className="text-xs">{t('dow.short.' + dow)}</div>
                 <div className="text-base font-semibold">{Number(d.slice(8))}</div>
                 <div className={`mx-auto h-1.5 w-1.5 rounded-full ${has ? (d === sel ? 'bg-white' : 'bg-blue-600') : 'bg-transparent'}`} />
               </button>
