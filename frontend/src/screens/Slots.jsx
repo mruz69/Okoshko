@@ -9,9 +9,9 @@ export default function Slots({ business, state, notice, onPick, onBack, onRetry
   const current = days.find((d) => d.key === dayKeyChosen) || days[0];
 
   return (
-    <div>
+    <div className="slotly-flow slotly-slots space-y-4">
       <BackLink onBack={onBack} />
-      <h2 className="text-lg font-semibold mb-3">{t('slots.title')}</h2>
+      <div className="slotly-flow-heading"><p className="slotly-eyebrow">ШАГ 2 · ВЫБОР ВРЕМЕНИ</p><h2 className="slotly-section-title">{t('slots.title')}</h2><p className="slotly-muted text-sm mt-1">Подберите удобный день и свободное время</p></div>
       {notice ? <div className="mb-3"><Notice tone="warn" text={t('slots.taken')} /></div> : null}
 
       {state.loading ? <Spinner /> : null}
@@ -34,9 +34,9 @@ export default function Slots({ business, state, notice, onPick, onBack, onRetry
                 onClick={() => setDayKeyChosen(d.key)}
                 data-testid={'day-' + d.key}
                 className={
-                  'whitespace-nowrap rounded-xl border px-3 py-2 text-sm ' +
+                  'slotly-day-chip whitespace-nowrap rounded-xl border px-3 py-2 text-sm ' +
                   (current && current.key === d.key
-                    ? 'border-blue-600 bg-blue-600 text-white'
+                    ? 'is-active'
                     : 'border-gray-200 bg-white')
                 }
               >
@@ -45,13 +45,13 @@ export default function Slots({ business, state, notice, onPick, onBack, onRetry
             ))}
           </div>
 
-          <div className="grid grid-cols-4 gap-2 mt-3" data-testid="times">
+          <div className="slotly-time-grid grid grid-cols-3 sm:grid-cols-4 gap-2 mt-3" data-testid="times">
             {current.times.map((s) => (
               <button
                 key={s.start}
                 onClick={() => onPick(s)}
                 data-testid={'time-' + s.start}
-                className="rounded-xl border border-gray-200 bg-white py-2 text-sm font-medium"
+                className="slotly-time-chip rounded-xl border py-3 text-sm font-semibold"
               >
                 {s.label}
               </button>
