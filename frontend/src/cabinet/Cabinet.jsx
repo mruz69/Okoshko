@@ -269,7 +269,7 @@ export default function Cabinet() {
   const curTab = tabs.indexOf(tab) !== -1 ? tab : 'bookings';
   return (
     <div className="slotly-owner mx-auto min-h-screen max-w-md pb-24">
-      <div className="slotly-owner-content p-4">
+      <div className="slotly-owner-content p-4 pb-36">
         {curTab === 'bookings' && <Bookings ctx={ctx} today={today} />}
         {curTab === 'schedule' && <Schedule ctx={ctx} today={today} />}
         {curTab === 'services' && <Services ctx={ctx} />}
