@@ -1,0 +1,222 @@
+# Slotly — code map и технический аудит
+
+> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `068d3199f1b063eb1739154e95c992d024f62677` (20.12.2026).
+> Документ описывает фактическое содержимое Git. Развёрнутые Supabase Edge Functions, бот и production-конфигурация могут содержать код, которого нет в этом репозитории.
+> Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
+
+## 1. Карта верхнего уровня
+
+```
+/
+├── frontend/                 React 18 + Vite 5 + Tailwind 3 Mini App
+│   ├── src/
+│   │   ├── main.jsx           Точка входа, выбор клиентского/owner приложения
+│   │   ├── App.jsx             Клиентский сценарий записи и вкладки
+│   │   ├── screens/            Клиентские экраны
+│   │   ├── cabinet/            Кабинет владельца и его экраны
+│   │   ├── components/         Общие UI-компоненты
+│   │   ├── lib/                API, Supabase, бренд, темы, форматирование
+│   │   ├── i18n/               Словари и термины клиентской части
+│   │   └── index.css           Глобальные стили и дизайн-токены
+│   ├── public/                 Статические ресурсы и копия документации
+│   └── package.json            Зависимости и команды Vite
+├── supabase/
+│   ├── migrations/             Три SQL-миграции, находящиеся в Git
+│   └── functions/              В Git присутствует только rapid-processor
+├── docs/                       Документация, планы, PDF и скрипт сборки
+├── Cabinet.jsx                 Устаревший/неподключённый корневой дубль кабинета
+├── PROGRESS.md                 Журнал работ и ручной приёмки
+└── README.md                   Краткое описание проекта
+```
+
+## 2. Запуск и маршрутизация приложения
+
+- `frontend/src/main.jsx` — вызывает `initTheme()`, лениво импортирует `cabinet/Cabinet.jsx`, выбирает кабинет по Telegram `start_param === 'cabinet'` или query-параметру `?cabinet`; иначе запускает клиентский `App`.
+- `frontend/src/App.jsx` — клиентский Mini App. Загружает Telegram WebApp, читает startapp slug/review ID, получает bootstrap, устанавливает термины и бренд, управляет вкладками, каталогом, слотами, подтверждением, записью, историей, переносом, отзывами и новостями.
+- `frontend/src/cabinet/Cabinet.jsx` — owner-приложение. Загружает бизнес/контекст через owner API, управляет вкладками, мастером первичной настройки и разделом «Ещё» с вложенным стеком экранов.
+- `frontend/index.html` — HTML shell.
+- `frontend/vite.config.js`, `tailwind.config.js`, `postcss.config.js` — сборка и CSS pipeline.
+
+### Потоки входа
+
+1. Клиент: Telegram Mini App → `main.jsx` → `App.jsx` → `api()` → Supabase Edge Function → SQL RPC.
+2. Владелец: Telegram Mini App со startapp `cabinet` → `main.jsx` → `cabinet/Cabinet.jsx` → `ownerApi()` → серверная функция владельца → `owner_api`/SQL RPC.
+3. Медиа: экран владельца → `mediaApi.js` (подготовка файла на устройстве) → `rapid-processor` → проверка Telegram initData и прав владельца → Supabase Storage → SQL attach RPC.
+4. Клиентская тема: bootstrap/public business → `brand.js` → CSS custom properties; выбранная тема кэшируется локально для быстрого первого рендера.
+
+## 3. Клиентская часть — `frontend/src/screens/`
+
+| Файл | Ответственность |
+|---|---|
+| `Home.jsx` | Главная страница бизнеса, сводная информация и переходы |
+| `ProfileHeader.jsx` | Обложка/логотип, название, контакты и действия связи |
+| `Catalog.jsx` | Список услуг, выбор услуг, изображения и переход к записи |
+| `Slots.jsx` | Выбор доступных дат/времени и повторная загрузка слотов |
+| `Confirm.jsx` | Форма подтверждения записи и экран успешного результата |
+| `MyBookings.jsx` | История и список записей клиента |
+| `Status.jsx` | Информационный/служебный экран |
+| `News.jsx` | Публичные новости бизнеса |
+| `Reviews.jsx` | Публичные отзывы |
+| `ReviewForm.jsx` | Создание/отправка отзыва |
+
+## 4. Кабинет владельца — `frontend/src/cabinet/`
+
+### Основные экраны и рабочие процессы
+
+| Файл | Ответственность |
+|---|---|
+| `Cabinet.jsx` | Корневой owner shell, вкладки, загрузка контекста, вложенная навигация «Ещё» |
+| `Onboarding.jsx` | Первичное создание/настройка бизнеса |
+| `Wizard.jsx` | Многошаговый мастер настройки |
+| `Bookings.jsx`, `BookingSheet.jsx` | Список записей и детальная карточка/действия |
+| `Schedule.jsx` | Расписание, рабочие дни, блокировки и генерация доступности |
+| `Services.jsx` | CRUD услуг, активность, изображения |
+| `Clients.jsx` | Список и карточки клиентов |
+| `Report.jsx`, `ReportCharts.jsx`, `ReportExpenses.jsx` | Метрики, графики и расходы |
+| `NewsManage.jsx` | CRUD новостей и изображения |
+| `ReviewsManage.jsx` | Модерация/управление отзывами |
+| `Share.jsx` | Клиентская ссылка, QR, варианты распространения |
+| `Settings.jsx` | Основные настройки, валюта и правила записи |
+| `ProfileEdit.jsx`, `AboutEdit.jsx` | Контакты и описание бизнеса |
+| `Plan.jsx` | Тариф и ограничения |
+| `Integrations.jsx` | Интеграции |
+| `Templates.jsx` | Шаблоны |
+| `Appearance.jsx` | Внешний вид кабинета владельца (не клиентская тема) |
+| `Design.jsx`, `BrandTheme.jsx`, `BrandPreview.jsx` | Клиентский бренд, дизайн и предпросмотр |
+| `ColorPicker.jsx`, `FontSelect.jsx`, `FontPicker.jsx` | Выбор цвета и шрифта |
+| `MediaEditor.jsx` | UI редактора изображений |
+| `backNav.js` | Telegram BackButton для вложенной owner-навигации |
+| `themeSync.js` | Сохранение/восстановление темы кабинета |
+| `config.js` | Имя owner Edge Function и username бота |
+| `lib.js` | Owner API, ошибки, форматирование, ссылки и Telegram URL |
+| `mediaApi.js` | Клиентская подготовка и отправка/удаление изображений |
+| `ui.jsx` | Общие элементы UI owner-кабинета |
+| `ru.js`, `*Text.js` | Тексты и локальные словари кабинета |
+
+## 5. Общие компоненты, библиотеки и стили
+
+### UI
+- `frontend/src/components/Icon.jsx` — набор/обёртка иконок.
+- `frontend/src/components/Tabs.jsx` — нижняя навигация клиента.
+- `frontend/src/components/ui.jsx` — Notice, Spinner, Button, BackLink и клиентские ошибки.
+- `frontend/src/index.css` — глобальные правила, токены Slotly, client/owner темы, адаптивность и переопределения визуальной системы.
+
+### Библиотеки
+- `lib/api.js` — единый HTTP helper клиентских действий (в текущей версии указывает на Edge Function `dynamic-processor`).
+- `lib/supabase.js` — условное создание Supabase JS клиента из env.
+- `lib/brand.js` — нормализация и применение клиентской темы, шрифты, радиусы, контраст, cache.
+- `lib/accent.js` — палитры, генерация оттенков и расчёт контраста.
+- `lib/theme.js` — Telegram/system theme initialization.
+- `lib/safeUrl.js` — allowlist/проверка внешних URL.
+- `lib/format.js` — даты, slug и форматирование.
+
+### Интернационализация
+- `i18n/index.js` — выбор словаря и подстановка бизнес-терминов.
+- `i18n/ru.js`, `home.js`, `news.js`, `reviews.js`, `profile.js`, `contacts.js`, `phone.js`, `reschedule.js`, `terms.js` — клиентские строки/терминология.
+- На текущем срезе подключён только словарь `ru`; другие языки архитектурно не подключены.
+
+## 6. Supabase и серверная сторона
+
+### Edge Functions в Git
+- `supabase/functions/rapid-processor/index.ts` — единственная Edge Function исходный код которой присутствует в репозитории. Обрабатывает upload/remove logo, cover, post, service; проверяет Telegram initData HMAC, срок подписи, тип и размер изображения, бизнес/target через RPC, storage path и удаление старого файла.
+
+### Вызовы функций, исходников которых в репозитории нет
+- Клиентский `frontend/src/lib/api.js` вызывает `dynamic-processor`.
+- Owner `frontend/src/cabinet/config.js` задаёт `bright-worker`.
+- Эти имена являются частью рабочего runtime-контракта, но соответствующие каталоги `supabase/functions/dynamic-processor` и `bright-worker` отсутствуют в Git. Серверный код и контракты этих функций нельзя надёжно рефакторить, пока исходники не добавлены/не найдены в другом репозитории.
+- Бот и его обработчики также не представлены в дереве этого репозитория.
+
+### SQL миграции, присутствующие в Git
+- `20261218123334_add_brand_text_color.sql` — хранение/валидация цвета текста темы бренда.
+- `20261218124653_stage20_media_uploads.sql` — `services.image_url`, media prepare/attach RPC, owner action и публичный каталог.
+- `20261219122154_client_service_image_urls.sql` — расширение публичного payload изображениями услуг.
+
+**Критический пробел воспроизводимости:** в Git нет начальной миграции, которая создаёт базовые таблицы, роли, функции `owner_api`, `client_act`, `get_public_business`, `owner_ctx` и прочие зависимости. Три миграции — только надстройка над уже существующей Supabase БД. Новый проект нельзя восстановить из одного репозитория. Перед рефакторингом БД нужно выгрузить/версионировать актуальную схему и проверить migration history, не создавая дублирующих миграций.
+
+## 7. Документация и автоматизация
+
+- `README.md` — краткое описание, стек, деплой и секреты.
+- `PROGRESS.md` — журнал изменений, состояние этапов и ручной приёмки.
+- `docs/CODE_MAP.md` — предыдущая краткая карта; этот файл `/code_map.md` является расширенной актуальной картой.
+- `docs/Documentation.md`, `OWNER_GUIDE.md` — пользовательская документация.
+- `docs/PLAN_INDEX.md`, `PLAN_STAGE_20.md`, `PLAN_STAGE_21.md` — планы и критерии приёмки.
+- `docs/build/build.sh`, `header.tex`, workflow `.github/workflows/docs-pdf.yml` — генерация PDF.
+- `.github/workflows/frontend-build.yml` — автоматическая сборка фронтенда.
+
+## 8. Конфигурация и команды
+
+В `frontend/package.json` доступны:
+- `npm run dev` — локальный Vite dev server.
+- `npm run build` — production build.
+- `npm run preview` — локальный просмотр production build.
+
+В package scripts пока нет `test`, `lint`, `typecheck` и проверки форматирования. Проект — JavaScript/JSX без TypeScript в frontend.
+
+Переменные сборки:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+Секреты Telegram Bot Token и Supabase service/secret key не должны попадать в frontend env или bundle.
+
+## 9. Найденные архитектурные долги и риски
+
+Ниже — наблюдения по исходникам Git, а не утверждение, что каждый пункт уже вызывает production-инцидент.
+
+### P0 — сначала установить достоверный серверный контракт
+1. **Нет исходников двух основных серверных API.** `dynamic-processor` и `bright-worker` вызываются фронтендом, но отсутствуют в репозитории. Нельзя полноценно проверить валидацию, авторизацию, SQL routing, error contracts и идемпотентность.
+2. **Нет baseline миграций.** Текущие SQL файлы не поднимают схему с нуля; зависимости миграций живут только в удалённой БД/неверсионированном коде.
+3. **Дублируется знание о серверном контракте.** Frontend API, owner API, media Edge Function и SQL RPC формируют разные транспортные уровни. Нужен единый описанный контракт actions, payload, response и ошибок.
+
+### P1 — структура и поддерживаемость
+4. **Два owner entry-компонента.** Корневой `/Cabinet.jsx` — старый альтернативный кабинет; активная точка входа импортирует `frontend/src/cabinet/Cabinet.jsx`. Старый файл легко принять за актуальный и случайно исправлять не тот код. После проверки ссылок/истории удалить или явно архивировать.
+5. **Слишком крупные orchestration-компоненты.** `App.jsx` одновременно отвечает за boot, навигацию, загрузку слотов, запись, перенос, новости, Telegram UX и часть ошибок. `cabinet/Cabinet.jsx` совмещает загрузку контекста, маршрутизацию, меню и управление экранами. Выделить hooks/services и явные маршруты/состояния.
+6. **Разделённые API клиенты.** `lib/api.js` возвращает объект с `status/ok/error`, `ownerApi()` бросает `ApiError`, `mediaCall()` бросает обычный `Error`. Нужны единая транспортная обёртка, типизированные/документированные ошибки и централизованные таймауты.
+7. **Конфигурация дублируется.** URL Supabase fallback присутствует в `mediaApi.js`, а остальные клиенты используют env непосредственно; имена функций и bot username распределены по нескольким файлам. Нужна единая проверяемая конфигурация без production fallback на конкретный проект.
+8. **i18n неоднородна.** Клиент использует вложенные словари, owner — отдельный плоский `ru.js` и набор `*Text.js`; locale фактически только ru. Нужно унифицировать ключи, fallback и проверки полноты переводов.
+9. **Много ответственности в глобальном CSS.** `index.css` содержит client и owner стили/темы вместе. Следующий шаг — выделить tokens/base/components и удалить устаревшие/переопределённые правила после анализа каскада.
+10. **Бизнес-логика и представление тесно связаны.** Форматирование дат/денег, Telegram SDK и API используются непосредственно из экранов; вынести доменные функции и side effects в отдельные слои.
+
+### P2 — качество и гигиена репозитория
+11. **Нет автоматических тестов и lint/typecheck.** Особенно рискованно для календаря, часовых поясов, записи/переноса и прав доступа к медиа.
+12. **README устарел относительно дерева.** В нём сказано, что migrations/functions «появятся», хотя они уже существуют; также не описана текущая структура owner/client.
+13. **Подозрительные остатки/имена файлов.** `frontend/.env.example.` заканчивается точкой; `frontend/src/screens/Test` и `docs/build/Test` — пустые placeholders; `docs.zip` дублирует документацию в бинарном архиве; старый корневой `Cabinet.jsx` дублирует активную реализацию.
+14. **Потенциально опасные fallback/ошибки.** В `todayIn()` при ошибке timezone берётся UTC-дата, что может не совпасть с локальной датой бизнеса. Нужен тест и единая политика fallback. В `api.js` нет abort timeout и response schema validation.
+15. **StrictMode и side effects.** В dev React StrictMode повторно запускает эффекты; загрузка bootstrap и внешние вызовы должны быть идемпотентны/отменяемы. В `App.jsx` bootstrap effect не имеет cleanup/abort, хотя некоторые другие эффекты имеют локальные флаги.
+16. **Сборка не равна функциональной приёмке.** Vite build подтверждает компиляцию, но не Telegram iOS/Android, корректность серверных контрактов, реальную загрузку файлов и календарные edge cases.
+
+## 10. План безопасного рефакторинга
+
+Порядок специально выбран так, чтобы сначала обеспечить наблюдаемость и тесты, а не переписывать всё сразу.
+
+1. **Сверка runtime и исходников (P0):** получить полный исходный код `dynamic-processor`, `bright-worker`, SQL baseline/schema, bot source; зафиксировать публичные API contracts и список env/secrets.
+2. **Воспроизводимость БД:** выгрузить актуальную схему Supabase, сравнить с migrations history, добавить baseline/forward migrations только после проверки зависимостей.
+3. **Тестовая основа:** добавить Vitest + React Testing Library (или согласованный аналог), ESLint, проверки build/lint/test в CI; начать с pure functions, API wrappers и критических booking/media flows.
+4. **Единый транспорт:** унифицировать fetch, auth initData, timeout/abort, JSON parsing, error mapping, observability; сохранить совместимость ответов.
+5. **Разделение клиентского App:** вынести boot/data hooks, booking flow, bookings/reschedule, news/reviews; оставить App композиционным слоем.
+6. **Разделение owner shell:** отделить навигацию/route stack, bootstrap/context, plan summary, feature access и экранные компоненты.
+7. **Унификация конфигурации и i18n:** один env/config модуль; общий формат словарей и проверка отсутствующих ключей.
+8. **CSS cleanup:** инвентаризация токенов, дублей и переопределений; затем поэтапное разделение client/owner CSS.
+9. **Чистка дерева:** удалить/переименовать orphan artifacts после проверки ссылок и истории, обновить README и карту кода.
+10. **Ручная регрессия:** Telegram Android/iOS, client booking/cancel/reschedule, owner CRUD, plan gating, media upload/replace/remove, deep links, timezones.
+
+### Правила проведения рефакторинга
+- Маленькие тематические изменения; один понятный commit на логическую задачу.
+- Не менять схему/SQL/RPC без проверки всех зависимостей и migration history.
+- Не удалять старые файлы только по подозрению на неиспользуемость — сначала проверить импорты, deployment и историю.
+- Сохранять текущий production API contract до готовности обеих сторон к совместному релизу.
+- После каждого шага: build + тесты + проверка diff; затем production deploy и отдельная ручная проверка Telegram, если затронут runtime UX.
+- Не считать READY-деплой доказательством ручной проверки приложения.
+
+## 11. Чего эта карта не утверждает
+
+- Она не является полной картой удалённой Supabase БД: исходный baseline и две API Edge Functions отсутствуют в Git.
+- Она не описывает исходники Telegram-бота: их нет в текущем дереве.
+- Она не подтверждает текущие production env values, secrets, RLS policy и runtime поведение.
+- Все подозрения из раздела 9 нужно превращать в конкретные задачи после проверки, а не исправлять массовыми заменами.
+
+## 12. Точка актуальности
+
+- Repository: `mruz69/Okoshko`
+- Branch: `main`
+- Commit: `068d3199f1b063eb1739154e95c992d024f62677`
+- Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, media Edge Function, migration files, docs и package config.
