@@ -208,7 +208,7 @@ export default function BrandTheme({ ctx, embedded = false }) {
             </div>
             <p className="mt-1 text-sm" style={{ color: "var(--slotly-muted)" }}>{tm('brand.pvSelected')}</p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-3">
+          <div className="rounded-xl border p-3" style={{ borderColor: "var(--slotly-line)", background: "var(--slotly-card)" }}>
             <div className="flex justify-between gap-3">
               <span className="font-medium" style={{ color: previewText }}>{tm('brand.pvService2')}</span>
               <span className="font-medium" style={{ color: previewText }}>{formatMoney(40, ctx.business.currency)}</span>
@@ -245,6 +245,7 @@ export default function BrandTheme({ ctx, embedded = false }) {
         <BrandPreview
           style={previewStyle}
           mode={form.mode}
+          dark={dark}
           profile={media}
           emoji={form.emoji}
           name={ctx.business.name}
