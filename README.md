@@ -22,7 +22,7 @@ supabase/functions/        Edge Functions, представленные в Git
 docs/                      Документация, планы и PDF
 ```
 
-В Git представлены пять Edge Functions: `dynamic-processor`, `bright-worker`, `rapid-processor`, `rapid-responder` и `super-api`. Часть исходников восстановлена из активных версий Supabase. Базовая схема БД не представлена полностью: две применённые миграции отсутствуют в Git, а timestamp media migration расходится с удалённой историей. Перед DDL или повторным деплоем функций сверяй `code_map.md`.
+В Git представлены пять Edge Functions: `dynamic-processor`, `bright-worker`, `rapid-processor`, `rapid-responder` и `super-api`. Часть исходников восстановлена из активных версий Supabase. Базовая схема БД не представлена полностью: одна историческая security/storage migration и исходный baseline отсутствуют в Git. Timestamp media migration выровнен с удалённой историей; семь миграций теперь представлены в репозитории. Перед DDL или повторным деплоем функций сверяй `code_map.md`.
 
 ## Локальная разработка
 
