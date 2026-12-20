@@ -1,9 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './runtimeConfig.js';
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
-export const isSupabaseConfigured = Boolean(url && anonKey);
-
-// Если переменные не заданы, клиент не создаётся, приложение не падает
-export const supabase = isSupabaseConfigured ? createClient(url, anonKey) : null;
+// Если переменные не заданы, клиент не создаётся, приложение не падает.
+export const supabase = isSupabaseConfigured
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
