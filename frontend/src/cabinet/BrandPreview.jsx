@@ -31,17 +31,17 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
       <div className="slotly-client relative flex h-full max-h-[900px] w-full max-w-md flex-col overflow-hidden rounded-[2rem] border-[6px] border-slate-800 bg-white shadow-2xl" style={style} aria-label="Предпросмотр страницы записи">
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
           <div className="min-w-0">
-            <span className="inline-flex rounded-full bg-blue-600 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">Предпросмотр</span>
+            <span className="inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white" style={{ backgroundColor: 'rgb(var(--c-blue-600))' }}>Предпросмотр</span>
             <p className="mt-1 text-xs text-slate-500">{PV.note}{noteMode}</p>
           </div>
-          <button type="button" onClick={onClose} className="shrink-0 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm active:opacity-80">
+          <button type="button" onClick={onClose} className="shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm active:opacity-80" style={{ backgroundColor: 'rgb(var(--c-blue-600))' }}>
             {PV.close}
           </button>
         </div>
 
         <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-4">
           <ProfileHeader name={name} emoji={emoji} profile={profile} />
-          <div className="rounded-xl border border-blue-600 bg-blue-50 p-3">
+          <div className="rounded-xl border p-3" style={{ borderColor: 'rgb(var(--c-blue-600))', backgroundColor: 'rgb(var(--c-blue-50))' }}>
             <div className="flex items-start gap-3">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-white/80 text-slate-400"><Icon name="image" size={20} /></div>
               <div className="min-w-0 flex-1">
@@ -71,14 +71,14 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
           <div className="flex items-center justify-between text-sm text-slate-700">
             <span>{PV.total} · {formatMoney(25, currency)}</span>
           </div>
-          <div className="w-full rounded-xl bg-blue-600 px-4 py-3 text-center font-medium text-white">{tm('brand.pvButton')}</div>
+          <div className="w-full rounded-xl px-4 py-3 text-center font-medium text-white" style={{ backgroundColor: 'rgb(var(--c-blue-600))' }}>{tm('brand.pvButton')}</div>
         </div>
 
         <div className="flex border-t border-slate-200 bg-white" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
           {PV.tabs.map((label, i) => (
-            <div key={label} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${i === PV.activeTab ? 'font-semibold text-blue-600' : 'text-slate-500'}`}>
+            <div key={label} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${i === PV.activeTab ? 'font-semibold' : 'text-slate-500'}`}>
               <Icon name={PV.icons[i]} size={20} />
-              <span>{label}</span>
+              <span style={i === PV.activeTab ? { color: 'rgb(var(--c-blue-700))' } : undefined}>{label}</span>
             </div>
           ))}
         </div>
