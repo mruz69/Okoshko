@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `1965b621176bbfbbe141c415f6c66cc8f3c431f3` (20.12.2026).
+> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `e83103865bcd9093998389863aed7edc090fe613` (20.12.2026).
 > Документ описывает фактическое содержимое Git. Развёрнутые Supabase Edge Functions, бот и production-конфигурация могут содержать код, которого нет в этом репозитории.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -119,20 +119,28 @@
 ## 6. Supabase и серверная сторона
 
 ### Edge Functions в Git
-- `supabase/functions/rapid-processor/index.ts` — единственная Edge Function исходный код которой присутствует в репозитории. Обрабатывает upload/remove logo, cover, post, service; проверяет Telegram initData HMAC, срок подписи, тип и размер изображения, бизнес/target через RPC, storage path и удаление старого файла.
+- `dynamic-processor/index.ts` — клиентский API. Снимок активной Supabase версии 7: Telegram initData HMAC, затем один RPC `client_api`.
+- `bright-worker/index.ts` — owner API. Исходник активной версии 3 восстановлен из Supabase и затем исправлен в Git; текущая версия 4 задеплоена. Проверяет Telegram initData и вызывает `owner_api`.
+- `rapid-processor/index.ts` — загрузка/удаление media; версия 4 в Git побайтно совпадала с активной Supabase версией 4 на момент сверки.
+- `rapid-responder/index.ts` — Telegram bot webhook; снимок активной версии 13 восстановлен из Supabase.
+- `super-api/index.ts` — notification worker; снимок активной версии 7 восстановлен из Supabase.
 
-### Вызовы функций, исходников которых в репозитории нет
-- Клиентский `frontend/src/lib/api.js` вызывает `dynamic-processor`.
-- Owner `frontend/src/cabinet/config.js` задаёт `bright-worker`.
-- Эти имена являются частью рабочего runtime-контракта, но соответствующие каталоги `supabase/functions/dynamic-processor` и `bright-worker` отсутствуют в Git. Серверный код и контракты этих функций нельзя надёжно рефакторить, пока исходники не добавлены/не найдены в другом репозитории.
-- Бот и его обработчики также не представлены в дереве этого репозитория.
+**Важно:** восстановленные файлы — снимки развернутых функций, а не доказательство того, что их SQL/RPC зависимости полностью воспроизводимы из Git. После изменений исходников Edge Functions нужно явно деплоить соответствующую функцию; Git push сам по себе не обновляет Supabase.
 
-### SQL миграции, присутствующие в Git
+### SQL миграции
+В Git присутствуют три миграции:
 - `20261218123334_add_brand_text_color.sql` — хранение/валидация цвета текста темы бренда.
 - `20261218124653_stage20_media_uploads.sql` — `services.image_url`, media prepare/attach RPC, owner action и публичный каталог.
 - `20261219122154_client_service_image_urls.sql` — расширение публичного payload изображениями услуг.
 
-**Критический пробел воспроизводимости:** в Git нет начальной миграции, которая создаёт базовые таблицы, роли, функции `owner_api`, `client_act`, `get_public_business`, `owner_ctx` и прочие зависимости. Три миграции — только надстройка над уже существующей Supabase БД. Новый проект нельзя восстановить из одного репозитория. Перед рефакторингом БД нужно выгрузить/версионировать актуальную схему и проверить migration history, не создавая дублирующих миграций.
+В актуальной истории удалённой Supabase БД обнаружено пять применённых миграций:
+- `20261217141750_harden_definer_search_path_and_storage_writes`
+- `20261217141826_move_btree_gist_to_extensions_schema`
+- `20261218123334_add_brand_text_color`
+- `20261218124940_stage20_media_uploads`
+- `20261219122154_client_service_image_urls`
+
+**Критический пробел воспроизводимости и migration drift:** две миграции из истории БД отсутствуют в Git, а media migration в Git имеет timestamp `20261218124653`, тогда как в Supabase зарегистрирован `20261218124940`. Не переименовывать/не применять их повторно вслепую. Также в Git нет начальной миграции, создающей базовые таблицы, роли, `owner_api`, `client_api`, `get_public_business`, `owner_ctx` и прочие зависимости. Новый проект нельзя восстановить из одного репозитория. Перед DDL нужно выгрузить текущую схему и сопоставить все migration hashes/версии.
 
 ## 7. Документация и автоматизация
 
@@ -164,9 +172,9 @@
 Ниже — наблюдения по исходникам Git, а не утверждение, что каждый пункт уже вызывает production-инцидент.
 
 ### P0 — сначала установить достоверный серверный контракт
-1. **Нет исходников двух основных серверных API.** `dynamic-processor` и `bright-worker` вызываются фронтендом, но отсутствуют в репозитории. Нельзя полноценно проверить валидацию, авторизацию, SQL routing, error contracts и идемпотентность.
-2. **Нет baseline миграций.** Текущие SQL файлы не поднимают схему с нуля; зависимости миграций живут только в удалённой БД/неверсионированном коде.
-3. **Дублируется знание о серверном контракте.** Frontend API, owner API, media Edge Function и SQL RPC формируют разные транспортные уровни. Нужен единый описанный контракт actions, payload, response и ошибок.
+1. **Исходники серверных API восстановлены, аудит продолжается.** `dynamic-processor`, `bright-worker`, `rapid-processor`, `rapid-responder` и `super-api` теперь представлены в Git; две функции и bot/worker код восстановлены из активных версий Supabase. SQL/RPC контракты ещё требуют сверки.
+2. **Migration drift / нет baseline.** Две применённые миграции отсутствуют в Git, media migration имеет несовпадающий timestamp, базовая схема не воспроизводится.
+3. **Дублируется знание о серверном контракте.** Frontend API, owner API, media Edge Function и SQL RPC пока формируют разные транспортные уровни. Нужен единый описанный контракт actions, payload, response и ошибок.
 
 ### P1 — структура и поддерживаемость
 4. **Два owner entry-компонента.** Корневой `/Cabinet.jsx` — старый альтернативный кабинет; активная точка входа импортирует `frontend/src/cabinet/Cabinet.jsx`. Старый файл легко принять за актуальный и случайно исправлять не тот код. После проверки ссылок/истории удалить или явно архивировать.
@@ -219,5 +227,5 @@
 
 - Repository: `mruz69/Okoshko`
 - Branch: `main`
-- Commit: `1965b621176bbfbbe141c415f6c66cc8f3c431f3`
-- Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, media Edge Function, migration files, docs и package config.
+- Commit: `e83103865bcd9093998389863aed7edc090fe613`
+- Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, migration files, удалённая migration history, docs и package config.
