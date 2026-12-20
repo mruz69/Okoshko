@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import WebApp from '@twa-dev/sdk';
-import { t, setTerms } from './i18n/index.js';
-import { applyBrand, brandEmoji, cacheBrand, getCachedBrand } from './lib/brand.js';
+import { t } from './i18n/index.js';
+import { brandEmoji } from './lib/brand.js';
 import { api } from './lib/api.js';
-import { addDays, dateKey, fullDateLabel, parseSlug } from './lib/format.js';
+import { addDays, dateKey, fullDateLabel } from './lib/format.js';
+import { parseStartParam } from './lib/startParams.js';
+import { useClientBootstrap } from './hooks/useClientBootstrap.js';
 import { tr, rescheduleError } from './i18n/reschedule.js';
 import { Notice, Spinner, errorText } from './components/ui.jsx';
 import Catalog from './screens/Catalog.jsx';
@@ -18,24 +20,11 @@ import Tabs from './components/Tabs.jsx';
 
 const BOT_LINK = 'https://t.me/slotlyby_bot';
 
-const REVIEW_START_RE = /^r_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
-
 function readStartParam() {
   const fromTelegram = WebApp.initDataUnsafe && WebApp.initDataUnsafe.start_param;
   if (fromTelegram) return String(fromTelegram);
   const q = new URLSearchParams(window.location.search);
   return q.get('startapp') || q.get('slug') || '';
-}
-
-function readReviewId() {
-  const m = REVIEW_START_RE.exec(readStartParam());
-  return m ? m[1] : null;
-}
-
-function readSlug() {
-  const raw = readStartParam();
-  if (REVIEW_START_RE.test(raw)) return null;
-  return parseSlug(raw);
 }
 
 function askWriteAccess() {
@@ -121,7 +110,9 @@ function NoBusiness({ slug, businesses }) {
 
 export default function App() {
   const insideTelegram = Boolean(WebApp.initData);
-  const [slug] = useState(readSlug);
+  const [startParams] = useState(() => parseStartParam(readStartParam()));
+  const slug = startParams.slug;
+  const reviewId = startParams.reviewId;
   const [phase, setPhase] = useState('loading');
   const [boot, setBoot] = useState(null);
   const [bootError, setBootError] = useState(null);
@@ -145,51 +136,17 @@ export default function App() {
 
   const business = boot ? boot.business : null;
 
-  useEffect(() => {
-    if (!insideTelegram) return undefined;
-    let active = true;
-    WebApp.ready();
-    WebApp.expand();
-    const cachedBrand = getCachedBrand(slug);
-    if (cachedBrand) applyBrand(cachedBrand);
-    const reviewId = readReviewId();
-    (async () => {
-      let useSlug = slug;
-      let startReview = null;
-      if (reviewId) {
-        const reviewContext = await api('review_context', { booking_id: reviewId });
-        if (!active) return;
-        if (reviewContext.ok && reviewContext.data && reviewContext.data.slug) {
-          useSlug = reviewContext.data.slug;
-          startReview = reviewId;
-        }
-      }
-      const response = await api('bootstrap', useSlug ? { slug: useSlug } : {});
-      if (!active) return;
-      if (response.ok) {
-        if (response.data && response.data.business) {
-          setTerms(response.data.business.terminology);
-          applyBrand(response.data.business.theme);
-          cacheBrand(response.data.business.slug, response.data.business.theme);
-          api('public_extra', { slug: response.data.business.slug }).then((extraResponse) => {
-            if (active && extraResponse.ok) setExtra(extraResponse.data);
-          });
-          if (startReview) {
-            setReviewStart(startReview);
-            setTab('reviews');
-          }
-        }
-        setBoot(response.data);
-        setPhase('ready');
-      } else {
-        setBootError(response.error || 'generic');
-        setPhase('error');
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, []);
+  useClientBootstrap({
+    insideTelegram,
+    slug,
+    reviewId,
+    setBoot,
+    setBootError,
+    setExtra,
+    setPhase,
+    setReviewStart,
+    setTab,
+  });
 
   useEffect(() => {
     const back = () => {
