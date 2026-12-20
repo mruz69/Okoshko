@@ -22,7 +22,7 @@ supabase/functions/        Edge Functions, представленные в Git
 docs/                      Документация, планы и PDF
 ```
 
-Важно: в текущем Git-дереве есть только Edge Function `rapid-processor`. Клиентская `dynamic-processor`, owner `bright-worker`, исходники Telegram-бота и базовая история создания схемы БД здесь не представлены. Подробности и ограничения — в `code_map.md`.
+В Git представлены пять Edge Functions: `dynamic-processor`, `bright-worker`, `rapid-processor`, `rapid-responder` и `super-api`. Часть исходников восстановлена из активных версий Supabase. Базовая схема БД не представлена полностью: две применённые миграции отсутствуют в Git, а timestamp media migration расходится с удалённой историей. Перед DDL или повторным деплоем функций сверяй `code_map.md`.
 
 ## Локальная разработка
 
@@ -31,6 +31,7 @@ docs/                      Документация, планы и PDF
 - `npm install`
 - `npm run dev` — локальный сервер Vite.
 - `npm run build` — production-сборка.
+- `npm test` — тесты чистых функций на встроенном Node test runner.
 - `npm run preview` — просмотр production-сборки.
 
 Переменные окружения frontend:
@@ -44,7 +45,7 @@ docs/                      Документация, планы и PDF
 
 - Root Directory: `frontend`
 - Framework: Vite
-- Коммиты в `main` запускают production deployment через подключённый Git workflow.
+- Коммиты в `main` запускают production deployment через подключённый Git workflow. GitHub Actions отдельно запускает `npm test` и `npm run build` на изменениях frontend.
 
 ## Безопасность
 
