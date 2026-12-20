@@ -18,7 +18,7 @@ export const PV = {
   total: 'Выбрано: 1',
 };
 
-export default function BrandPreview({ style, emoji, name, profile, mode, currency, onClose }) {
+export default function BrandPreview({ style, emoji, name, profile, mode, dark, currency, onClose }) {
   useEffect(() => {
     setForcedMode(mode === 'light' || mode === 'dark' ? mode : null);
     return () => setForcedMode(null);
@@ -46,7 +46,7 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg text-slate-400" style={{ background: "var(--slotly-card)" }}><Icon name="image" size={20} /></div>
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-3">
-                  <span className="font-medium" style={{ color: "var(--brand-text-light)" }}>{tm('brand.pvService1')}</span>
+                  <span className="font-medium" style={{ color: dark ? "var(--brand-text-dark)" : "var(--brand-text-light)" }}>{tm('brand.pvService1')}</span>
                   <span className="font-medium" style={{ color: "var(--brand-text-light)" }}>{formatMoney(25, currency)}</span>
                 </div>
                 <p className="mt-1 text-sm" style={{ color: "var(--slotly-muted)" }}>{tm('brand.pvSelected')}</p>
