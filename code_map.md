@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `e83103865bcd9093998389863aed7edc090fe613` (20.12.2026).
+> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `d732885e967ba5edc4d54961577c3cdc2490b8c4` (20.12.2026).
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -128,19 +128,18 @@
 **Важно:** восстановленные файлы — снимки развернутых функций, а не доказательство того, что их SQL/RPC зависимости полностью воспроизводимы из Git. После изменений исходников Edge Functions нужно явно деплоить соответствующую функцию; Git push сам по себе не обновляет Supabase.
 
 ### SQL миграции
-В Git присутствуют три миграции:
+В Git представлены семь миграций:
+- `20261217141826_move_btree_gist_to_extensions_schema.sql` — восстановленный источник перемещения `btree_gist` в `extensions`.
 - `20261218123334_add_brand_text_color.sql` — хранение/валидация цвета текста темы бренда.
-- `20261218124653_stage20_media_uploads.sql` — `services.image_url`, media prepare/attach RPC, owner action и публичный каталог.
+- `20261218124940_stage20_media_uploads.sql` — `services.image_url`, media prepare/attach RPC, owner action и публичный каталог; timestamp выровнен с удалённой историей.
 - `20261219122154_client_service_image_urls.sql` — расширение публичного payload изображениями услуг.
+- `20261220135440_set_search_path_on_helper_functions.sql` — фиксированный search_path для 11 helper-функций.
+- `20261220135644_move_notification_worker_secret_to_vault.sql` — перенос секрета cron worker из SQL-команды в Supabase Vault.
+- `20261220135714_reinstall_pg_net_in_extensions_schema.sql` — переустановка pg_net 0.20.4 с регистрацией extension в `extensions`.
 
-В актуальной истории удалённой Supabase БД обнаружено пять применённых миграций:
-- `20261217141750_harden_definer_search_path_and_storage_writes`
-- `20261217141826_move_btree_gist_to_extensions_schema`
-- `20261218123334_add_brand_text_color`
-- `20261218124940_stage20_media_uploads`
-- `20261219122154_client_service_image_urls`
+В удалённой Supabase БД применено восемь миграций. История содержит также `20261217141750_harden_definer_search_path_and_storage_writes`, исходный SQL которой пока не восстановлен в Git.
 
-**Критический пробел воспроизводимости и migration drift:** две миграции из истории БД отсутствуют в Git, а media migration в Git имеет timestamp `20261218124653`, тогда как в Supabase зарегистрирован `20261218124940`. Не переименовывать/не применять их повторно вслепую. Также в Git нет начальной миграции, создающей базовые таблицы, роли, `owner_api`, `client_api`, `get_public_business`, `owner_ctx` и прочие зависимости. Новый проект нельзя восстановить из одного репозитория. Перед DDL нужно выгрузить текущую схему и сопоставить все migration hashes/версии.
+**Пробел воспроизводимости остаётся:** базовая миграция, создающая таблицы, роли и основные RPC (`owner_api`, `client_api`, `get_public_business`, `owner_ctx` и др.), отсутствует. Источник одной исторической security/storage migration тоже ещё не восстановлен. Полностью воспроизвести production БД из одного репозитория пока нельзя. Не создавать фиктивный baseline и не переигрывать миграции на рабочей БД; сначала получить точный schema dump и сверить миграционные хэши.
 
 ## 7. Документация и автоматизация
 
@@ -159,7 +158,7 @@
 - `npm run build` — production build.
 - `npm run preview` — локальный просмотр production build.
 
-В package scripts пока нет `test`, `lint`, `typecheck` и проверки форматирования. Проект — JavaScript/JSX без TypeScript в frontend.
+Доступен `npm test` на встроенном Node test runner; `lint`, `typecheck` и проверка форматирования пока отсутствуют. Проект — JavaScript/JSX без TypeScript в frontend.
 
 Переменные сборки:
 - `VITE_SUPABASE_URL`
@@ -179,7 +178,7 @@
 ### P1 — структура и поддерживаемость
 4. **Два owner entry-компонента.** Корневой `/Cabinet.jsx` — старый альтернативный кабинет; активная точка входа импортирует `frontend/src/cabinet/Cabinet.jsx`. Старый файл легко принять за актуальный и случайно исправлять не тот код. После проверки ссылок/истории удалить или явно архивировать.
 5. **Слишком крупные orchestration-компоненты.** `App.jsx` одновременно отвечает за boot, навигацию, загрузку слотов, запись, перенос, новости, Telegram UX и часть ошибок. `cabinet/Cabinet.jsx` совмещает загрузку контекста, маршрутизацию, меню и управление экранами. Выделить hooks/services и явные маршруты/состояния.
-6. **Разделённые API клиенты (частично исправлено).** `api.js` возвращает объект с `status/ok/error`, `ownerApi()` бросает `ApiError`, `mediaCall()` бросает обычный `Error`. Общий config и timeout helper уже используются всеми тремя клиентами; полная унификация error contract отложена до получения серверных контрактов.
+6. **Разделённые API клиенты (частично исправлено).** `api.js` возвращает объект с `status/ok/error`, `ownerApi()` бросает `ApiError`, `mediaCall()` бросает обычный `Error`. Общий config, timeout helper и JSON validation уже используются всеми тремя клиентами; полная унификация error contract отложена до завершения контрактных тестов.
 7. **Конфигурация (частично исправлено).** Supabase URL/key и построение URL функций централизованы в `lib/runtimeConfig.js`; жёсткий production fallback из `mediaApi.js` удалён. Имена функций и bot username пока остаются в доменных config-файлах.
 8. **i18n неоднородна.** Клиент использует вложенные словари, owner — отдельный плоский `ru.js` и набор `*Text.js`; locale фактически только ru. Нужно унифицировать ключи, fallback и проверки полноты переводов.
 9. **Много ответственности в глобальном CSS.** `index.css` содержит client и owner стили/темы вместе. Следующий шаг — выделить tokens/base/components и удалить устаревшие/переопределённые правила после анализа каскада.
@@ -187,18 +186,27 @@
 
 ### P2 — качество и гигиена репозитория
 11. **Тестовая база (частично исправлено).** Добавлены `node:test` тесты чистых функций дат, группировки слотов, корзины, plural и slug; CI запускает их на push в main и PR. Lint/typecheck и интеграционные тесты booking/media пока отсутствуют.
-12. **README устарел относительно дерева.** В нём сказано, что migrations/functions «появятся», хотя они уже существуют; также не описана текущая структура owner/client.
+12. **Подозрительные остатки/имена файлов.** Неверно названный `frontend/.env.example.` уже удалён, корректный `frontend/.env.example` добавлен. Ещё требуют проверки `frontend/src/screens/Test` и `docs/build/Test` (пустые placeholders), `docs.zip` (дубликат документации) и старый корневой `Cabinet.jsx`.
 13. **Подозрительные остатки/имена файлов.** `frontend/.env.example.` заканчивается точкой; `frontend/src/screens/Test` и `docs/build/Test` — пустые placeholders; `docs.zip` дублирует документацию в бинарном архиве; старый корневой `Cabinet.jsx` дублирует активную реализацию.
 14. **Потенциально опасные fallback/ошибки (исправлено частично).** `todayIn()` теперь формирует дату по timezone через `formatToParts`, а при неверной зоне использует локальную календарную дату устройства вместо UTC. Клиентский API проверяет форму JSON-ответа; все Edge Function запросы ограничены по времени (20 секунд, media — 60 секунд). Нужны тесты API контрактов с сервером.
 15. **StrictMode и side effects (исправлено частично).** Bootstrap effect клиента теперь игнорирует устаревшие ответы после cleanup; сами read-only запросы при dev StrictMode всё ещё могут повториться. Нужна проверка идемпотентности других эффектов.
 16. **Сборка не равна функциональной приёмке.** Vite build подтверждает компиляцию, но не Telegram iOS/Android, корректность серверных контрактов, реальную загрузку файлов и календарные edge cases.
 
+## 9.1. Выполненные исправления текущего аудита
+- `runtimeConfig.js` централизует Supabase URL/key и ограничивает время Edge Function запросов; клиентский API валидирует JSON response.
+- `todayIn()` больше не использует UTC как fallback для бизнес-даты; bootstrap effect игнорирует устаревшие ответы.
+- У 11 helper-функций зафиксирован `search_path`; после проверки Supabase Advisor перестал показывать `function_search_path_mutable`.
+- `pg_net` 0.20.4 переустановлен с регистрацией в `extensions` по официальной процедуре Supabase. Очередь запросов перед миграцией была пуста; краткоживущая таблица ответов была пересоздана.
+- Секрет scheduled notification worker сохранён в Supabase Vault; cron-команда читает `vault.decrypted_secrets`, inline-секрета в `cron.job.command` больше нет. Последний cron run завершился `succeeded`.
+- 12 таблиц с RLS без policies проверены: у `anon`, `authenticated` и `service_role` нет прямого SELECT grant. Это deny-by-default таблицы, используемые через ограниченные server-side RPC; advisory уровня info не трактуется как открытый доступ.
+- На последней проверке `get_issues` вернул ноль warning/critical issues.
+
 ## 10. План безопасного рефакторинга
 
 Порядок специально выбран так, чтобы сначала обеспечить наблюдаемость и тесты, а не переписывать всё сразу.
 
-1. **Сверка runtime и исходников (P0, частично выполнено):** исходники всех пяти активных Edge Functions уже восстановлены в Git и сверены с активными версиями; следующий шаг — проверить SQL/RPC контракты, env/secrets и миграционную историю.
-2. **Воспроизводимость БД:** выгрузить актуальную схему Supabase, сравнить с migrations history, добавить baseline/forward migrations только после проверки зависимостей.
+1. **Сверка runtime и исходников (P0, частично выполнено):** исходники всех пяти активных Edge Functions представлены в Git; проверены RPC entry points, ACL/security-definer surface и часть helper-функций. Секрет уведомлений вынесен в Vault, cron run проверен. Остаётся восстановить исходник исторической security/storage migration и проверить bot/worker runtime контракты.
+2. **Воспроизводимость БД:** семь миграций представлены в Git, но отсутствуют baseline и одна историческая migration source. Получить точный schema dump, сравнить с history/hash и только затем добавить воспроизводимую baseline/forward chain.
 3. **Тестовая основа:** базовый `node:test` и CI test/build уже добавлены; расширить покрытие timezone, API wrappers и критических booking/media flows, затем добавить ESLint и статические проверки.
 4. **Единый транспорт:** унифицировать fetch, auth initData, timeout/abort, JSON parsing, error mapping, observability; сохранить совместимость ответов.
 5. **Разделение клиентского App:** вынести boot/data hooks, booking flow, bookings/reschedule, news/reviews; оставить App композиционным слоем.
@@ -218,9 +226,9 @@
 
 ## 11. Чего эта карта не утверждает
 
-- Она не является полной картой удалённой Supabase БД: исходный baseline и две API Edge Functions отсутствуют в Git.
-- Она не описывает исходники Telegram-бота: их нет в текущем дереве.
-- Она не подтверждает текущие production env values, secrets, RLS policy и runtime поведение.
+- Она не является полной картой удалённой Supabase БД: исходный baseline и одна историческая security/storage migration отсутствуют в Git.
+- В репозитории есть `rapid-responder` webhook, но отдельный исходник/деплой Telegram bot service не найден.
+- Она не подтверждает все production env values и runtime поведение; проверены только перечисленные в разделе 9.1 факты.
 - Все подозрения из раздела 9 нужно превращать в конкретные задачи после проверки, а не исправлять массовыми заменами.
 
 ## 12. Точка актуальности
@@ -228,4 +236,4 @@
 - Repository: `mruz69/Okoshko`
 - Branch: `main`
 - Commit: `e83103865bcd9093998389863aed7edc090fe613`
-- Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, migration files, удалённая migration history, docs и package config.
+- Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
