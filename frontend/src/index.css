@@ -60,7 +60,7 @@ body {
   --slotly-line: #49423d;
   --slotly-ink: #f5eee7;
   --slotly-muted: #b7aaa0;
-  --slotly-accent: rgb(var(--c-blue-600));
+  --slotly-accent: var(--brand-accent, rgb(var(--c-blue-600)));
 }
 .slotly-home { color: var(--slotly-ink); }
 .slotly-home-intro { margin-top: .5rem; padding-left: .2rem; }
@@ -194,6 +194,9 @@ body {
   --owner-ink: #302723;
   --owner-muted: #81736b;
   --owner-accent: #59453e;
+  --owner-chart-completed: #77868c;
+  --owner-chart-no-show: #a7b2b6;
+  --owner-chart-cancelled: #d3dadd;
   min-height: 100vh;
   background: var(--owner-paper);
   color: var(--owner-ink);
@@ -276,7 +279,10 @@ body {
   --owner-line: #49423d;
   --owner-ink: #f5eee7;
   --owner-muted: #b7aaa0;
-  --owner-accent: #e8c19e;
+  --owner-accent: #c3b4a5;
+  --owner-chart-completed: #aeb9bd;
+  --owner-chart-no-show: #7d898e;
+  --owner-chart-cancelled: #515c61;
 }
 :root.dark .slotly-owner :is(input,select,textarea) { background-color: #292522 !important; color: var(--owner-ink) !important; }
 :root.dark .slotly-owner :is(.bg-slate-50,.bg-slate-100) { background-color: #302b27; }
