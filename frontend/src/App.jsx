@@ -146,7 +146,8 @@ export default function App() {
   const business = boot ? boot.business : null;
 
   useEffect(() => {
-    if (!insideTelegram) return;
+    if (!insideTelegram) return undefined;
+    let active = true;
     WebApp.ready();
     WebApp.expand();
     const cachedBrand = getCachedBrand(slug);
@@ -156,33 +157,38 @@ export default function App() {
       let useSlug = slug;
       let startReview = null;
       if (reviewId) {
-        const c = await api('review_context', { booking_id: reviewId });
-        if (c.ok && c.data && c.data.slug) {
-          useSlug = c.data.slug;
+        const reviewContext = await api('review_context', { booking_id: reviewId });
+        if (!active) return;
+        if (reviewContext.ok && reviewContext.data && reviewContext.data.slug) {
+          useSlug = reviewContext.data.slug;
           startReview = reviewId;
         }
       }
-      const r = await api('bootstrap', useSlug ? { slug: useSlug } : {});
-      if (r.ok) {
-        if (r.data && r.data.business) {
-          setTerms(r.data.business.terminology);
-          applyBrand(r.data.business.theme);
-          cacheBrand(r.data.business.slug, r.data.business.theme);
-          api('public_extra', { slug: r.data.business.slug }).then((x) => {
-            if (x.ok) setExtra(x.data);
+      const response = await api('bootstrap', useSlug ? { slug: useSlug } : {});
+      if (!active) return;
+      if (response.ok) {
+        if (response.data && response.data.business) {
+          setTerms(response.data.business.terminology);
+          applyBrand(response.data.business.theme);
+          cacheBrand(response.data.business.slug, response.data.business.theme);
+          api('public_extra', { slug: response.data.business.slug }).then((extraResponse) => {
+            if (active && extraResponse.ok) setExtra(extraResponse.data);
           });
           if (startReview) {
             setReviewStart(startReview);
             setTab('reviews');
           }
         }
-        setBoot(r.data);
+        setBoot(response.data);
         setPhase('ready');
       } else {
-        setBootError(r.error || 'generic');
+        setBootError(response.error || 'generic');
         setPhase('error');
       }
     })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
