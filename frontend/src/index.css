@@ -130,16 +130,13 @@ body {
   margin-left: calc(50% - 50vw);
   object-fit: cover;
   object-position: center 45%;
-  /* Мягкая волна по нижнему краю вместо прямого среза. */
-  clip-path: polygon(
-    0 0, 100% 0, 100% 88%,
-    94% 90%, 88% 91%, 82% 90%,
-    76% 88%, 70% 87%, 64% 88%,
-    58% 91%, 52% 93%, 46% 92%,
-    40% 90%, 34% 89%, 28% 90%,
-    22% 93%, 16% 95%, 10% 94%,
-    5% 92%, 0 91%
-  );
+  /* Three broad Bézier bends, traced from the supplied reference. */
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 300' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0H1000V230 C900 255 820 280 720 260 C610 238 560 205 450 210 C330 215 240 270 120 258 C70 253 30 242 0 238Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 300' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0H1000V230 C900 255 820 280 720 260 C610 238 560 205 450 210 C330 215 240 270 120 258 C70 253 30 242 0 238Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 .slotly-profile-identity {
   position: relative;
