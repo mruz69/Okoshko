@@ -34,7 +34,7 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
             <span className="inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white" style={{ backgroundColor: 'var(--slotly-accent)' }}>Предпросмотр</span>
             <p className="mt-1 text-xs text-slate-500">{PV.note}{noteMode}</p>
           </div>
-          <button type="button" onClick={onClose} className="shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm active:opacity-80" style={{ backgroundColor: 'rgb(var(--c-blue-600))' }}>
+          <button type="button" onClick={onClose} className="shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm active:opacity-80" style={{ backgroundColor: "var(--slotly-accent)" }}>
             {PV.close}
           </button>
         </div>
@@ -46,10 +46,10 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg text-slate-400" style={{ background: "var(--slotly-card)" }}><Icon name="image" size={20} /></div>
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-3">
-                  <span className="font-medium text-slate-900">{tm('brand.pvService1')}</span>
-                  <span className="font-medium text-slate-900">{formatMoney(25, currency)}</span>
+                  <span className="font-medium" style={{ color: "var(--brand-text-light)" }}>{tm('brand.pvService1')}</span>
+                  <span className="font-medium" style={{ color: "var(--brand-text-light)" }}>{formatMoney(25, currency)}</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">{tm('brand.pvSelected')}</p>
+                <p className="mt-1 text-sm" style={{ color: "var(--slotly-muted)" }}>{tm('brand.pvSelected')}</p>
               </div>
             </div>
           </div>
@@ -58,10 +58,10 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg text-slate-400" style={{ background: "var(--slotly-paper)" }}><Icon name="image" size={20} /></div>
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-3">
-                  <span className="font-medium text-slate-900">{tm('brand.pvService2')}</span>
-                  <span className="font-medium text-slate-900">{formatMoney(40, currency)}</span>
+                  <span className="font-medium" style={{ color: "var(--brand-text-light)" }}>{tm('brand.pvService2')}</span>
+                  <span className="font-medium" style={{ color: "var(--brand-text-light)" }}>{formatMoney(40, currency)}</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">{tm('brand.pvDuration')}</p>
+                <p className="mt-1 text-sm" style={{ color: "var(--slotly-muted)" }}>{tm('brand.pvDuration')}</p>
               </div>
             </div>
           </div>
