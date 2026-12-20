@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `068d3199f1b063eb1739154e95c992d024f62677` (20.12.2026).
+> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `1965b621176bbfbbe141c415f6c66cc8f3c431f3` (20.12.2026).
 > Документ описывает фактическое содержимое Git. Развёрнутые Supabase Edge Functions, бот и production-конфигурация могут содержать код, которого нет в этом репозитории.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -102,8 +102,9 @@
 - `frontend/src/index.css` — глобальные правила, токены Slotly, client/owner темы, адаптивность и переопределения визуальной системы.
 
 ### Библиотеки
-- `lib/api.js` — единый HTTP helper клиентских действий (в текущей версии указывает на Edge Function `dynamic-processor`).
-- `lib/supabase.js` — условное создание Supabase JS клиента из env.
+- `lib/runtimeConfig.js` — единый источник Supabase URL/anon key, безопасное построение URL Edge Function и fetch с ограничением времени.
+- `lib/api.js` — HTTP helper клиентских действий (`dynamic-processor`), проверка JSON-контракта и ограничение времени запроса.
+- `lib/supabase.js` — условное создание Supabase JS клиента из общего runtime config.
 - `lib/brand.js` — нормализация и применение клиентской темы, шрифты, радиусы, контраст, cache.
 - `lib/accent.js` — палитры, генерация оттенков и расчёт контраста.
 - `lib/theme.js` — Telegram/system theme initialization.
@@ -141,7 +142,7 @@
 - `docs/Documentation.md`, `OWNER_GUIDE.md` — пользовательская документация.
 - `docs/PLAN_INDEX.md`, `PLAN_STAGE_20.md`, `PLAN_STAGE_21.md` — планы и критерии приёмки.
 - `docs/build/build.sh`, `header.tex`, workflow `.github/workflows/docs-pdf.yml` — генерация PDF.
-- `.github/workflows/frontend-build.yml` — автоматическая сборка фронтенда.
+- `.github/workflows/frontend-build.yml` — тесты и production build на push в main и pull request.
 
 ## 8. Конфигурация и команды
 
@@ -170,18 +171,18 @@
 ### P1 — структура и поддерживаемость
 4. **Два owner entry-компонента.** Корневой `/Cabinet.jsx` — старый альтернативный кабинет; активная точка входа импортирует `frontend/src/cabinet/Cabinet.jsx`. Старый файл легко принять за актуальный и случайно исправлять не тот код. После проверки ссылок/истории удалить или явно архивировать.
 5. **Слишком крупные orchestration-компоненты.** `App.jsx` одновременно отвечает за boot, навигацию, загрузку слотов, запись, перенос, новости, Telegram UX и часть ошибок. `cabinet/Cabinet.jsx` совмещает загрузку контекста, маршрутизацию, меню и управление экранами. Выделить hooks/services и явные маршруты/состояния.
-6. **Разделённые API клиенты.** `lib/api.js` возвращает объект с `status/ok/error`, `ownerApi()` бросает `ApiError`, `mediaCall()` бросает обычный `Error`. Нужны единая транспортная обёртка, типизированные/документированные ошибки и централизованные таймауты.
-7. **Конфигурация дублируется.** URL Supabase fallback присутствует в `mediaApi.js`, а остальные клиенты используют env непосредственно; имена функций и bot username распределены по нескольким файлам. Нужна единая проверяемая конфигурация без production fallback на конкретный проект.
+6. **Разделённые API клиенты (частично исправлено).** `api.js` возвращает объект с `status/ok/error`, `ownerApi()` бросает `ApiError`, `mediaCall()` бросает обычный `Error`. Общий config и timeout helper уже используются всеми тремя клиентами; полная унификация error contract отложена до получения серверных контрактов.
+7. **Конфигурация (частично исправлено).** Supabase URL/key и построение URL функций централизованы в `lib/runtimeConfig.js`; жёсткий production fallback из `mediaApi.js` удалён. Имена функций и bot username пока остаются в доменных config-файлах.
 8. **i18n неоднородна.** Клиент использует вложенные словари, owner — отдельный плоский `ru.js` и набор `*Text.js`; locale фактически только ru. Нужно унифицировать ключи, fallback и проверки полноты переводов.
 9. **Много ответственности в глобальном CSS.** `index.css` содержит client и owner стили/темы вместе. Следующий шаг — выделить tokens/base/components и удалить устаревшие/переопределённые правила после анализа каскада.
 10. **Бизнес-логика и представление тесно связаны.** Форматирование дат/денег, Telegram SDK и API используются непосредственно из экранов; вынести доменные функции и side effects в отдельные слои.
 
 ### P2 — качество и гигиена репозитория
-11. **Нет автоматических тестов и lint/typecheck.** Особенно рискованно для календаря, часовых поясов, записи/переноса и прав доступа к медиа.
+11. **Тестовая база (частично исправлено).** Добавлены `node:test` тесты чистых функций дат, группировки слотов, корзины, plural и slug; CI запускает их на push в main и PR. Lint/typecheck и интеграционные тесты booking/media пока отсутствуют.
 12. **README устарел относительно дерева.** В нём сказано, что migrations/functions «появятся», хотя они уже существуют; также не описана текущая структура owner/client.
 13. **Подозрительные остатки/имена файлов.** `frontend/.env.example.` заканчивается точкой; `frontend/src/screens/Test` и `docs/build/Test` — пустые placeholders; `docs.zip` дублирует документацию в бинарном архиве; старый корневой `Cabinet.jsx` дублирует активную реализацию.
-14. **Потенциально опасные fallback/ошибки.** В `todayIn()` при ошибке timezone берётся UTC-дата, что может не совпасть с локальной датой бизнеса. Нужен тест и единая политика fallback. В `api.js` нет abort timeout и response schema validation.
-15. **StrictMode и side effects.** В dev React StrictMode повторно запускает эффекты; загрузка bootstrap и внешние вызовы должны быть идемпотентны/отменяемы. В `App.jsx` bootstrap effect не имеет cleanup/abort, хотя некоторые другие эффекты имеют локальные флаги.
+14. **Потенциально опасные fallback/ошибки (исправлено частично).** `todayIn()` теперь формирует дату по timezone через `formatToParts`, а при неверной зоне использует локальную календарную дату устройства вместо UTC. Клиентский API проверяет форму JSON-ответа; все Edge Function запросы ограничены по времени (20 секунд, media — 60 секунд). Нужны тесты API контрактов с сервером.
+15. **StrictMode и side effects (исправлено частично).** Bootstrap effect клиента теперь игнорирует устаревшие ответы после cleanup; сами read-only запросы при dev StrictMode всё ещё могут повториться. Нужна проверка идемпотентности других эффектов.
 16. **Сборка не равна функциональной приёмке.** Vite build подтверждает компиляцию, но не Telegram iOS/Android, корректность серверных контрактов, реальную загрузку файлов и календарные edge cases.
 
 ## 10. План безопасного рефакторинга
@@ -190,7 +191,7 @@
 
 1. **Сверка runtime и исходников (P0):** получить полный исходный код `dynamic-processor`, `bright-worker`, SQL baseline/schema, bot source; зафиксировать публичные API contracts и список env/secrets.
 2. **Воспроизводимость БД:** выгрузить актуальную схему Supabase, сравнить с migrations history, добавить baseline/forward migrations только после проверки зависимостей.
-3. **Тестовая основа:** добавить Vitest + React Testing Library (или согласованный аналог), ESLint, проверки build/lint/test в CI; начать с pure functions, API wrappers и критических booking/media flows.
+3. **Тестовая основа:** базовый `node:test` и CI test/build уже добавлены; расширить покрытие timezone, API wrappers и критических booking/media flows, затем добавить ESLint и статические проверки.
 4. **Единый транспорт:** унифицировать fetch, auth initData, timeout/abort, JSON parsing, error mapping, observability; сохранить совместимость ответов.
 5. **Разделение клиентского App:** вынести boot/data hooks, booking flow, bookings/reschedule, news/reviews; оставить App композиционным слоем.
 6. **Разделение owner shell:** отделить навигацию/route stack, bootstrap/context, plan summary, feature access и экранные компоненты.
@@ -218,5 +219,5 @@
 
 - Repository: `mruz69/Okoshko`
 - Branch: `main`
-- Commit: `068d3199f1b063eb1739154e95c992d024f62677`
+- Commit: `1965b621176bbfbbe141c415f6c66cc8f3c431f3`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, media Edge Function, migration files, docs и package config.
