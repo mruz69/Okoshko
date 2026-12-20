@@ -15,6 +15,7 @@
 │   │   ├── screens/            Клиентские экраны
 │   │   ├── cabinet/            Кабинет владельца и его экраны
 │   │   ├── components/         Общие UI-компоненты
+│   │   ├── hooks/              Клиентские lifecycle/data hooks
 │   │   ├── lib/                API, Supabase, бренд, темы, форматирование
 │   │   ├── i18n/               Словари и термины клиентской части
 │   │   └── index.css           Глобальные стили и дизайн-токены
@@ -32,7 +33,8 @@
 ## 2. Запуск и маршрутизация приложения
 
 - `frontend/src/main.jsx` — вызывает `initTheme()`, лениво импортирует `cabinet/Cabinet.jsx`, выбирает кабинет по Telegram `start_param === 'cabinet'` или query-параметру `?cabinet`; иначе запускает клиентский `App`.
-- `frontend/src/App.jsx` — клиентский Mini App. Загружает Telegram WebApp, читает startapp slug/review ID, получает bootstrap, устанавливает термины и бренд, управляет вкладками, каталогом, слотами, подтверждением, записью, историей, переносом, отзывами и новостями.
+- `frontend/src/App.jsx` — клиентский Mini App и композиционный слой. Читает стартовые параметры, собирает экраны и управляет вкладками/booking flow.
+- `frontend/src/hooks/useClientBootstrap.js` — Telegram ready/expand, bootstrap, загрузка business theme и extra data; cleanup игнорирует устаревшие ответы.
 - `frontend/src/cabinet/Cabinet.jsx` — owner-приложение. Загружает бизнес/контекст через owner API, управляет вкладками, мастером первичной настройки и разделом «Ещё» с вложенным стеком экранов.
 - `frontend/index.html` — HTML shell.
 - `frontend/vite.config.js`, `tailwind.config.js`, `postcss.config.js` — сборка и CSS pipeline.
@@ -110,6 +112,8 @@
 - `lib/theme.js` — Telegram/system theme initialization.
 - `lib/safeUrl.js` — allowlist/проверка внешних URL.
 - `lib/format.js` — даты, slug и форматирование.
+- `lib/startParams.js` — чистый разбор Telegram start_param для business slug и review deep link; покрыт `startParams.test.js`.
+- `hooks/useClientBootstrap.js` — lifecycle загрузки клиента и применения business theme.
 
 ### Интернационализация
 - `i18n/index.js` — выбор словаря и подстановка бизнес-терминов.
@@ -177,7 +181,7 @@
 
 ### P1 — структура и поддерживаемость
 4. **Два owner entry-компонента.** Корневой `/Cabinet.jsx` — старый альтернативный кабинет; активная точка входа импортирует `frontend/src/cabinet/Cabinet.jsx`. Старый файл легко принять за актуальный и случайно исправлять не тот код. После проверки ссылок/истории удалить или явно архивировать.
-5. **Слишком крупные orchestration-компоненты.** `App.jsx` одновременно отвечает за boot, навигацию, загрузку слотов, запись, перенос, новости, Telegram UX и часть ошибок. `cabinet/Cabinet.jsx` совмещает загрузку контекста, маршрутизацию, меню и управление экранами. Выделить hooks/services и явные маршруты/состояния.
+5. **Слишком крупные orchestration-компоненты (рефакторинг начат).** Bootstrap и применение темы вынесены из `App.jsx` в `hooks/useClientBootstrap.js`, стартовые параметры — в чистый `lib/startParams.js`. В `App.jsx` остаются booking flow, слоты, перенос, новости и навигация; `cabinet/Cabinet.jsx` совмещает загрузку контекста, маршрутизацию и меню. Следом выделить booking/history/reschedule hooks.
 6. **Разделённые API клиенты (частично исправлено).** `api.js` возвращает объект с `status/ok/error`, `ownerApi()` бросает `ApiError`, `mediaCall()` бросает обычный `Error`. Общий config, timeout helper и JSON validation уже используются всеми тремя клиентами; полная унификация error contract отложена до завершения контрактных тестов.
 7. **Конфигурация (частично исправлено).** Supabase URL/key и построение URL функций централизованы в `lib/runtimeConfig.js`; жёсткий production fallback из `mediaApi.js` удалён. Имена функций и bot username пока остаются в доменных config-файлах.
 8. **i18n неоднородна.** Клиент использует вложенные словари, owner — отдельный плоский `ru.js` и набор `*Text.js`; locale фактически только ru. Нужно унифицировать ключи, fallback и проверки полноты переводов.
@@ -185,7 +189,7 @@
 10. **Бизнес-логика и представление тесно связаны.** Форматирование дат/денег, Telegram SDK и API используются непосредственно из экранов; вынести доменные функции и side effects в отдельные слои.
 
 ### P2 — качество и гигиена репозитория
-11. **Тестовая база (частично исправлено).** Добавлены `node:test` тесты чистых функций дат, группировки слотов, корзины, plural и slug; CI запускает их на push в main и PR. Lint/typecheck и интеграционные тесты booking/media пока отсутствуют.
+11. **Тестовая база (частично исправлено).** Добавлены `node:test` тесты дат, группировки слотов, корзины, plural, slug и Telegram start/review deep links; CI запускает их на push в main и PR. Lint/typecheck и интеграционные тесты booking/media пока отсутствуют.
 12. **Подозрительные остатки/имена файлов.** Неверно названный `frontend/.env.example.` уже удалён, корректный `frontend/.env.example` добавлен. Ещё требуют проверки `frontend/src/screens/Test` и `docs/build/Test` (пустые placeholders), `docs.zip` (дубликат документации) и старый корневой `Cabinet.jsx`.
 13. **Потенциально опасные fallback/ошибки (исправлено частично).** `todayIn()` теперь формирует дату по timezone через `formatToParts`, а при неверной зоне использует локальную календарную дату устройства вместо UTC. Клиентский API проверяет форму JSON-ответа; все Edge Function запросы ограничены по времени (20 секунд, media — 60 секунд). Нужны тесты API контрактов с сервером.
 14. **StrictMode и side effects (исправлено частично).** Bootstrap effect клиента теперь игнорирует устаревшие ответы после cleanup; сами read-only запросы при dev StrictMode всё ещё могут повториться. Нужна проверка идемпотентности других эффектов.
@@ -208,7 +212,7 @@
 2. **Воспроизводимость БД:** семь миграций представлены в Git, но отсутствуют baseline и одна историческая migration source. Получить точный schema dump, сравнить с history/hash и только затем добавить воспроизводимую baseline/forward chain.
 3. **Тестовая основа:** базовый `node:test` и CI test/build уже добавлены; расширить покрытие timezone, API wrappers и критических booking/media flows, затем добавить ESLint и статические проверки.
 4. **Единый транспорт:** унифицировать fetch, auth initData, timeout/abort, JSON parsing, error mapping, observability; сохранить совместимость ответов.
-5. **Разделение клиентского App:** вынести boot/data hooks, booking flow, bookings/reschedule, news/reviews; оставить App композиционным слоем.
+5. **Разделение клиентского App (начато):** bootstrap hook и парсер Telegram start params вынесены; далее выделить booking flow, bookings/reschedule, news/reviews; оставить App композиционным слоем.
 6. **Разделение owner shell:** отделить навигацию/route stack, bootstrap/context, plan summary, feature access и экранные компоненты.
 7. **Унификация конфигурации и i18n:** один env/config модуль; общий формат словарей и проверка отсутствующих ключей.
 8. **CSS cleanup:** инвентаризация токенов, дублей и переопределений; затем поэтапное разделение client/owner CSS.
