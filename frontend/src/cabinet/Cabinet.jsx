@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import WebApp from '@twa-dev/sdk';
 import { t, errorText, ownerApi, todayIn, clientLink, openUrl } from './lib';
 import { Spinner, Notice, Btn, Badge } from './ui';
@@ -154,12 +154,15 @@ export default function Cabinet() {
   const [tab, setTab] = useState('bookings');
   const [resume, setResume] = useState(null);
   const [adding, setAdding] = useState(null);
+  const loadRequestId = useRef(0);
   const insideTelegram = !!WebApp.initData;
 
   const load = useCallback(async (silent, id) => {
+    const requestId = ++loadRequestId.current;
     if (!silent) setState((s) => ({ ...s, loading: true, error: null }));
     try {
       const data = await ownerApi('bootstrap', id ? { business_id: id } : {});
+      if (requestId !== loadRequestId.current) return;
       if (data && data.business) {
         setTerms(data.business.terminology);
         if (!silent) {
@@ -172,11 +175,14 @@ export default function Cabinet() {
         const ids = (data.businesses || []).map((x) => x.id);
         if (ids.indexOf(data.business.id) === -1) ids.unshift(data.business.id);
         const sts = await Promise.all(ids.map((bid) => ownerApi('onboarding_state', { business_id: bid }).catch(() => null)));
+        if (requestId !== loadRequestId.current) return;
         rs = sts.find((st) => st && st.needs_setup) || null;
       }
+      if (requestId !== loadRequestId.current) return;
       setResume(rs);
       setState({ loading: false, error: null, data });
     } catch (e) {
+      if (requestId !== loadRequestId.current) return;
       setState((s) => ({ ...s, loading: false, error: errorText(e) }));
     }
   }, []);
