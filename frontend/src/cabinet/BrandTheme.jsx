@@ -89,7 +89,7 @@ export default function BrandTheme({ ctx, embedded = false }) {
   const pageDark = document.documentElement.classList.contains('dark');
   const dark = form.mode === 'dark' ? true : form.mode === 'light' ? false : pageDark;
   const textAdjusted = !!form.text && brandTextColor(form, dark) !== form.text.toLowerCase();
-  const modeClass = form.mode === 'dark' ? 'force-dark' : form.mode === 'light' ? 'force-light' : '';
+  const modeClass = form.mode === 'dark' ? 'force-dark' : form.mode === 'light' ? 'force-light' : '';\n  const previewText = dark ? 'var(--brand-text-dark)' : 'var(--brand-text-light)';
   const r = RADII[form.radius];
   const previewStyle = {
     ...accentVars(hex, dark),
@@ -196,25 +196,25 @@ export default function BrandTheme({ ctx, embedded = false }) {
       <div className="space-y-2">
         <h2 className="text-sm font-semibold text-slate-500">{tm('brand.preview')}</h2>
         <div className={`slotly-client space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 ${modeClass}`} style={previewStyle}>
-          <div className="text-lg font-bold text-slate-900">
+          <div className="text-lg font-bold" style={{ color: previewText }}>
             {form.emoji ? form.emoji + ' ' : ''}
             {ctx.business.name}
           </div>
-          <div className="rounded-xl border border-blue-600 bg-blue-50 p-3">
+          <div className="rounded-xl border p-3" style={{ borderColor: "var(--slotly-accent)", backgroundColor: "color-mix(in srgb, var(--slotly-accent) 10%, var(--slotly-paper))" }}>
             <div className="flex justify-between gap-3">
-              <span className="font-medium text-slate-900">{tm('brand.pvService1')}</span>
-              <span className="font-medium text-slate-900">{formatMoney(25, ctx.business.currency)}</span>
+              <span className="font-medium" style={{ color: previewText }}>{tm('brand.pvService1')}</span>
+              <span className="font-medium" style={{ color: previewText }}>{formatMoney(25, ctx.business.currency)}</span>
             </div>
-            <p className="mt-1 text-sm text-slate-500">{tm('brand.pvSelected')}</p>
+            <p className="mt-1 text-sm" style={{ color: "var(--slotly-muted)" }}>{tm('brand.pvSelected')}</p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-3">
             <div className="flex justify-between gap-3">
-              <span className="font-medium text-slate-900">{tm('brand.pvService2')}</span>
-              <span className="font-medium text-slate-900">{formatMoney(40, ctx.business.currency)}</span>
+              <span className="font-medium" style={{ color: previewText }}>{tm('brand.pvService2')}</span>
+              <span className="font-medium" style={{ color: previewText }}>{formatMoney(40, ctx.business.currency)}</span>
             </div>
-            <p className="mt-1 text-sm text-slate-500">{tm('brand.pvDuration')}</p>
+            <p className="mt-1 text-sm" style={{ color: "var(--slotly-muted)" }}>{tm('brand.pvDuration')}</p>
           </div>
-          <div className="w-full rounded-xl bg-blue-600 px-4 py-3 text-center font-medium text-white">{tm('brand.pvButton')}</div>
+          <div className="w-full rounded-xl px-4 py-3 text-center font-medium text-white" style={{ backgroundColor: "var(--slotly-accent)" }}>{tm('brand.pvButton')}</div>
         </div>
         <Btn variant="secondary" className="w-full" onClick={() => setFull(true)}>
           {PV.open}
