@@ -1,17 +1,15 @@
 import WebApp from '@twa-dev/sdk';
+import { edgeFunctionUrl, fetchWithTimeout, SUPABASE_ANON_KEY } from './runtimeConfig.js';
 
-const baseUrl = import.meta.env.VITE_SUPABASE_URL;
-const publishableKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-/* Имя серверной функции в Supabase (у нас она называется dynamic-processor) */
-const FUNCTION_NAME = 'dynamic-processor';
+const API_URL = edgeFunctionUrl('dynamic-processor');
 
 /* Единая точка связи с сервером. initData подписан Telegram, сервер проверяет подпись. */
 export async function api(action, params = {}, initDataOverride) {
+  if (!API_URL) return { status: 0, ok: false, error: 'config_missing' };
   try {
-    const res = await fetch(baseUrl + '/functions/v1/' + FUNCTION_NAME, {
+    const res = await fetchWithTimeout(API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: publishableKey },
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
       body: JSON.stringify({
         initData: initDataOverride !== undefined ? initDataOverride : WebApp.initData,
         action,
@@ -24,7 +22,10 @@ export async function api(action, params = {}, initDataOverride) {
     } catch (e) {
       data = null;
     }
-    return { status: res.status, ...(data || { ok: false, error: 'bad_response' }) };
+    if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.ok !== 'boolean') {
+      return { status: res.status, ok: false, error: 'bad_response' };
+    }
+    return { ...data, status: res.status };
   } catch (e) {
     return { status: 0, ok: false, error: 'network' };
   }
