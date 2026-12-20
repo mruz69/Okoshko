@@ -70,7 +70,17 @@ export function ProfileLinks({ profile }) {
         <div className="flex gap-2">
           {items.map((it) =>
             it.href ? (
-              <a key={it.key} href={it.href} className={cls}>
+              <a
+                key={it.key}
+                href={it.href}
+                onClick={(event) => {
+                  // Telegram's iOS WebView can swallow a plain tel: navigation.
+                  // Start the phone URL directly in the trusted tap handler.
+                  event.preventDefault();
+                  window.location.assign(it.href);
+                }}
+                className={cls}
+              >
                 <span className="flex flex-col items-center gap-1"><Icon name={it.icon} size={20} /><span>{tc(it.key)}</span></span>
               </a>
             ) : (
