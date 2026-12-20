@@ -1,5 +1,5 @@
 import WebApp from '@twa-dev/sdk';
-import { edgeFunctionUrl, fetchWithTimeout } from '../lib/runtimeConfig.js';
+import { edgeFunctionUrl, fetchWithTimeout, SUPABASE_ANON_KEY } from '../lib/runtimeConfig.js';
 
 /* Вызов Edge Function загрузки картинок (в Supabase она называется rapid-processor)
    и подготовка картинки на телефоне: уменьшение и перекодирование. */
@@ -9,12 +9,12 @@ const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 
 export async function mediaCall(action, params) {
-  if (!MEDIA_URL) throw new Error('config_missing');
+  if (!MEDIA_URL || !SUPABASE_ANON_KEY) throw new Error('config_missing');
   let res;
   try {
     res = await fetchWithTimeout(MEDIA_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
       body: JSON.stringify({ initData: WebApp.initData, action, params }),
     }, 60000);
   } catch (e) {
