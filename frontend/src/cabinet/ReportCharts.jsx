@@ -23,7 +23,7 @@ function DayBars({ days }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={trp('ch.days')}>
       <line x1={PAD_L} y1={H - PAD_B} x2={W - 4} y2={H - PAD_B} className="stroke-slate-300" strokeWidth="1" />
-      <text x={PAD_L - 4} y={PAD_T + 3} textAnchor="end" fontSize="9" className="fill-slate-500">
+      <text x={PAD_L - 4} y={PAD_T + 3} textAnchor="end" fontSize="9" className="fill-slate-500" style={{ fill: "var(--owner-chart-completed)" }}>
         {max}
       </text>
       <text x={PAD_L - 4} y={H - PAD_B} textAnchor="end" fontSize="9" className="fill-slate-500">
@@ -84,7 +84,7 @@ function Donut({ bk }) {
                 cy="50"
                 r={R}
                 fill="none"
-                className={s.cls}
+                style={{ stroke: `var(--owner-chart-${s.key})` }}
                 strokeWidth="14"
                 strokeDasharray={`${len} ${C - len}`}
                 strokeDashoffset={-off}
@@ -99,7 +99,7 @@ function Donut({ bk }) {
       <div className="min-w-0 flex-1 space-y-1.5 text-sm text-slate-700">
         {SEG.map((s, i) => (
           <div key={s.key} className="flex items-center gap-2">
-            <span className={'h-3 w-3 shrink-0 rounded-full ' + s.dot} />
+            <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: `var(--owner-chart-${s.key})` }} />
             <span className="flex-1">{trp(s.label)}</span>
             <b>{vals[i]}</b>
             <span className="w-10 text-right text-xs text-slate-500">{Math.round((vals[i] / sum) * 100)}%</span>
