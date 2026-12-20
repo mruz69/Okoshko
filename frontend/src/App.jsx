@@ -6,6 +6,8 @@ import { api } from './lib/api.js';
 import { addDays, dateKey, fullDateLabel } from './lib/format.js';
 import { parseStartParam } from './lib/startParams.js';
 import { useClientBootstrap } from './hooks/useClientBootstrap.js';
+import { useClientBookings } from './hooks/useClientBookings.js';
+import { useClientNews } from './hooks/useClientNews.js';
 import { tr, rescheduleError } from './i18n/reschedule.js';
 import { Notice, Spinner, errorText } from './components/ui.jsx';
 import Catalog from './screens/Catalog.jsx';
@@ -127,14 +129,15 @@ export default function App() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
   const [result, setResult] = useState(null);
-  const [bookings, setBookings] = useState({ loading: false, error: null, bookings: [] });
   const [resch, setResch] = useState(null);
   const [reschSlots, setReschSlots] = useState({ loading: false, error: null, slots: [] });
   const [reschNotice, setReschNotice] = useState(false);
   const [reschBusy, setReschBusy] = useState(false);
-  const [news, setNews] = useState({ items: null, loading: false, error: false });
 
   const business = boot ? boot.business : null;
+
+  const { bookings, loadBookings } = useClientBookings({ phase, tab, boot });
+  const news = useClientNews({ phase, tab, business });
 
   useClientBootstrap({
     insideTelegram,
@@ -195,33 +198,6 @@ export default function App() {
     },
     [business]
   );
-
-  const loadBookings = useCallback(async () => {
-    setBookings((s) => ({ ...s, loading: true, error: null }));
-    const r = await api('my_bookings');
-    setBookings(
-      r.ok
-        ? { loading: false, error: null, bookings: r.data.bookings }
-        : { loading: false, error: r.error || 'generic', bookings: [] }
-    );
-  }, []);
-
-  useEffect(() => {
-    if (phase === 'ready' && (tab === 'bookings' || (tab === 'home' && boot && boot.business))) loadBookings();
-  }, [phase, tab]);
-
-  useEffect(() => {
-    if (phase !== 'ready' || tab !== 'news' || !business) return undefined;
-    let off = false;
-    setNews((n) => ({ ...n, loading: true, error: false }));
-    api('public_posts', { slug: business.slug }).then((r) => {
-      if (off) return;
-      setNews((n) => (r.ok
-        ? { items: (r.data && r.data.items) || [], loading: false, error: false }
-        : { items: n.items, loading: false, error: true }));
-    });
-    return () => { off = true; };
-  }, [phase, tab]);
 
   const loadReschSlots = useCallback(async (b) => {
     setReschSlots({ loading: true, error: null, slots: [] });
