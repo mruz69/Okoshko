@@ -1,21 +1,22 @@
 import WebApp from '@twa-dev/sdk';
+import { edgeFunctionUrl, fetchWithTimeout } from '../lib/runtimeConfig.js';
 
 /* Вызов Edge Function загрузки картинок (в Supabase она называется rapid-processor)
    и подготовка картинки на телефоне: уменьшение и перекодирование. */
-const BASE = String((import.meta.env && import.meta.env.VITE_SUPABASE_URL) || 'https://aocwziwslltvqcnvphdr.supabase.co').replace(/\/$/, '');
-const MEDIA_URL = BASE + '/functions/v1/rapid-processor';
+const MEDIA_URL = edgeFunctionUrl('rapid-processor');
 const LIMITS = { logo: 512, cover: 1280, post: 1280, service: 800 };
 const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
 
 export async function mediaCall(action, params) {
+  if (!MEDIA_URL) throw new Error('config_missing');
   let res;
   try {
-    res = await fetch(MEDIA_URL, {
+    res = await fetchWithTimeout(MEDIA_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ initData: WebApp.initData, action, params }),
-    });
+    }, 60000);
   } catch (e) {
     throw new Error('network');
   }
@@ -25,7 +26,9 @@ export async function mediaCall(action, params) {
   } catch (e) {
     json = null;
   }
-  if (!json || json.ok !== true) throw new Error((json && json.error) || 'internal');
+  if (!json || typeof json !== 'object' || Array.isArray(json) || json.ok !== true) {
+    throw new Error((json && json.error) || 'internal');
+  }
   return json.data;
 }
 
