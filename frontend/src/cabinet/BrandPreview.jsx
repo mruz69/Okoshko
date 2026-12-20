@@ -27,11 +27,11 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
   const noteMode = mode === 'light' ? PV.noteLight : mode === 'dark' ? PV.noteDark : PV.noteAuto;
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/65 p-3" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))', paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/65 p-3" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))', paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
       <div className="slotly-client relative flex h-full max-h-[900px] w-full max-w-md flex-col overflow-hidden rounded-[2rem] border-[6px] border-slate-800 bg-white shadow-2xl" style={style} aria-label="Предпросмотр страницы записи">
         <div className="flex items-center justify-between gap-3 border-b px-4 py-3" style={{ borderColor: "var(--slotly-line)", background: "var(--slotly-paper)" }}>
           <div className="min-w-0">
-            <span className="inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white" style={{ backgroundColor: 'rgb(var(--c-blue-600))' }}>Предпросмотр</span>
+            <span className="inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white" style={{ backgroundColor: 'var(--slotly-accent)' }}>Предпросмотр</span>
             <p className="mt-1 text-xs text-slate-500">{PV.note}{noteMode}</p>
           </div>
           <button type="button" onClick={onClose} className="shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm active:opacity-80" style={{ backgroundColor: 'rgb(var(--c-blue-600))' }}>
@@ -74,11 +74,11 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
           <div className="w-full rounded-xl px-4 py-3 text-center font-medium text-white" style={{ backgroundColor: 'rgb(var(--c-blue-600))' }}>{tm('brand.pvButton')}</div>
         </div>
 
-        <div className="flex border-t" style={{ borderColor: "var(--slotly-line)", background: "var(--slotly-paper)" }} style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <div className="flex border-t" style={{ borderColor: "var(--slotly-line)", background: "var(--slotly-paper)", paddingBottom: 'env(safe-area-inset-bottom)' }}>
           {PV.tabs.map((label, i) => (
             <div key={label} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${i === PV.activeTab ? 'font-semibold' : 'text-slate-500'}`}>
               <Icon name={PV.icons[i]} size={20} />
-              <span style={i === PV.activeTab ? { color: 'rgb(var(--c-blue-700))' } : undefined}>{label}</span>
+              <span style={i === PV.activeTab ? { color: 'var(--slotly-accent)' } : undefined}>{label}</span>
             </div>
           ))}
         </div>
