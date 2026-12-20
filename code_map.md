@@ -21,7 +21,7 @@
 │   ├── public/                 Статические ресурсы и копия документации
 │   └── package.json            Зависимости и команды Vite
 ├── supabase/
-│   ├── migrations/             Три SQL-миграции в Git; пять записей в удалённой истории
+│   ├── migrations/             Семь SQL-миграций в Git; восемь записей в удалённой истории
 │   └── functions/              Пять Edge Functions: client API, owner API, media, bot и notifications worker
 ├── docs/                       Документация, планы, PDF и скрипт сборки
 ├── Cabinet.jsx                 Устаревший/неподключённый корневой дубль кабинета
@@ -171,8 +171,8 @@
 Ниже — наблюдения по исходникам Git, а не утверждение, что каждый пункт уже вызывает production-инцидент.
 
 ### P0 — сначала установить достоверный серверный контракт
-1. **Исходники серверных API восстановлены, аудит продолжается.** `dynamic-processor`, `bright-worker`, `rapid-processor`, `rapid-responder` и `super-api` теперь представлены в Git; две функции и bot/worker код восстановлены из активных версий Supabase. SQL/RPC контракты ещё требуют сверки.
-2. **Migration drift / нет baseline.** Две применённые миграции отсутствуют в Git, media migration имеет несовпадающий timestamp, базовая схема не воспроизводится.
+1. **Исходники серверных API восстановлены, аудит продолжается.** `dynamic-processor`, `bright-worker`, `rapid-processor`, `rapid-responder` и `super-api` представлены в Git; снимки функций восстановлены из активных версий Supabase. Проверены основные RPC entry points, ACL и security-definer поверхность; полные контрактные тесты ещё нужны.
+2. **Нет baseline и одной исторической миграции.** В Git восстановлена миграция `btree_gist`, timestamp media migration выровнен; но baseline и исходник `harden_definer_search_path_and_storage_writes` отсутствуют.
 3. **Дублируется знание о серверном контракте.** Frontend API, owner API, media Edge Function и SQL RPC пока формируют разные транспортные уровни. Нужен единый описанный контракт actions, payload, response и ошибок.
 
 ### P1 — структура и поддерживаемость
@@ -187,10 +187,9 @@
 ### P2 — качество и гигиена репозитория
 11. **Тестовая база (частично исправлено).** Добавлены `node:test` тесты чистых функций дат, группировки слотов, корзины, plural и slug; CI запускает их на push в main и PR. Lint/typecheck и интеграционные тесты booking/media пока отсутствуют.
 12. **Подозрительные остатки/имена файлов.** Неверно названный `frontend/.env.example.` уже удалён, корректный `frontend/.env.example` добавлен. Ещё требуют проверки `frontend/src/screens/Test` и `docs/build/Test` (пустые placeholders), `docs.zip` (дубликат документации) и старый корневой `Cabinet.jsx`.
-13. **Подозрительные остатки/имена файлов.** `frontend/.env.example.` заканчивается точкой; `frontend/src/screens/Test` и `docs/build/Test` — пустые placeholders; `docs.zip` дублирует документацию в бинарном архиве; старый корневой `Cabinet.jsx` дублирует активную реализацию.
-14. **Потенциально опасные fallback/ошибки (исправлено частично).** `todayIn()` теперь формирует дату по timezone через `formatToParts`, а при неверной зоне использует локальную календарную дату устройства вместо UTC. Клиентский API проверяет форму JSON-ответа; все Edge Function запросы ограничены по времени (20 секунд, media — 60 секунд). Нужны тесты API контрактов с сервером.
-15. **StrictMode и side effects (исправлено частично).** Bootstrap effect клиента теперь игнорирует устаревшие ответы после cleanup; сами read-only запросы при dev StrictMode всё ещё могут повториться. Нужна проверка идемпотентности других эффектов.
-16. **Сборка не равна функциональной приёмке.** Vite build подтверждает компиляцию, но не Telegram iOS/Android, корректность серверных контрактов, реальную загрузку файлов и календарные edge cases.
+13. **Потенциально опасные fallback/ошибки (исправлено частично).** `todayIn()` теперь формирует дату по timezone через `formatToParts`, а при неверной зоне использует локальную календарную дату устройства вместо UTC. Клиентский API проверяет форму JSON-ответа; все Edge Function запросы ограничены по времени (20 секунд, media — 60 секунд). Нужны тесты API контрактов с сервером.
+14. **StrictMode и side effects (исправлено частично).** Bootstrap effect клиента теперь игнорирует устаревшие ответы после cleanup; сами read-only запросы при dev StrictMode всё ещё могут повториться. Нужна проверка идемпотентности других эффектов.
+15. **Сборка не равна функциональной приёмке.** Vite build подтверждает компиляцию, но не Telegram iOS/Android, корректность серверных контрактов, реальную загрузку файлов и календарные edge cases.
 
 ## 9.1. Выполненные исправления текущего аудита
 - `runtimeConfig.js` централизует Supabase URL/key и ограничивает время Edge Function запросов; клиентский API валидирует JSON response.
@@ -235,5 +234,5 @@
 
 - Repository: `mruz69/Okoshko`
 - Branch: `main`
-- Commit: `e83103865bcd9093998389863aed7edc090fe613`
+- Commit: `d732885e967ba5edc4d54961577c3cdc2490b8c4`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
