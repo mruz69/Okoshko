@@ -89,7 +89,8 @@ export default function BrandTheme({ ctx, embedded = false }) {
   const pageDark = document.documentElement.classList.contains('dark');
   const dark = form.mode === 'dark' ? true : form.mode === 'light' ? false : pageDark;
   const textAdjusted = !!form.text && brandTextColor(form, dark) !== form.text.toLowerCase();
-  const modeClass = form.mode === 'dark' ? 'force-dark' : form.mode === 'light' ? 'force-light' : '';\n  const previewText = dark ? 'var(--brand-text-dark)' : 'var(--brand-text-light)';
+  const modeClass = form.mode === 'dark' ? 'force-dark' : form.mode === 'light' ? 'force-light' : '';
+  const previewText = dark ? 'var(--brand-text-dark)' : 'var(--brand-text-light)';
   const r = RADII[form.radius];
   const previewStyle = {
     ...accentVars(hex, dark),
