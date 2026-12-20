@@ -3,6 +3,7 @@ import { OWNER_FUNCTION, BOT_USERNAME } from './config';
 import ru from './ru';
 import { applyTerms } from '../i18n/index.js';
 import { safeNavigationUrl } from '../lib/safeUrl.js';
+import { edgeFunctionUrl, fetchWithTimeout, SUPABASE_ANON_KEY } from '../lib/runtimeConfig.js';
 
 /* Строки интерфейса: t('раздел.ключ', {переменная: значение}) */
 export function t(key, vars) {
@@ -28,14 +29,15 @@ export function errorText(e) {
 
 /* Запрос к серверной функции кабинета. Подпись Telegram проверяется на сервере. */
 export async function ownerApi(action, params = {}) {
-  if (!OWNER_FUNCTION || OWNER_FUNCTION.startsWith('ВСТАВЬ')) throw new ApiError('config_missing');
+  const url = edgeFunctionUrl(OWNER_FUNCTION);
+  if (!url) throw new ApiError('config_missing');
   let res;
   try {
-    res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${OWNER_FUNCTION}`, {
+    res = await fetchWithTimeout(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        apikey: import.meta.env.VITE_SUPABASE_ANON_KEY || '',
+        apikey: SUPABASE_ANON_KEY,
       },
       body: JSON.stringify({ initData: WebApp.initData, action, params }),
     });
@@ -48,7 +50,9 @@ export async function ownerApi(action, params = {}) {
   } catch (e) {
     /* не json */
   }
-  if (!json || !json.ok) throw new ApiError((json && json.error) || (res.status === 401 ? 'unauthorized' : 'server'));
+  if (!json || typeof json !== 'object' || Array.isArray(json) || json.ok !== true) {
+    throw new ApiError((json && json.error) || (res.status === 401 ? 'unauthorized' : 'server'));
+  }
   return json.data;
 }
 
@@ -56,10 +60,20 @@ export const clientLink = (slug) => `https://t.me/${BOT_USERNAME}/app?startapp=$
 
 /* ---------- даты: все даты это строки YYYY-MM-DD в часовом поясе бизнеса ---------- */
 export function todayIn(tz) {
+  const now = new Date();
   try {
-    return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: tz || deviceTimezone(),
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(now);
+    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+    return `${values.year}-${values.month}-${values.day}`;
   } catch (e) {
-    return new Date().toISOString().slice(0, 10);
+    /* Invalid/missing business timezone: use the device's local calendar date, not UTC. */
+    const pad = (value) => String(value).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   }
 }
 export function addDays(s, n) {
