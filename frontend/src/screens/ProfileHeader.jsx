@@ -73,12 +73,8 @@ export function ProfileLinks({ profile }) {
               <a
                 key={it.key}
                 href={it.href}
-                onClick={(event) => {
-                  // Telegram's iOS WebView can swallow a plain tel: navigation.
-                  // Start the phone URL directly in the trusted tap handler.
-                  event.preventDefault();
-                  window.location.assign(it.href);
-                }}
+                target="_blank"
+                rel="noopener noreferrer"
                 className={cls}
               >
                 <span className="flex flex-col items-center gap-1"><Icon name={it.icon} size={20} /><span>{tc(it.key)}</span></span>
