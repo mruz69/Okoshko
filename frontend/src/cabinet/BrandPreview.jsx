@@ -29,7 +29,7 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/65 p-3" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))', paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
       <div className="slotly-client relative flex h-full max-h-[900px] w-full max-w-md flex-col overflow-hidden rounded-[2rem] border-[6px] border-slate-800 bg-white shadow-2xl" style={style} aria-label="Предпросмотр страницы записи">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
+        <div className="flex items-center justify-between gap-3 border-b px-4 py-3" style={{ borderColor: "var(--slotly-line)", background: "var(--slotly-paper)" }}>
           <div className="min-w-0">
             <span className="inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white" style={{ backgroundColor: 'rgb(var(--c-blue-600))' }}>Предпросмотр</span>
             <p className="mt-1 text-xs text-slate-500">{PV.note}{noteMode}</p>
@@ -39,11 +39,11 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
           </button>
         </div>
 
-        <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-4">
+        <div className="flex-1 space-y-3 overflow-y-auto p-4" style={{ background: "var(--slotly-paper)" }}>
           <ProfileHeader name={name} emoji={emoji} profile={profile} />
-          <div className="rounded-xl border p-3" style={{ borderColor: 'rgb(var(--c-blue-600))', backgroundColor: 'rgb(var(--c-blue-50))' }}>
+          <div className="rounded-xl border p-3" style={{ borderColor: "var(--slotly-accent)", backgroundColor: "color-mix(in srgb, var(--slotly-accent) 10%, var(--slotly-paper))" }}>
             <div className="flex items-start gap-3">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-white/80 text-slate-400"><Icon name="image" size={20} /></div>
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg text-slate-400" style={{ background: "var(--slotly-card)" }}><Icon name="image" size={20} /></div>
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-3">
                   <span className="font-medium text-slate-900">{tm('brand.pvService1')}</span>
@@ -53,9 +53,9 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
               </div>
             </div>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-3">
+          <div className="rounded-xl border p-3" style={{ borderColor: "var(--slotly-line)", background: "var(--slotly-card)" }}>
             <div className="flex items-start gap-3">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400"><Icon name="image" size={20} /></div>
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg text-slate-400" style={{ background: "var(--slotly-paper)" }}><Icon name="image" size={20} /></div>
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-3">
                   <span className="font-medium text-slate-900">{tm('brand.pvService2')}</span>
@@ -67,14 +67,14 @@ export default function BrandPreview({ style, emoji, name, profile, mode, curren
           </div>
         </div>
 
-        <div className="space-y-2 border-t border-slate-200 bg-white p-3">
+        <div className="space-y-2 border-t p-3" style={{ borderColor: "var(--slotly-line)", background: "var(--slotly-paper)" }}>
           <div className="flex items-center justify-between text-sm text-slate-700">
             <span>{PV.total} · {formatMoney(25, currency)}</span>
           </div>
           <div className="w-full rounded-xl px-4 py-3 text-center font-medium text-white" style={{ backgroundColor: 'rgb(var(--c-blue-600))' }}>{tm('brand.pvButton')}</div>
         </div>
 
-        <div className="flex border-t border-slate-200 bg-white" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <div className="flex border-t" style={{ borderColor: "var(--slotly-line)", background: "var(--slotly-paper)" }} style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
           {PV.tabs.map((label, i) => (
             <div key={label} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${i === PV.activeTab ? 'font-semibold' : 'text-slate-500'}`}>
               <Icon name={PV.icons[i]} size={20} />
