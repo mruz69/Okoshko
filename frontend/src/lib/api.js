@@ -5,7 +5,7 @@ const API_URL = edgeFunctionUrl('dynamic-processor');
 
 /* Единая точка связи с сервером. initData подписан Telegram, сервер проверяет подпись. */
 export async function api(action, params = {}, initDataOverride) {
-  if (!API_URL) return { status: 0, ok: false, error: 'config_missing' };
+  if (!API_URL || !SUPABASE_ANON_KEY) return { status: 0, ok: false, error: 'config_missing' };
   try {
     const res = await fetchWithTimeout(API_URL, {
       method: 'POST',
