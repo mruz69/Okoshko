@@ -30,7 +30,7 @@ export function errorText(e) {
 /* Запрос к серверной функции кабинета. Подпись Telegram проверяется на сервере. */
 export async function ownerApi(action, params = {}) {
   const url = edgeFunctionUrl(OWNER_FUNCTION);
-  if (!url) throw new ApiError('config_missing');
+  if (!url || !SUPABASE_ANON_KEY) throw new ApiError('config_missing');
   let res;
   try {
     res = await fetchWithTimeout(url, {
