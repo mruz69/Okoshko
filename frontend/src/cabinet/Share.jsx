@@ -163,6 +163,8 @@ async function drawQr(canvas, { link, name, template, brandColor, logoUrl, sloga
 export default function Share({ slug, name, ctx }) {
   const link = clientLink(slug);
   const canvasRef = useRef(null);
+  const pngBlobRef = useRef(null);
+  const pngDataUrlRef = useRef(null);
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
   const [template, setTemplate] = useState('classic');
@@ -190,9 +192,25 @@ export default function Share({ slug, name, ctx }) {
     if (!open || !canvasRef.current) return undefined;
     let active = true;
     setRenderState('loading');
+    pngBlobRef.current = null;
+    pngDataUrlRef.current = null;
     drawQr(canvasRef.current, { link, name, template, brandColor, logoUrl, slogan })
-      .then(({ logoLoaded: loaded }) => {
+      .then(({ logoLoaded: loaded }) => new Promise((resolve, reject) => {
+        const canvas = canvasRef.current;
+        if (!canvas) return reject(new Error('canvas_unavailable'));
+        try {
+          canvas.toBlob((blob) => {
+            if (!blob) return reject(new Error('png_export_failed'));
+            resolve({ logoLoaded: loaded, blob, dataUrl: canvas.toDataURL('image/png') });
+          }, 'image/png');
+        } catch (error) {
+          reject(error);
+        }
+      }))
+      .then(({ logoLoaded: loaded, blob, dataUrl }) => {
         if (!active) return;
+        pngBlobRef.current = blob;
+        pngDataUrlRef.current = dataUrl;
         setLogoLoaded(loaded);
         setRenderState('ready');
       })
@@ -208,47 +226,65 @@ export default function Share({ slug, name, ctx }) {
   };
   const share = () => openUrl(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(t('share.text', { name }))}`);
 
-  const download = async () => {
-    const canvas = canvasRef.current;
-    if (!canvas || renderState !== 'ready') {
+  // Все тяжёлые операции экспорта выполняются заранее при построении preview.
+  // В обработчике клика нет await: Android WebView теряет user activation после await,
+  // из-за чего блокирует anchor download и navigator.share.
+  const download = () => {
+    const blob = pngBlobRef.current;
+    const dataUrl = pngDataUrlRef.current;
+    if (!blob || !dataUrl || renderState !== 'ready') {
       setMessage('QR-код ещё готовится. Попробуйте через секунду.');
       return;
     }
+    const fileName = `${slug || 'slotly'}-qr.png`;
     try {
-      const blob = await new Promise((resolve, reject) => {
-        canvas.toBlob((file) => file ? resolve(file) : reject(new Error('png_export_failed')), 'image/png');
-      });
-      const fileName = `${slug || 'slotly'}-qr.png`;
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
       anchor.download = fileName;
-      anchor.style.display = 'none';
+      anchor.rel = 'noopener';
+      anchor.style.position = 'fixed';
+      anchor.style.left = '-9999px';
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-      setMessage('PNG подготовлен. Если Telegram не начал загрузку, нажмите «Поделиться» и сохраните изображение.');
+      window.setTimeout(() => URL.revokeObjectURL(url), 120000);
+
+      // В Telegram Android download attribute иногда игнорируется. Открываем
+      // подготовленный PNG в отдельном просмотре как fallback для сохранения.
+      const isTelegramWebView = Boolean(window.Telegram?.WebApp || /Telegram/i.test(navigator.userAgent));
+      if (isTelegramWebView) {
+        setMessage('Если загрузка не началась, откройте изображение и удерживайте его, чтобы сохранить.');
+        const opened = window.open(dataUrl, '_blank');
+        if (!opened) setMessage('Telegram заблокировал загрузку. Нажмите «Поделиться» и выберите «Сохранить в файлы» или «Галерею».');
+      } else {
+        setMessage('PNG подготовлен для сохранения.');
+      }
     } catch (error) {
-      setMessage('Не удалось сохранить файл автоматически. Попробуйте поделиться QR-кодом.');
+      setMessage('Не удалось открыть PNG. Нажмите «Поделиться», чтобы сохранить изображение.');
     }
   };
 
-  const shareImage = async () => {
-    const canvas = canvasRef.current;
-    if (!canvas || renderState !== 'ready') return;
+  const shareImage = () => {
+    const blob = pngBlobRef.current;
+    if (!blob || renderState !== 'ready') {
+      setMessage('QR-код ещё готовится. Попробуйте через секунду.');
+      return;
+    }
     try {
-      const blob = await new Promise((resolve, reject) => {
-        canvas.toBlob((file) => file ? resolve(file) : reject(new Error('png_export_failed')), 'image/png');
-      });
       const file = new File([blob], `${slug || 'slotly'}-qr.png`, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-        await navigator.share({ files: [file], title: `QR-код — ${name}` });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        // Важно: вызываем share синхронно внутри клика, до любого await.
+        const sharing = navigator.share({ files: [file], title: `QR-код — ${name}` });
+        sharing.then(() => setMessage('Изображение отправлено.')).catch((error) => {
+          if (error && error.name === 'AbortError') return;
+          setMessage('Не удалось открыть меню отправки. Попробуйте «Скачать PNG».');
+        });
       } else {
-        await download();
+        download();
       }
     } catch (error) {
-      setMessage('Не удалось открыть системное меню отправки на этом устройстве.');
+      download();
     }
   };
 
@@ -321,7 +357,7 @@ export default function Share({ slug, name, ctx }) {
             {template === 'logo' && logoUrl && !logoLoaded && renderState === 'ready' && <p className="mt-2 text-center text-xs text-amber-700">Не удалось загрузить логотип в QR. Проверьте публичную ссылку на изображение.</p>}
             {message && <p className="mt-2 text-center text-xs text-slate-500">{message}</p>}
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <Btn className="w-full" onClick={download} disabled={renderState !== 'ready'}>Скачать PNG</Btn>
+              <Btn className="w-full" onClick={download} disabled={renderState !== 'ready'}>Сохранить PNG</Btn>
               <Btn variant="secondary" className="w-full" onClick={shareImage} disabled={renderState !== 'ready'}>Поделиться</Btn>
             </div>
           </section>
