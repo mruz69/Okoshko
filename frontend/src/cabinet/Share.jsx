@@ -5,6 +5,7 @@ import { t, clientLink, copyText, openUrl } from './lib';
 import { Btn } from './ui';
 import { safeImageUrl } from '../lib/safeUrl.js';
 import { normalizeBrand, brandAccentHex } from '../lib/brand.js';
+import { edgeFunctionUrl, fetchWithTimeout, SUPABASE_ANON_KEY } from '../lib/runtimeConfig.js';
 
 const TEMPLATES = [
   { id: 'classic', label: 'Яркие волны', hint: 'Персик, фуксия и индиго' },
@@ -239,11 +240,14 @@ export default function Share({ slug, name, ctx }) {
               }
             } catch (error) {
               console.warn('qr_download_prepare_failed');
+            } finally {
+              if (active) setRenderState('ready');
             }
           };
           reader.readAsDataURL(blob);
+        } else {
+          setRenderState('ready');
         }
-        setRenderState('ready');
       })
       .catch(() => {
         if (active) setRenderState('error');
