@@ -23,7 +23,7 @@
 │   └── package.json            Зависимости и команды Vite
 ├── supabase/
 │   ├── migrations/             Семь SQL-миграций в Git; восемь записей в удалённой истории
-│   └── functions/              Пять Edge Functions: client API, owner API, media, bot и notifications worker
+│   └── functions/              Шесть Edge Functions: client API, owner API, media, QR export, bot и notifications worker
 ├── docs/                       Документация, планы, PDF и скрипт сборки
 ├── Cabinet.jsx                 Устаревший/неподключённый корневой дубль кабинета
 ├── PROGRESS.md                 Журнал работ и ручной приёмки
