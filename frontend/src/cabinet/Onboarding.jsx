@@ -229,7 +229,7 @@ export default function Onboarding({ presets, onDone }) {
       <Steps n={5} />
       <h1 className="text-xl font-semibold">{t('onb.done.title')}</h1>
       <p className="text-slate-600">{t('onb.done.text')}</p>
-      <Share slug={biz.slug} name={name} />
+      <Share slug={biz.slug} name={name} businessId={biz.business_id} />
       <Btn className="w-full" onClick={() => onDone(biz.business_id)}>
         {t('onb.done.open')}
       </Btn>
