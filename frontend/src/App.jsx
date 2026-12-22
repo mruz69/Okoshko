@@ -201,12 +201,12 @@ export default function App() {
 
   function pickSlot(s) {
     setSlot(s);
-    setSubmitError(null);
+    clearSubmitError();
     setNotice(false);
     setView('confirm');
   }
 
-  const { submitting, submitError, submit } = useClientBookingSubmit({
+  const { submitting, submitError, submit, clearSubmitError } = useClientBookingSubmit({
     business,
     selected,
     slot,
