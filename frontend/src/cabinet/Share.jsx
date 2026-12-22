@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { t, clientLink, copyText, openUrl } from './lib';
 import { Btn } from './ui';
@@ -6,19 +6,19 @@ import { safeImageUrl } from '../lib/safeUrl.js';
 import { normalizeBrand, brandAccentHex } from '../lib/brand.js';
 
 const TEMPLATES = [
-  { id: 'classic', label: 'Классический', hint: 'Чистый и лаконичный' },
-  { id: 'dots', label: 'Мягкие формы', hint: 'Округлый QR и светлый фон' },
+  { id: 'classic', label: 'Яркие волны', hint: 'Персик, фуксия и индиго' },
+  { id: 'dots', label: 'Контрастный', hint: 'Розовый, индиго и графит' },
   { id: 'brand', label: 'Цвет бренда', hint: 'В фирменной палитре' },
   { id: 'logo', label: 'С логотипом', hint: 'Ваш знак в центре кода' },
-  { id: 'poster', label: 'Постер', hint: 'Фон и слоган мастера' },
+  { id: 'poster', label: 'Поп-арт', hint: 'Смелые цветные композиции' },
 ];
 
 const PALETTES = {
-  classic: { bg: '#f4f1ed', card: '#ffffff', ink: '#111827', accent: '#e8e1d8' },
-  dots: { bg: '#e9f1f5', card: '#ffffff', ink: '#152c3a', accent: '#c9dce6' },
-  brand: { bg: '#e9e9ef', card: '#ffffff', ink: '#172033', accent: '#d7d9e5' },
-  logo: { bg: '#182235', card: '#ffffff', ink: '#111827', accent: '#34445d' },
-  poster: { bg: '#f5e8e4', card: '#ffffff', ink: '#24212a', accent: '#e8c9c0' },
+  classic: { bg: '#FFE9C9', wave1: '#5147C9', wave2: '#FF7F9E', wave3: '#FFC1C8', ink: '#171923' },
+  dots: { bg: '#FFF0D8', wave1: '#FF5F8F', wave2: '#5147C9', wave3: '#171923', ink: '#171923' },
+  brand: { bg: '#FFF0D8', wave1: '#5147C9', wave2: '#FF7F9E', wave3: '#FFD36B', ink: '#171923' },
+  logo: { bg: '#5147C9', wave1: '#FF7F9E', wave2: '#FFE9C9', wave3: '#FFB3C4', ink: '#171923' },
+  poster: { bg: '#FF7F9E', wave1: '#5147C9', wave2: '#FFE9C9', wave3: '#171923', ink: '#171923' },
 };
 
 function roundedRect(ctx, x, y, w, h, r, fill) {
@@ -45,49 +45,77 @@ function loadLogo(url) {
   });
 }
 
+function drawBackground(ctx, width, height, palette, template, brandColor) {
+  const bg = template === 'brand' ? brandColor : palette.bg;
+  roundedRect(ctx, 28, 28, width - 56, height - 56, 76, bg);
+
+  // Крупные плавные цветовые ленты по краям — как в референсе.
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(28, height * 0.43);
+  ctx.bezierCurveTo(width * 0.22, height * 0.30, width * 0.32, height * 0.50, width * 0.48, height * 0.39);
+  ctx.bezierCurveTo(width * 0.64, height * 0.28, width * 0.73, height * 0.12, width - 28, height * 0.22);
+  ctx.lineTo(width - 28, 28);
+  ctx.lineTo(28, 28);
+  ctx.closePath();
+  ctx.fillStyle = palette.wave1;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(28, height * 0.58);
+  ctx.bezierCurveTo(width * 0.20, height * 0.42, width * 0.33, height * 0.50, width * 0.47, height * 0.59);
+  ctx.bezierCurveTo(width * 0.67, height * 0.72, width * 0.78, height * 0.46, width - 28, height * 0.34);
+  ctx.lineTo(width - 28, height - 28);
+  ctx.lineTo(28, height - 28);
+  ctx.closePath();
+  ctx.fillStyle = palette.wave2;
+  ctx.fill();
+
+  if (template === 'dots' || template === 'poster' || template === 'brand') {
+    ctx.beginPath();
+    ctx.moveTo(28, height * 0.82);
+    ctx.bezierCurveTo(width * 0.26, height * 0.72, width * 0.36, height * 0.90, width * 0.54, height * 0.81);
+    ctx.bezierCurveTo(width * 0.73, height * 0.71, width * 0.82, height * 0.85, width - 28, height * 0.70);
+    ctx.lineTo(width - 28, height - 28);
+    ctx.lineTo(28, height - 28);
+    ctx.closePath();
+    ctx.fillStyle = palette.wave3;
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 async function drawQr(canvas, { link, name, template, brandColor, logoUrl, slogan }) {
   const qr = QRCode.create(link, { errorCorrectionLevel: 'H' });
   const count = qr.modules.size;
-  const scale = 4;
   const width = 900;
-  const height = template === 'poster' ? 1160 : 1040;
+  const height = 1040;
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas_unavailable');
 
-  const palette = { ...PALETTES[template], ...(template === 'brand' ? { bg: brandColor } : {}) };
-  const bg = template === 'brand' ? brandColor : palette.bg;
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, width, height);
+  const palette = PALETTES[template] || PALETTES.classic;
+  drawBackground(ctx, width, height, palette, template, brandColor);
 
-  // Декоративные формы находятся за белой карточкой и не пересекаются с тихой зоной QR.
-  ctx.globalAlpha = template === 'logo' ? 0.18 : 0.28;
-  ctx.fillStyle = template === 'brand' ? '#ffffff' : palette.accent;
-  ctx.beginPath(); ctx.arc(80, 120, 150, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(850, 900, 210, 0, Math.PI * 2); ctx.fill();
-  ctx.globalAlpha = 1;
-
-  const cardX = 82;
-  const cardY = template === 'poster' ? 105 : 72;
-  const cardW = 736;
-  const cardH = template === 'poster' ? 900 : 860;
-  roundedRect(ctx, cardX, cardY, cardW, cardH, 54, '#ffffff');
+  // Белая карточка и отдельная белая тихая зона сохраняют высокий контраст QR.
+  const cardX = 125;
+  const cardY = 138;
+  const cardW = 650;
+  const cardH = 764;
+  roundedRect(ctx, cardX, cardY, cardW, cardH, 58, '#ffffff');
 
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.ink;
-  ctx.font = '600 30px system-ui, sans-serif';
-  ctx.fillText(name || 'Онлайн-запись', width / 2, cardY + 68, 650);
-  ctx.fillStyle = '#687386';
-  ctx.font = '400 20px system-ui, sans-serif';
-  ctx.fillText('ОНЛАЙН-ЗАПИСЬ', width / 2, cardY + 105);
+  ctx.font = '700 31px system-ui, sans-serif';
+  ctx.fillText(name || 'Онлайн-запись', width / 2, cardY + 75, 570);
 
-  const qrSide = 600;
+  const qrSide = 540;
   const moduleSize = qrSide / (count + 8);
   const qrX = (width - qrSide) / 2;
-  const qrY = cardY + 142;
-  roundedRect(ctx, qrX - 18, qrY - 18, qrSide + 36, qrSide + 36, 24, '#ffffff');
-  ctx.fillStyle = template === 'brand' ? '#172033' : palette.ink;
+  const qrY = cardY + 112;
+  roundedRect(ctx, qrX - 10, qrY - 10, qrSide + 20, qrSide + 20, 22, '#ffffff');
+  ctx.fillStyle = '#111827';
 
   for (let y = 0; y < count; y += 1) {
     for (let x = 0; x < count; x += 1) {
@@ -108,7 +136,7 @@ async function drawQr(canvas, { link, name, template, brandColor, logoUrl, sloga
   if (template === 'logo') {
     const logo = await loadLogo(logoUrl);
     if (logo) {
-      const logoSize = 112;
+      const logoSize = 108;
       const logoX = width / 2 - logoSize / 2;
       const logoY = qrY + qrSide / 2 - logoSize / 2;
       roundedRect(ctx, logoX - 15, logoY - 15, logoSize + 30, logoSize + 30, 22, '#ffffff');
@@ -125,13 +153,9 @@ async function drawQr(canvas, { link, name, template, brandColor, logoUrl, sloga
     }
   }
 
-  const footerY = cardY + cardH - 100;
   ctx.fillStyle = palette.ink;
   ctx.font = '700 34px system-ui, sans-serif';
-  ctx.fillText((slogan || 'Запишитесь онлайн').trim().slice(0, 44), width / 2, footerY, 640);
-  ctx.fillStyle = '#77808d';
-  ctx.font = '400 18px system-ui, sans-serif';
-  ctx.fillText('Наведите камеру телефона на QR-код', width / 2, footerY + 42, 640);
+  ctx.fillText((slogan || 'Запишитесь онлайн').trim().slice(0, 44), width / 2, cardY + cardH - 54, 570);
   return { logoLoaded };
 }
 
