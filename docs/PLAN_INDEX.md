@@ -40,7 +40,8 @@
 - [x] Добавлена защита от гонки параллельных запросов: устаревший ответ не перезаписывает состояние после более нового запроса.
 - [x] Перенос записи выделен в `useClientReschedule`; сохранены подтверждение, обработка конфликтов/ограничений и перезагрузка истории.
 - [ ] Выделить клиентские submit/cancel/reschedule actions из `App.jsx`.
-- [ ] Разделить owner shell `Cabinet.jsx` на bootstrap/context и навигацию.
+- [x] Bootstrap/context кабинета владельца вынесен в `cabinet/useCabinetBootstrap.js` с сохранением stale-response guard.
+- [ ] Выделить owner shell navigation/route stack из `Cabinet.jsx`.
 - [ ] Проверить CI на последних frontend-коммитах; подтверждать тесты только после реального workflow run.
 
 ## Открытые продуктовые решения
