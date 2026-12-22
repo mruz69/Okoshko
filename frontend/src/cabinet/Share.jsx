@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
+import WebApp from '@twa-dev/sdk';
 import { t, clientLink, copyText, openUrl } from './lib';
+import { edgeFunctionUrl, fetchWithTimeout, SUPABASE_ANON_KEY } from '../lib/runtimeConfig.js';
 import { Btn } from './ui';
 import { safeImageUrl } from '../lib/safeUrl.js';
 import { normalizeBrand, brandAccentHex } from '../lib/brand.js';
@@ -160,11 +162,12 @@ async function drawQr(canvas, { link, name, template, brandColor, logoUrl, sloga
 }
 
 /* QR генерируется локально, без сторонних сервисов. PNG экспортируется через canvas. */
-export default function Share({ slug, name, ctx }) {
+export default function Share({ slug, name, ctx, businessId: businessIdProp }) {
+  const businessId = businessIdProp || (ctx && ctx.business && ctx.business.id) || '';
   const link = clientLink(slug);
   const canvasRef = useRef(null);
   const pngBlobRef = useRef(null);
-  const pngDataUrlRef = useRef(null);
+  const exportUrlRef = useRef(null);
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
   const [template, setTemplate] = useState('classic');
@@ -193,29 +196,50 @@ export default function Share({ slug, name, ctx }) {
     let active = true;
     setRenderState('loading');
     pngBlobRef.current = null;
-    pngDataUrlRef.current = null;
+    exportUrlRef.current = null;
     drawQr(canvasRef.current, { link, name, template, brandColor, logoUrl, slogan })
       .then(({ logoLoaded: loaded }) => new Promise((resolve, reject) => {
         const canvas = canvasRef.current;
         if (!canvas) return reject(new Error('canvas_unavailable'));
-        try {
-          canvas.toBlob((blob) => {
-            if (!blob) return reject(new Error('png_export_failed'));
-            resolve({ logoLoaded: loaded, blob, dataUrl: canvas.toDataURL('image/png') });
-          }, 'image/png');
-        } catch (error) {
-          reject(error);
-        }
+        canvas.toBlob((blob) => {
+          if (!blob) return reject(new Error('png_export_failed'));
+          resolve({ logoLoaded: loaded, blob });
+        }, 'image/png');
       }))
-      .then(({ logoLoaded: loaded, blob, dataUrl }) => {
+      .then(async ({ logoLoaded: loaded, blob }) => {
+        if (!businessId || !WebApp.initData || !SUPABASE_ANON_KEY) {
+          throw new Error('qr_export_config_missing');
+        }
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+          binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length)));
+        }
+        const endpoint = edgeFunctionUrl('qr-export');
+        if (!endpoint) throw new Error('qr_export_config_missing');
+        const response = await fetchWithTimeout(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
+          body: JSON.stringify({ initData: WebApp.initData, business_id: businessId, data: btoa(binary) }),
+        }, 45000);
+        let payload = null;
+        try { payload = await response.json(); } catch { /* invalid JSON */ }
+        if (!response.ok || !payload || payload.ok !== true || !payload.data || !payload.data.url) {
+          throw new Error((payload && payload.error) || 'qr_export_failed');
+        }
         if (!active) return;
         pngBlobRef.current = blob;
-        pngDataUrlRef.current = dataUrl;
+        exportUrlRef.current = payload.data.url;
         setLogoLoaded(loaded);
         setRenderState('ready');
       })
-      .catch(() => {
-        if (active) setRenderState('error');
+      .catch((error) => {
+        console.error('qr_export_prepare_failed', error);
+        if (active) {
+          setMessage('Не удалось подготовить файл. Проверьте соединение и попробуйте ещё раз.');
+          setRenderState('error');
+        }
       });
     return () => { active = false; };
   }, [open, link, name, template, brandColor, logoUrl, slogan]);
@@ -226,42 +250,40 @@ export default function Share({ slug, name, ctx }) {
   };
   const share = () => openUrl(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(t('share.text', { name }))}`);
 
-  // Все тяжёлые операции экспорта выполняются заранее при построении preview.
-  // В обработчике клика нет await: Android WebView теряет user activation после await,
-  // из-за чего блокирует anchor download и navigator.share.
+  // Telegram Mini Apps downloadFile opens the native system download prompt.
+  // The HTTPS PNG is uploaded before the button becomes active, so this call
+  // stays directly inside the user's tap handler.
   const download = () => {
-    const blob = pngBlobRef.current;
-    const dataUrl = pngDataUrlRef.current;
-    if (!blob || !dataUrl || renderState !== 'ready') {
-      setMessage('QR-код ещё готовится. Попробуйте через секунду.');
+    const url = exportUrlRef.current;
+    if (!url || renderState !== 'ready') {
+      setMessage('Файл ещё готовится. Попробуйте через секунду.');
       return;
     }
     const fileName = `${slug || 'slotly'}-qr.png`;
+    const telegram = window.Telegram && window.Telegram.WebApp;
     try {
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = fileName;
-      anchor.rel = 'noopener';
-      anchor.style.position = 'fixed';
-      anchor.style.left = '-9999px';
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 120000);
-
-      // В Telegram Android download attribute иногда игнорируется. Открываем
-      // подготовленный PNG в отдельном просмотре как fallback для сохранения.
-      const isTelegramWebView = Boolean(window.Telegram?.WebApp || /Telegram/i.test(navigator.userAgent));
-      if (isTelegramWebView) {
-        setMessage('Если загрузка не началась, откройте изображение и удерживайте его, чтобы сохранить.');
-        const opened = window.open(dataUrl, '_blank');
-        if (!opened) setMessage('Telegram заблокировал загрузку. Нажмите «Поделиться» и выберите «Сохранить в файлы» или «Галерею».');
-      } else {
-        setMessage('PNG подготовлен для сохранения.');
+      if (telegram && typeof telegram.downloadFile === 'function') {
+        telegram.downloadFile({ url, file_name: fileName }, (accepted) => {
+          setMessage(accepted ? 'Загрузка началась. Проверьте уведомление Telegram.' : 'Загрузка отменена.');
+        });
+        return;
       }
+      // Fallback for ordinary browsers and older Telegram clients.
+      if (window.navigator && window.navigator.share && pngBlobRef.current) {
+        const file = new File([pngBlobRef.current], fileName, { type: 'image/png' });
+        if (window.navigator.canShare && window.navigator.canShare({ files: [file] })) {
+          window.navigator.share({ files: [file], title: `QR-код — ${name}` })
+            .then(() => setMessage('Изображение отправлено.'))
+            .catch((error) => {
+              if (error && error.name !== 'AbortError') openUrl(url);
+            });
+          return;
+        }
+      }
+      openUrl(url);
+      setMessage('Открываю PNG в браузере для сохранения.');
     } catch (error) {
-      setMessage('Не удалось открыть PNG. Нажмите «Поделиться», чтобы сохранить изображение.');
+      setMessage('Не удалось начать загрузку. Попробуйте открыть файл в браузере.');
     }
   };
 
@@ -351,13 +373,13 @@ export default function Share({ slug, name, ctx }) {
                 className={`mx-auto h-auto w-full max-w-[330px] rounded-xl ${renderState === 'ready' ? '' : 'opacity-30'}`}
               />
               {renderState === 'loading' && <div className="absolute inset-0 flex items-center justify-center text-sm font-medium text-slate-600">Готовим QR-код…</div>}
-              {renderState === 'error' && <div className="absolute inset-0 flex items-center justify-center text-sm text-red-600">Не удалось создать QR-код.</div>}
+              {renderState === 'error' && <div className="absolute inset-0 flex items-center justify-center px-4 text-center text-sm text-red-600">{message || 'Не удалось подготовить QR-код.'}</div>}
             </div>
             {template === 'logo' && !logoUrl && <p className="mt-2 text-center text-xs text-amber-700">Логотип не найден в профиле. Можно загрузить его в разделе «Медиа».</p>}
             {template === 'logo' && logoUrl && !logoLoaded && renderState === 'ready' && <p className="mt-2 text-center text-xs text-amber-700">Не удалось загрузить логотип в QR. Проверьте публичную ссылку на изображение.</p>}
             {message && <p className="mt-2 text-center text-xs text-slate-500">{message}</p>}
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <Btn className="w-full" onClick={download} disabled={renderState !== 'ready'}>Сохранить PNG</Btn>
+              <Btn className="w-full" onClick={download} disabled={renderState !== 'ready'}>Скачать QR</Btn>
               <Btn variant="secondary" className="w-full" onClick={shareImage} disabled={renderState !== 'ready'}>Поделиться</Btn>
             </div>
           </section>
