@@ -242,7 +242,7 @@ export default function Share({ slug, name, ctx, businessId: businessIdProp }) {
         }
       });
     return () => { active = false; };
-  }, [open, link, name, template, brandColor, logoUrl, slogan]);
+  }, [open, link, name, businessId, template, brandColor, logoUrl, slogan]);
 
   const copy = async () => {
     setCopied(await copyText(link));
