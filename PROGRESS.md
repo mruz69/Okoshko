@@ -5,22 +5,22 @@
 
 ## Текущий статус
 
-**Текущий UI/UX-план: этап 21 — техническая часть завершена, ожидается внешняя приёмка.** Этапы 19–20 реализованы; дополнительные визуальные проходы клиентской части и кабинета владельца (PR #13–#16) перенесены в `main`. Актуальный Production deployment commit `ef76ac0e5812beefefdad58a9be4a82ac329efe3` — READY; alias `https://okoshko-mruz69.vercel.app`. Frontend production build подтверждён Vercel. Supabase содержит 4 миграции из текущего журнала проекта; `rapid-processor` ACTIVE (v4). Полный ручной Telegram acceptance на Android/iOS и реальные медиа-сценарии всё ещё требуют отдельной проверки.
+**Текущий UI/UX-план: этап 21 — техническая часть продолжается, внешняя приёмка Android/iOS и медиа runtime остаётся отдельной задачей.** Этапы 19–20 реализованы; визуальные проходы PR #13–#16 в `main`. Последний проверенный Production deployment `dpl_DAp5fX9iA2G1QEfdA5bBwCof6Eds` — READY, commit `12bceecaae909eb637e287dfdb880ddb9f487ee1`; alias `https://okoshko-mruz69.vercel.app`. GitHub Actions run #34 завершился success: `npm test` и `npm run build`; это было до последнего небольшого race-guard изменения в `useClientBookings`, отдельный run для него ещё проверяется. В удалённой Supabase migration history 8 записей; в Git 7 SQL-файлов, один исторический источник и базовый schema baseline всё ещё отсутствуют.
 
 ## Последняя работа по UI/UX
 
-- 22.12.2026: загрузка доступных слотов вынесена в `useClientSlotAvailability` с защитой от устаревших ответов; перенос записи вынесен в `useClientReschedule` (подтверждение, API, конфликты, обновление истории). Коммиты: `6b3054f`, `ff88f7a`, `f70f080`, `aa7b55d`, `fa9d3af`, `e13f6cb`. Дополнительно owner bootstrap/context вынесен из `Cabinet.jsx` в `cabinet/useCabinetBootstrap.js`, включая существующую защиту от stale responses при переключении бизнеса. Коммиты owner-hook: `e601a05`, `90e1a57`, `80aed79`. Production deployment для последнего frontend commit запущен, финальный статус ожидается. CI run #26 для первого slot-hook commit завершился успешно (npm test + build); отдельный CI run для reschedule commit пока не найден.
+- 22.12.2026: загрузка доступных слотов вынесена в `useClientSlotAvailability` с защитой от устаревших ответов; перенос записи вынесен в `useClientReschedule` (подтверждение, API, конфликты, обновление истории). Коммиты: `6b3054f`, `ff88f7a`, `f70f080`, `aa7b55d`, `fa9d3af`, `e13f6cb`. Дополнительно owner bootstrap/context вынесен из `Cabinet.jsx` в `cabinet/useCabinetBootstrap.js`, включая существующую защиту от stale responses при переключении бизнеса. Коммиты owner-hook: `e601a05`, `90e1a57`, `80aed79`. Production deployment для текущего frontend commit READY. CI run #34 завершился success (`npm test` + `npm run build`) для owner-hook commit; CI run #31 также success для reschedule commit.
 
 - PR #6–#12: навигация, единый дизайн, медиа, документация и автоматическая сборка PDF — merged в `main`.
 - PR #13: первый визуальный проход клиентских экранов — главная, каталог, вкладки.
 - PR #14: визуальный проход записи, подтверждения, истории записей, отзывов и новостей.
 - PR #15: визуальное обновление кабинета владельца и рабочего пространства дизайна.
 - PR #16: единая визуальная система кабинета — записи, расписание, услуги, клиенты, отчёты, новости и отзывы.
-- Последний Production deployment: `dpl_HTuQUu3Xt6DBXhwvBnk3gHhz6kgp` — READY, branch `main`, commit `ef76ac0e5812beefefdad58a9be4a82ac329efe3`; alias `https://okoshko-mruz69.vercel.app`.
+- Последний Production deployment: `dpl_DAp5fX9iA2G1QEfdA5bBwCof6Eds` — READY, branch `main`, commit `12bceecaae909eb637e287dfdb880ddb9f487ee1`; alias `https://okoshko-mruz69.vercel.app`.
 - Vercel Preview для PR #16: READY; визуальные изменения PR #16 перенесены в `main`.
 - PDF документации: GitHub Actions run `50470858118` завершился успешно; шаги установки toolchain, генерации PDF и commit PDF — success. Текущий `frontend/public/Documentation.pdf` присутствует в репозитории.
-- Supabase migration history: `20261217141750`, `20261217141826`, `20261218123334`, `20261218124940`; Edge Function `rapid-processor` ACTIVE, version 4.
-- Supabase security checks: остаются 11 предупреждений mutable search_path у вспомогательных функций и предупреждение о `pg_net` в схеме `public`. Это отдельный security-hardening backlog; без анализа зависимостей автоматически не меняем.
+- Supabase migration history: 8 записей (`20261217141750` … `20261220135714`); в Git представлены 7 migration files. Edge Functions: пять активных функций проверены ранее; полный источник бота `/help` отсутствует.
+- Supabase security: Advisor warnings по mutable search_path и `pg_net` устранены. По каталогу 31/31 таблиц `public` имеют RLS; 143 `SECURITY DEFINER` функций имеют фиксированный `search_path`, EXECUTE отсутствует у `anon`/`authenticated`.
 - Последняя проверка GitHub: открытых PR нет. Production runtime-log API вернул 403 Forbidden, поэтому отсутствие новых runtime errors подтвердить не удалось.
 - **Этап 21 — техническая часть закрыта. Внешняя приёмка остаётся:** Android/iOS; upload/replace/remove новости и услуги; негативные тесты размера/MIME/владельца/target path; сверка `/help` (исходника бота в доступных репозиториях нет); повторная проверка runtime logs при восстановлении доступа.
 
