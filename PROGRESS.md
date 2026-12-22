@@ -5,7 +5,7 @@
 
 ## Текущий статус
 
-**Текущий UI/UX-план: этап 21 — техническая часть продолжается, внешняя приёмка Android/iOS и медиа runtime остаётся отдельной задачей.** Этапы 19–20 реализованы; визуальные проходы PR #13–#16 в `main`. Последний Production deployment `dpl_44bpLxYx1rToP1MgKunzVTFUsCH5` для commit `22418c1` — READY; alias `https://okoshko-mruz69.vercel.app`. GitHub Actions run #41 выполняется; тесты и build пока не подтверждены. CI run #35 для `12bceec`, #34 для owner-hook и #31 для reschedule-hook завершились success (`npm test` + `npm run build`). В удалённой Supabase migration history 8 записей; в Git 7 SQL-файлов, один исторический источник и базовый schema baseline всё ещё отсутствуют.
+**Текущий UI/UX-план: этап 21 — техническая часть продолжается, внешняя приёмка Android/iOS и медиа runtime остаётся отдельной задачей.** Этапы 19–20 реализованы; визуальные проходы PR #13–#16 в `main`. Последний Production deployment `dpl_44bpLxYx1rToP1MgKunzVTFUsCH5` для commit `22418c1` — READY; alias `https://okoshko-mruz69.vercel.app`. GitHub Actions run #41 завершился success: `npm test` и `npm run build` прошли. CI run #35 для `12bceec`, #34 для owner-hook и #31 для reschedule-hook завершились success (`npm test` + `npm run build`). В удалённой Supabase migration history 8 записей; в Git 7 SQL-файлов, один исторический источник и базовый schema baseline всё ещё отсутствуют.
 
 ## Последняя работа по UI/UX
 
