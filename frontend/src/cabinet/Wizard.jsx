@@ -346,7 +346,7 @@ export default function Wizard({ presets, resume, onDone, onCancel }) {
         <Steps n={7} />
         <h1 className="text-xl font-semibold">{twz('done.title')}</h1>
         <p className="text-slate-600">{twz('done.text')}</p>
-        <Share slug={biz.slug} name={name} />
+        <Share slug={biz.slug} name={name} businessId={biz.business_id} />
         {biz.trial && <div className="rounded-xl bg-green-50 p-3 text-sm text-green-900">{twz('done.trial')}</div>}
         <Btn className="w-full" onClick={() => onDone(biz.business_id)}>
           {twz('done.open')}
