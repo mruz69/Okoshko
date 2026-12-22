@@ -5,7 +5,7 @@
 
 ## Текущий статус
 
-**Текущий UI/UX-план: этап 21 — техническая часть продолжается, внешняя приёмка Android/iOS и медиа runtime остаётся отдельной задачей.** Этапы 19–20 реализованы; визуальные проходы PR #13–#16 в `main`. Последний подтверждённый Production deployment `dpl_DAp5fX9iA2G1QEfdA5bBwCof6Eds` — READY, commit `12bceecaae909eb637e287dfdb880ddb9f487ee1`; alias `https://okoshko-mruz69.vercel.app`. После него добавлен hook создания записи (`useClientBookingSubmit`); его deployment и CI run #37 пока queued. CI run #35 для `12bceec`, #34 для owner-hook и #31 для reschedule-hook завершились success (`npm test` + `npm run build`). В удалённой Supabase migration history 8 записей; в Git 7 SQL-файлов, один исторический источник и базовый schema baseline всё ещё отсутствуют.
+**Текущий UI/UX-план: этап 21 — техническая часть продолжается, внешняя приёмка Android/iOS и медиа runtime остаётся отдельной задачей.** Этапы 19–20 реализованы; визуальные проходы PR #13–#16 в `main`. Последний проверенный Production deployment для `7cd7959` — READY; текущий fix `e78290f` устраняет сброс ошибки после повторного выбора слота и ожидает отдельной сборки. GitHub Actions run #39 и Vercel deployment для `e78290f` поставлены в очередь. CI run #35 для `12bceec`, #34 для owner-hook и #31 для reschedule-hook завершились success (`npm test` + `npm run build`). В удалённой Supabase migration history 8 записей; в Git 7 SQL-файлов, один исторический источник и базовый schema baseline всё ещё отсутствуют.
 
 ## Последняя работа по UI/UX
 
