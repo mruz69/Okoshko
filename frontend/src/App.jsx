@@ -3,7 +3,7 @@ import WebApp from '@twa-dev/sdk';
 import { t } from './i18n/index.js';
 import { brandEmoji } from './lib/brand.js';
 import { api } from './lib/api.js';
-import { addDays, dateKey, fullDateLabel } from './lib/format.js';
+import { fullDateLabel } from './lib/format.js';
 import { parseStartParam } from './lib/startParams.js';
 import { useClientBootstrap } from './hooks/useClientBootstrap.js';
 import { useClientBookings } from './hooks/useClientBookings.js';
