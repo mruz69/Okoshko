@@ -125,7 +125,7 @@ Deno.serve(async (req: Request) => {
   const bytes = decodePng(String(body.data ?? ""));
   if (!bytes) return reply({ ok: false, error: "bad_image" }, 415);
 
-  const { error: ownerError } = await db.rpc("owner_ctx", { p_tg: telegramId, p_business: businessId });
+  const { error: ownerError } = await db.rpc("owner_ctx", { p_tg: telegramId, p_b: businessId });
   if (ownerError) return reply({ ok: false, error: "forbidden" }, 403);
 
   const folder = businessId + "/qr";
