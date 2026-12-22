@@ -41,9 +41,9 @@
 - [x] Перенос записи выделен в `useClientReschedule`; сохранены подтверждение, обработка конфликтов/ограничений и перезагрузка истории.
 - [x] Создание записи выделено в `useClientBookingSubmit` с сохранением write-access и slot-conflict flow.
 - [x] Повторный выбор слота сбрасывает submit error через публичный callback hook.
-- [x] QR preview переведён на canvas; экспорт в PNG через `toBlob`, системное меню «Поделиться» как fallback.
+- [x] QR preview переведён на canvas; PNG предварительно загружается через авторизованный Edge Function endpoint, скачивание внутри Telegram — через нативный `WebApp.downloadFile` с HTTPS URL и `Content-Disposition`.
 - [x] Добавлены варианты QR-постера с фоном и редактируемой подписью под кодом; логотип отображается по центру QR, не поверх декоративного фона.
-- [x] Production deployment `22418c1` — READY; CI run #41 выполняется.
+- [x] QR download fix в Production (`ae0afc8` — READY); frontend CI run #47: `npm test` + `npm run build` — success.
 - [ ] Выделить отмену записи и оставить в `App.jsx` только композицию экранов/навигацию.
 - [x] Bootstrap/context кабинета владельца вынесен в `cabinet/useCabinetBootstrap.js` с сохранением stale-response guard.
 - [ ] Выделить owner shell navigation/route stack из `Cabinet.jsx`.
@@ -53,4 +53,4 @@
 
 - D9 (этап 20): принято — изображения новостей и услуг доступны на всех тарифах, с серверным лимитом 2 MiB.
 - D10: выбран один цвет текста; если контраст в конкретной теме недостаточен, применяется контрастный цвет для этого режима.
-- D11: QR генерируется локально и скачивается из приложения; нативный Telegram downloadFile требует HTTPS-URL, поэтому для SVG data URL используется браузерный download fallback.
+- D11: QR генерируется локально; PNG заранее загружается в `slotly-media` через Edge Function с проверкой Telegram initData и прав владельца. В Telegram используется нативный `WebApp.downloadFile` с HTTPS URL, `Content-Disposition` и CORS; обычный браузер получает fallback через Web Share / открытие URL.
