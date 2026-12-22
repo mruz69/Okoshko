@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import WebApp from '@twa-dev/sdk';
 import { t } from './i18n/index.js';
 import { brandEmoji } from './lib/brand.js';
@@ -8,6 +8,7 @@ import { parseStartParam } from './lib/startParams.js';
 import { useClientBootstrap } from './hooks/useClientBootstrap.js';
 import { useClientBookings } from './hooks/useClientBookings.js';
 import { useClientNews } from './hooks/useClientNews.js';
+import { useClientSlotAvailability } from './hooks/useClientSlotAvailability.js';
 import { tr, rescheduleError } from './i18n/reschedule.js';
 import { Notice, Spinner, errorText } from './components/ui.jsx';
 import Catalog from './screens/Catalog.jsx';
@@ -123,14 +124,12 @@ export default function App() {
   const [tab, setTab] = useState('home');
   const [view, setView] = useState('catalog');
   const [selected, setSelected] = useState([]);
-  const [slotsState, setSlotsState] = useState({ loading: false, error: null, slots: [] });
   const [notice, setNotice] = useState(false);
   const [slot, setSlot] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
   const [result, setResult] = useState(null);
   const [resch, setResch] = useState(null);
-  const [reschSlots, setReschSlots] = useState({ loading: false, error: null, slots: [] });
   const [reschNotice, setReschNotice] = useState(false);
   const [reschBusy, setReschBusy] = useState(false);
 
@@ -177,44 +176,7 @@ export default function App() {
     };
   }, [tab, view, resch]);
 
-  const loadSlots = useCallback(
-    async (ids) => {
-      if (!business) return;
-      setSlotsState({ loading: true, error: null, slots: [] });
-      const today = dateKey(new Date(), business.timezone);
-      const rules = business.booking_rules || {};
-      const horizon = Number(rules.horizon_days || 30);
-      const r = await api('available_slots', {
-        business_id: business.id,
-        service_ids: ids,
-        from: today,
-        to: addDays(today, horizon),
-      });
-      setSlotsState(
-        r.ok
-          ? { loading: false, error: null, slots: r.data.slots }
-          : { loading: false, error: r.error || 'generic', slots: [] }
-      );
-    },
-    [business]
-  );
-
-  const loadReschSlots = useCallback(async (b) => {
-    setReschSlots({ loading: true, error: null, slots: [] });
-    const today = dateKey(new Date(), b.timezone);
-    const r = await api('available_slots', {
-      business_id: b.business_id,
-      service_ids: b.service_ids,
-      from: today,
-      to: addDays(today, 60),
-      staff_id: b.staff_id,
-    });
-    setReschSlots(
-      r.ok
-        ? { loading: false, error: null, slots: r.data.slots }
-        : { loading: false, error: r.error || 'generic', slots: [] }
-    );
-  }, []);
+  const { slotsState, reschSlots, loadSlots, loadReschSlots } = useClientSlotAvailability(business);
 
   function startReschedule(b) {
     setReschNotice(false);
