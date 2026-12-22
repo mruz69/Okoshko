@@ -147,6 +147,16 @@ export default function App() {
     setTab,
   });
 
+  const { slotsState, reschSlots, loadSlots, loadReschSlots } = useClientSlotAvailability(business);
+
+  const { resch, reschNotice, reschBusy, startReschedule, pickReschedule, clearReschedule } = useClientReschedule({
+    loadBookings,
+    loadReschSlots,
+    confirmDialog,
+    alertText,
+    haptic,
+  });
+
   useEffect(() => {
     const back = () => {
       if (tab === 'bookings' && resch) clearReschedule();
@@ -172,16 +182,6 @@ export default function App() {
       }
     };
   }, [tab, view, resch, clearReschedule]);
-
-  const { slotsState, reschSlots, loadSlots, loadReschSlots } = useClientSlotAvailability(business);
-
-  const { resch, reschNotice, reschBusy, startReschedule, pickReschedule, clearReschedule } = useClientReschedule({
-    loadBookings,
-    loadReschSlots,
-    confirmDialog,
-    alertText,
-    haptic,
-  });
 
   function goTab(x) {
     clearReschedule();
