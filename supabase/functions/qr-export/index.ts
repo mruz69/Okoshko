@@ -2,7 +2,16 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const BOT_TOKEN = Deno.env.get("BOT_TOKEN") ?? "";
 const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
-const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+function readSecretKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    if (keys && keys.default) return String(keys.default);
+  } catch {
+    console.error("secret_keys_parse_failed");
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+const SERVICE_KEY = readSecretKey();
 const BUCKET = "slotly-media";
 const MAX_BYTES = 2 * 1024 * 1024;
 const CORS = {
@@ -34,7 +43,7 @@ async function verifyInitData(initData: string): Promise<number | null> {
   const hash = params.get("hash");
   if (!hash) return null;
   params.delete("hash");
-  const entries = Array.from(params.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  const entries = Array.from(params.entries()).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
   const checkString = entries.map(([key, value]) => key + "=" + value).join("\n");
   const secret = await hmacSha256(new TextEncoder().encode("WebAppData"), BOT_TOKEN);
   const calculated = toHex(await hmacSha256(secret, checkString));
