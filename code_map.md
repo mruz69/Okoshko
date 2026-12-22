@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `80aed7983d1694d2968fc949a176953757fba367` (22.12.2026).
+> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `12bceecaae909eb637e287dfdb880ddb9f487ee1` (22.12.2026).
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -35,7 +35,8 @@
 - `frontend/src/main.jsx` — вызывает `initTheme()`, лениво импортирует `cabinet/Cabinet.jsx`, выбирает кабинет по Telegram `start_param === 'cabinet'` или query-параметру `?cabinet`; иначе запускает клиентский `App`.
 - `frontend/src/App.jsx` — клиентский Mini App и композиционный слой. Читает стартовые параметры, собирает экраны и управляет вкладками/booking flow.
 - `frontend/src/hooks/useClientBootstrap.js` — Telegram ready/expand, bootstrap, загрузка business theme и extra data; cleanup игнорирует устаревшие ответы.
-- `frontend/src/hooks/useClientBookings.js` и `useClientNews.js` — загрузка истории записей и новостей вынесена из App.
+- `frontend/src/hooks/useClientBookings.js` — загрузка истории записей; request-id и cleanup блокируют устаревшие ответы после повторной загрузки/смены вкладки.
+- `frontend/src/hooks/useClientNews.js` — загрузка новостей с cleanup устаревшего ответа.
 - `frontend/src/hooks/useClientSlotAvailability.js` — загрузка слотов для записи и переноса; независимые request-id не дают старому ответу перезаписать более новый результат.
 - `frontend/src/hooks/useClientReschedule.js` — перенос записи: подтверждение, вызов API, обработка конфликтов слота и обновление истории.
 - `frontend/src/cabinet/Cabinet.jsx` — owner-приложение. Собирает вкладки, мастера первичной настройки и раздел «Ещё» с вложенным стеком экранов.
@@ -203,6 +204,7 @@
 - `runtimeConfig.js` централизует Supabase URL/key и ограничивает время Edge Function запросов; клиентский API валидирует JSON response.
 - `todayIn()` больше не использует UTC как fallback для бизнес-даты; bootstrap effect игнорирует устаревшие ответы.
 - У 11 helper-функций зафиксирован `search_path`; после проверки Supabase Advisor перестал показывать `function_search_path_mutable`.
+- Снимок каталога 22.12: 31 таблица `public`, у всех включён RLS; публичных views нет. В `public` обнаружено 164 функции, из них 143 `SECURITY DEFINER`; для всех 143 задан `search_path`, `anon` и `authenticated` не имеют EXECUTE, 137 доступны `service_role`.
 - `pg_net` 0.20.4 переустановлен с регистрацией в `extensions` по официальной процедуре Supabase. Очередь запросов перед миграцией была пуста; краткоживущая таблица ответов была пересоздана.
 - Секрет scheduled notification worker сохранён в Supabase Vault; cron-команда читает `vault.decrypted_secrets`, inline-секрета в `cron.job.command` больше нет. Последний cron run завершился `succeeded`.
 - 12 таблиц с RLS без policies проверены: у `anon`, `authenticated` и `service_role` нет прямого SELECT grant. Это deny-by-default таблицы, используемые через ограниченные server-side RPC; advisory уровня info не трактуется как открытый доступ.
@@ -242,5 +244,5 @@
 
 - Repository: `mruz69/Okoshko`
 - Branch: `main`
-- Commit: `80aed7983d1694d2968fc949a176953757fba367`
+- Commit: `12bceecaae909eb637e287dfdb880ddb9f487ee1`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
