@@ -43,7 +43,7 @@
 - [x] Повторный выбор слота сбрасывает submit error через публичный callback hook.
 - [x] QR preview переведён на canvas; PNG предварительно загружается через авторизованный Edge Function endpoint, скачивание внутри Telegram — через нативный `WebApp.downloadFile` с HTTPS URL и `Content-Disposition`.
 - [x] Добавлены варианты QR-постера с фоном и редактируемой подписью под кодом; логотип отображается по центру QR, не поверх декоративного фона.
-- [x] QR download fix в Production (`ae0afc8` — READY); frontend CI run #47: `npm test` + `npm run build` — success.
+- [x] QR download fix в Production (`5b54b64` — READY; исправлена фактическая сигнатура `owner_ctx(p_tg, p_b)`); frontend CI run #47: `npm test` + `npm run build` — success.
 - [ ] Выделить отмену записи и оставить в `App.jsx` только композицию экранов/навигацию.
 - [x] Bootstrap/context кабинета владельца вынесен в `cabinet/useCabinetBootstrap.js` с сохранением stale-response guard.
 - [ ] Выделить owner shell navigation/route stack из `Cabinet.jsx`.
