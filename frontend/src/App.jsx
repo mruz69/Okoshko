@@ -11,6 +11,7 @@ import { useClientBookings } from './hooks/useClientBookings.js';
 import { useClientNews } from './hooks/useClientNews.js';
 import { useClientSlotAvailability } from './hooks/useClientSlotAvailability.js';
 import { useClientReschedule } from './hooks/useClientReschedule.js';
+import { useClientBookingSubmit } from './hooks/useClientBookingSubmit.js';
 import { Notice, Spinner, errorText } from './components/ui.jsx';
 import Catalog from './screens/Catalog.jsx';
 import Slots from './screens/Slots.jsx';
@@ -127,8 +128,6 @@ export default function App() {
   const [selected, setSelected] = useState([]);
   const [notice, setNotice] = useState(false);
   const [slot, setSlot] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState(null);
   const [result, setResult] = useState(null);
 
   const business = boot ? boot.business : null;
@@ -207,43 +206,19 @@ export default function App() {
     setView('confirm');
   }
 
-  async function submit(form) {
-    setSubmitting(true);
-    setSubmitError(null);
-    const allowed = await askWriteAccess();
-    const r = await api('create_booking', {
-      business_id: business.id,
-      staff_id: slot.staffId,
-      service_ids: selected,
-      starts_at: slot.start,
-      client_name: form.name,
-      client_phone: form.phone || null,
-      notes: form.notes || null,
-      consent: true,
-      can_message: allowed,
-    });
-    setSubmitting(false);
-    if (r.ok) {
-      haptic('success');
-      setResult({
-        services: (business.services || []).filter((s) => selected.includes(s.id)),
-        slot,
-        canMessage: allowed,
-      });
-      setSelected([]);
-      setSlot(null);
-      setView('done');
-      return;
-    }
-    if (r.error === 'slot_unavailable' || r.error === 'slot_taken') {
-      setNotice(true);
-      setSlot(null);
-      setView('slots');
-      loadSlots(selected);
-      return;
-    }
-    setSubmitError(r.error || 'generic');
-  }
+  const { submitting, submitError, submit } = useClientBookingSubmit({
+    business,
+    selected,
+    slot,
+    setSelected,
+    setSlot,
+    setView,
+    setResult,
+    setNotice,
+    loadSlots,
+    askWriteAccess,
+    haptic,
+  });
 
   async function cancelBooking(b) {
     const ok = await confirmDialog(t('bookings.cancelAsk'));
