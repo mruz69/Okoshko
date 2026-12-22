@@ -9,7 +9,7 @@
 
 ## Последняя работа по UI/UX
 
-- 22.12.2026: загрузка доступных слотов вынесена в `useClientSlotAvailability` с защитой от устаревших ответов; перенос записи вынесен в `useClientReschedule` (подтверждение, API, конфликты, обновление истории). Коммиты: `6b3054f`, `ff88f7a`, `f70f080`, `aa7b55d`, `fa9d3af`, `e13f6cb`. Production deployment для последнего frontend commit запущен, финальный статус ожидается. CI run #26 для первого slot-hook commit завершился успешно (npm test + build); отдельный CI run для reschedule commit пока не найден.
+- 22.12.2026: загрузка доступных слотов вынесена в `useClientSlotAvailability` с защитой от устаревших ответов; перенос записи вынесен в `useClientReschedule` (подтверждение, API, конфликты, обновление истории). Коммиты: `6b3054f`, `ff88f7a`, `f70f080`, `aa7b55d`, `fa9d3af`, `e13f6cb`. Дополнительно owner bootstrap/context вынесен из `Cabinet.jsx` в `cabinet/useCabinetBootstrap.js`, включая существующую защиту от stale responses при переключении бизнеса. Коммиты owner-hook: `e601a05`, `90e1a57`, `80aed79`. Production deployment для последнего frontend commit запущен, финальный статус ожидается. CI run #26 для первого slot-hook commit завершился успешно (npm test + build); отдельный CI run для reschedule commit пока не найден.
 
 - PR #6–#12: навигация, единый дизайн, медиа, документация и автоматическая сборка PDF — merged в `main`.
 - PR #13: первый визуальный проход клиентских экранов — главная, каталог, вкладки.
