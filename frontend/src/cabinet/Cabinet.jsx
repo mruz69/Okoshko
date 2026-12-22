@@ -5,7 +5,6 @@ import { useCabinetBootstrap } from './useCabinetBootstrap.js';
 import { Spinner, Notice, Btn, Badge } from './ui';
 import { tm } from './moreText';
 import { planLife, tpl } from './planLifeText';
-import { setTerms } from '../i18n/index.js';
 import Wizard from './Wizard';
 import { twz } from './wizardText';
 import Bookings from './Bookings';
@@ -26,7 +25,7 @@ import { tnw } from './newsText';
 import Design from './Design';
 import ProfileEdit from './ProfileEdit';
 import { tdoc, openDoc } from './docLink';
-import { restoreCabinetScheme, syncCabinetTheme } from './themeSync';
+import { restoreCabinetScheme } from './themeSync';
 import { useTelegramBackButton } from './backNav';
 import Icon from '../components/Icon.jsx';
 
