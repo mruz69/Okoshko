@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import WebApp from '@twa-dev/sdk';
 import { t, errorText, ownerApi, todayIn, clientLink, openUrl } from './lib';
+import { useCabinetBootstrap } from './useCabinetBootstrap.js';
 import { Spinner, Notice, Btn, Badge } from './ui';
 import { tm } from './moreText';
 import { planLife, tpl } from './planLifeText';
@@ -150,52 +151,9 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
 }
 
 export default function Cabinet() {
-  const [state, setState] = useState({ loading: true, error: null, data: null });
   const [tab, setTab] = useState('bookings');
-  const [resume, setResume] = useState(null);
   const [adding, setAdding] = useState(null);
-  const loadRequestId = useRef(0);
-  const insideTelegram = !!WebApp.initData;
-
-  const load = useCallback(async (silent, id) => {
-    const requestId = ++loadRequestId.current;
-    if (!silent) setState((s) => ({ ...s, loading: true, error: null }));
-    try {
-      const data = await ownerApi('bootstrap', id ? { business_id: id } : {});
-      if (requestId !== loadRequestId.current) return;
-      if (data && data.business) {
-        setTerms(data.business.terminology);
-        if (!silent) {
-          syncCabinetTheme(data.business.id);
-          ownerApi('visit_ping', { business_id: data.business.id }).catch(() => {});
-        }
-      }
-      let rs = null;
-      if (data && data.business && !silent) {
-        const ids = (data.businesses || []).map((x) => x.id);
-        if (ids.indexOf(data.business.id) === -1) ids.unshift(data.business.id);
-        const sts = await Promise.all(ids.map((bid) => ownerApi('onboarding_state', { business_id: bid }).catch(() => null)));
-        if (requestId !== loadRequestId.current) return;
-        rs = sts.find((st) => st && st.needs_setup) || null;
-      }
-      if (requestId !== loadRequestId.current) return;
-      setResume(rs);
-      setState({ loading: false, error: null, data });
-    } catch (e) {
-      if (requestId !== loadRequestId.current) return;
-      setState((s) => ({ ...s, loading: false, error: errorText(e) }));
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      WebApp.ready();
-      WebApp.expand();
-    } catch (e) {
-      /* вне Telegram */
-    }
-    if (insideTelegram) load(false);
-  }, [load, insideTelegram]);
+  const { state, resume, load, insideTelegram } = useCabinetBootstrap();
 
   const data = state.data;
   const business = data && data.business;
