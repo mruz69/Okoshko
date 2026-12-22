@@ -9,7 +9,7 @@ import { useClientBootstrap } from './hooks/useClientBootstrap.js';
 import { useClientBookings } from './hooks/useClientBookings.js';
 import { useClientNews } from './hooks/useClientNews.js';
 import { useClientSlotAvailability } from './hooks/useClientSlotAvailability.js';
-import { tr, rescheduleError } from './i18n/reschedule.js';
+import { useClientReschedule } from './hooks/useClientReschedule.js';
 import { Notice, Spinner, errorText } from './components/ui.jsx';
 import Catalog from './screens/Catalog.jsx';
 import Slots from './screens/Slots.jsx';
@@ -129,9 +129,6 @@ export default function App() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
   const [result, setResult] = useState(null);
-  const [resch, setResch] = useState(null);
-  const [reschNotice, setReschNotice] = useState(false);
-  const [reschBusy, setReschBusy] = useState(false);
 
   const business = boot ? boot.business : null;
 
@@ -152,7 +149,7 @@ export default function App() {
 
   useEffect(() => {
     const back = () => {
-      if (tab === 'bookings' && resch) setResch(null);
+      if (tab === 'bookings' && resch) clearReschedule();
       else if (view === 'confirm') setView('slots');
       else if (view === 'slots') setView('catalog');
     };
@@ -178,40 +175,16 @@ export default function App() {
 
   const { slotsState, reschSlots, loadSlots, loadReschSlots } = useClientSlotAvailability(business);
 
-  function startReschedule(b) {
-    setReschNotice(false);
-    setResch(b);
-    loadReschSlots(b);
-  }
-
-  async function pickReschedule(s) {
-    if (!resch || reschBusy) return;
-    const ok = await confirmDialog(tr('ask').replace('{date}', fullDateLabel(s.start, resch.timezone)));
-    if (!ok) return;
-    setReschBusy(true);
-    const r = await api('reschedule_booking', { booking_id: resch.id, starts_at: s.start });
-    setReschBusy(false);
-    if (r.ok) {
-      haptic('success');
-      setResch(null);
-      loadBookings();
-      alertText(tr('done'));
-      return;
-    }
-    if (r.error === 'slot_unavailable' || r.error === 'slot_taken') {
-      setReschNotice(true);
-      loadReschSlots(resch);
-      return;
-    }
-    alertText(rescheduleError(r.error));
-    if (r.error === 'too_late_to_reschedule' || r.error === 'booking_not_active' || r.error === 'reschedule_unavailable') {
-      setResch(null);
-      loadBookings();
-    }
-  }
+  const { resch, reschNotice, reschBusy, startReschedule, pickReschedule, clearReschedule } = useClientReschedule({
+    loadBookings,
+    loadReschSlots,
+    confirmDialog,
+    alertText,
+    haptic,
+  });
 
   function goTab(x) {
-    setResch(null);
+    clearReschedule();
     if (view === 'done') setView('catalog');
     setTab(x);
   }
