@@ -78,7 +78,34 @@ function decodePng(value: string): Uint8Array | null {
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  if (req.method === "OPTIONS") {
+    const origin = req.headers.get("origin") === "https://web.telegram.org"
+      ? "https://web.telegram.org"
+      : "*";
+    return new Response(null, { status: 204, headers: { ...CORS, "Access-Control-Allow-Origin": origin } });
+  }
+  if (req.method === "GET") {
+    const path = new URL(req.url).searchParams.get("path") ?? "";
+    if (!/^[0-9a-f-]{36}\\/qr\\/booking-[0-9a-f-]{36}\\.png$/i.test(path)) {
+      return new Response("Not found", { status: 404 });
+    }
+    const { data: file, error } = await db.storage.from(BUCKET).download(path);
+    if (error || !file) return new Response("Not found", { status: 404 });
+    const origin = req.headers.get("origin") === "https://web.telegram.org"
+      ? "https://web.telegram.org"
+      : "*";
+    return new Response(file, {
+      status: 200,
+      headers: {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Headers": "content-type",
+        "Content-Type": "image/png",
+        "Content-Disposition": 'attachment; filename="slotly-qr.png"',
+        "Cache-Control": "private, max-age=60",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
   if (req.method !== "POST") return reply({ ok: false, error: "method_not_allowed" }, 405);
   if (!BOT_TOKEN || !SUPABASE_URL || !SERVICE_KEY) return reply({ ok: false, error: "server_misconfigured" }, 500);
 
@@ -126,7 +153,6 @@ Deno.serve(async (req: Request) => {
     if (error) console.error("qr_old_files_cleanup_failed", error.message);
   }
 
-  const { data: publicData } = db.storage.from(BUCKET).getPublicUrl(path);
-  const url = publicData.publicUrl + "?download=" + encodeURIComponent("slotly-qr.png");
+  const url = SUPABASE_URL + "/functions/v1/qr-export?path=" + encodeURIComponent(path);
   return reply({ ok: true, data: { url, file_name: "slotly-qr.png" } });
 });
