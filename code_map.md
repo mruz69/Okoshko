@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `d1d7c7289ac57185a050a51515163fbad1155856` (20.12.2026).
+> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `f70f0801a732e7e2ed313fbee22a9996389267f6` (22.12.2026).
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -35,6 +35,8 @@
 - `frontend/src/main.jsx` — вызывает `initTheme()`, лениво импортирует `cabinet/Cabinet.jsx`, выбирает кабинет по Telegram `start_param === 'cabinet'` или query-параметру `?cabinet`; иначе запускает клиентский `App`.
 - `frontend/src/App.jsx` — клиентский Mini App и композиционный слой. Читает стартовые параметры, собирает экраны и управляет вкладками/booking flow.
 - `frontend/src/hooks/useClientBootstrap.js` — Telegram ready/expand, bootstrap, загрузка business theme и extra data; cleanup игнорирует устаревшие ответы.
+- `frontend/src/hooks/useClientBookings.js` и `useClientNews.js` — загрузка истории записей и новостей вынесена из App.
+- `frontend/src/hooks/useClientSlotAvailability.js` — загрузка слотов для записи и переноса; независимые request-id не дают старому ответу перезаписать более новый результат.
 - `frontend/src/cabinet/Cabinet.jsx` — owner-приложение. Загружает бизнес/контекст через owner API, управляет вкладками, мастером первичной настройки и разделом «Ещё» с вложенным стеком экранов.
 - `frontend/index.html` — HTML shell.
 - `frontend/vite.config.js`, `tailwind.config.js`, `postcss.config.js` — сборка и CSS pipeline.
@@ -181,7 +183,7 @@
 
 ### P1 — структура и поддерживаемость
 4. **Два owner entry-компонента.** Корневой `/Cabinet.jsx` — старый альтернативный кабинет; активная точка входа импортирует `frontend/src/cabinet/Cabinet.jsx`. Старый файл легко принять за актуальный и случайно исправлять не тот код. После проверки ссылок/истории удалить или явно архивировать.
-5. **Слишком крупные orchestration-компоненты (рефакторинг начат).** Bootstrap и применение темы вынесены из `App.jsx` в `hooks/useClientBootstrap.js`, стартовые параметры — в чистый `lib/startParams.js`. В `App.jsx` остаются booking flow, слоты, перенос, новости и навигация; `cabinet/Cabinet.jsx` совмещает загрузку контекста, маршрутизацию и меню. Следом выделить booking/history/reschedule hooks.
+5. **Слишком крупные orchestration-компоненты (рефакторинг продолжается).** Bootstrap, стартовые параметры, история записей, новости и получение доступных слотов вынесены в отдельные hooks/modules. В `App.jsx` остаются submit/cancel/reschedule actions и навигация; `cabinet/Cabinet.jsx` совмещает загрузку контекста, маршрутизацию и меню. Следом выделить клиентские booking actions и owner shell только с сохранением API-контрактов.
 6. **Разделённые API клиенты (частично исправлено).** `api.js` возвращает объект с `status/ok/error`, `ownerApi()` бросает `ApiError`, `mediaCall()` бросает обычный `Error`. Общий config, timeout helper и JSON validation уже используются всеми тремя клиентами; полная унификация error contract отложена до завершения контрактных тестов.
 7. **Конфигурация (частично исправлено).** Supabase URL/key и построение URL функций централизованы в `lib/runtimeConfig.js`; жёсткий production fallback из `mediaApi.js` удалён. Имена функций и bot username пока остаются в доменных config-файлах.
 8. **i18n неоднородна.** Клиент использует вложенные словари, owner — отдельный плоский `ru.js` и набор `*Text.js`; locale фактически только ru. Нужно унифицировать ключи, fallback и проверки полноты переводов.
@@ -238,5 +240,5 @@
 
 - Repository: `mruz69/Okoshko`
 - Branch: `main`
-- Commit: `d1d7c7289ac57185a050a51515163fbad1155856`
+- Commit: `f70f0801a732e7e2ed313fbee22a9996389267f6`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
