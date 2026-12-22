@@ -22,7 +22,7 @@
 │   ├── public/                 Статические ресурсы и копия документации
 │   └── package.json            Зависимости и команды Vite
 ├── supabase/
-│   ├── migrations/             Семь SQL-миграций в Git; восемь записей в удалённой истории
+│   ├── migrations/             Восемь SQL-миграций в Git; девять записей в удалённой истории
 │   └── functions/              Шесть Edge Functions: client API, owner API, media, QR export, bot и notifications worker
 ├── docs/                       Документация, планы, PDF и скрипт сборки
 ├── Cabinet.jsx                 Устаревший/неподключённый корневой дубль кабинета
@@ -131,14 +131,14 @@
 ### Edge Functions в Git
 - `dynamic-processor/index.ts` — клиентский API. Снимок активной Supabase версии 7: Telegram initData HMAC, затем один RPC `client_api`.
 - `bright-worker/index.ts` — owner API. Исходник активной версии 3 восстановлен из Supabase и затем исправлен в Git; текущая версия 4 задеплоена. Проверяет Telegram initData и вызывает `owner_api`.
-- `rapid-processor/index.ts` — загрузка/удаление media; версия 4 в Git побайтно совпадала с активной Supabase версией 4 на момент сверки.
+- `rapid-processor/index.ts` — загрузка/удаление media и QR export; Supabase ACTIVE v6 (22.12.2026), включая усиленную проверку пути при удалении старого объекта.
 - `rapid-responder/index.ts` — Telegram bot webhook; снимок активной версии 13 восстановлен из Supabase.
 - `super-api/index.ts` — notification worker; снимок активной версии 7 восстановлен из Supabase.
 
 **Важно:** восстановленные файлы — снимки развернутых функций, а не доказательство того, что их SQL/RPC зависимости полностью воспроизводимы из Git. После изменений исходников Edge Functions нужно явно деплоить соответствующую функцию; Git push сам по себе не обновляет Supabase.
 
 ### SQL миграции
-В Git представлены семь миграций:
+В Git представлены восемь миграций:
 - `20261217141826_move_btree_gist_to_extensions_schema.sql` — восстановленный источник перемещения `btree_gist` в `extensions`.
 - `20261218123334_add_brand_text_color.sql` — хранение/валидация цвета текста темы бренда.
 - `20261218124940_stage20_media_uploads.sql` — `services.image_url`, media prepare/attach RPC, owner action и публичный каталог; timestamp выровнен с удалённой историей.
@@ -147,7 +147,7 @@
 - `20261220135644_move_notification_worker_secret_to_vault.sql` — перенос секрета cron worker из SQL-команды в Supabase Vault.
 - `20261220135714_reinstall_pg_net_in_extensions_schema.sql` — переустановка pg_net 0.20.4 с регистрацией extension в `extensions`.
 
-В удалённой Supabase БД применено восемь миграций. История содержит также `20261217141750_harden_definer_search_path_and_storage_writes`, исходный SQL которой пока не восстановлен в Git.
+В удалённой Supabase БД применено девять миграций. История содержит также `20261217141750_harden_definer_search_path_and_storage_writes`, исходный SQL которой пока не восстановлен в Git.
 
 **Пробел воспроизводимости остаётся:** базовая миграция, создающая таблицы, роли и основные RPC (`owner_api`, `client_api`, `get_public_business`, `owner_ctx` и др.), отсутствует. Источник одной исторической security/storage migration тоже ещё не восстановлен. Полностью воспроизвести production БД из одного репозитория пока нельзя. Не создавать фиктивный baseline и не переигрывать миграции на рабочей БД; сначала получить точный schema dump и сверить миграционные хэши. Текущий read-only каталоговый снимок и подтверждённые ACL/RLS факты записаны в `docs/SCHEMA_REPRODUCIBILITY_AUDIT.md`.
 
