@@ -4,6 +4,7 @@ const BOT_TOKEN = Deno.env.get("BOT_TOKEN") ?? "";
 const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
 const MAX_BYTES = 2 * 1024 * 1024;
 const BUCKET = "slotly-media";
+const QR_BUCKET = "slotly-qr-private";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const CORS = {
@@ -232,6 +233,35 @@ Deno.serve(async (req: Request) => {
     ? body.params as Record<string, unknown>
     : {};
   const action = String(body.action ?? "");
+  if (action === "qr_upload") {
+    const businessId = String(params.business_id ?? "");
+    const base64 = String(params.data ?? "");
+    if (!UUID_RE.test(businessId) || !base64 || base64.length > Math.ceil(MAX_BYTES * 1.5)) {
+      return reply({ ok: false, error: "bad_image" }, 415);
+    }
+    const { error: ownerError } = await db.rpc("owner_ctx", { p_tg: user.id, p_b: businessId });
+    if (ownerError) return reply({ ok: false, error: "forbidden" }, 403);
+    const bytes = decodeBase64(base64);
+    if (!bytes || bytes.length > MAX_BYTES || !sniffImage(bytes) || sniffImage(bytes)?.mime !== "image/png") {
+      return reply({ ok: false, error: "bad_image" }, 415);
+    }
+    const path = businessId + "/qr.png";
+    const { error: uploadError } = await db.storage.from(QR_BUCKET).upload(path, bytes, {
+      contentType: "image/png", upsert: true, cacheControl: "300",
+    });
+    if (uploadError) {
+      console.error("qr_upload_failed", uploadError.message);
+      return reply({ ok: false, error: "internal" }, 500);
+    }
+    const { data: signed, error: signError } = await db.storage.from(QR_BUCKET).createSignedUrl(path, 3600, {
+      download: "slotly-qr.png",
+    });
+    if (signError || !signed?.signedUrl) {
+      console.error("qr_sign_failed", signError?.message ?? "missing_url");
+      return reply({ ok: false, error: "internal" }, 500);
+    }
+    return reply({ ok: true, data: { url: signed.signedUrl, expires_in: 3600 } });
+  }
   const kind = String(params.kind ?? "");
   const businessId = String(params.business_id ?? "");
   const targetRaw = params.target_id == null ? "" : String(params.target_id);
