@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `7cd7959b9addd337f39610b752ca74bfd95991d0` (22.12.2026).
+> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `e78290f7e1259fc0efe7d35acd35fc5157398260` (22.12.2026).
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -39,7 +39,7 @@
 - `frontend/src/hooks/useClientNews.js` — загрузка новостей с cleanup устаревшего ответа.
 - `frontend/src/hooks/useClientSlotAvailability.js` — загрузка слотов для записи и переноса; независимые request-id не дают старому ответу перезаписать более новый результат.
 - `frontend/src/hooks/useClientReschedule.js` — перенос записи: подтверждение, вызов API, обработка конфликтов слота и обновление истории.
-- `frontend/src/hooks/useClientBookingSubmit.js` — создание записи: запрос write access, вызов API, обработка конфликта слота, очистка выбора и переход к результату.
+- `frontend/src/hooks/useClientBookingSubmit.js` — создание записи: запрос write access, вызов API, обработка конфликта слота, очистка выбора и переход к результату; наружу отдаёт сброс ошибки для повторного выбора слота.
 - `frontend/src/cabinet/Cabinet.jsx` — owner-приложение. Собирает вкладки, мастера первичной настройки и раздел «Ещё» с вложенным стеком экранов.
 - `frontend/src/cabinet/useCabinetBootstrap.js` — Telegram lifecycle, owner bootstrap, onboarding state, terminology/theme sync; защита от устаревших ответов при быстром переключении бизнеса.
 - `frontend/index.html` — HTML shell.
@@ -245,5 +245,5 @@
 
 - Repository: `mruz69/Okoshko`
 - Branch: `main`
-- Commit: `7cd7959b9addd337f39610b752ca74bfd95991d0`
+- Commit: `e78290f7e1259fc0efe7d35acd35fc5157398260`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
