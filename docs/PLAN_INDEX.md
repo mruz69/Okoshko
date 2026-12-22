@@ -42,7 +42,7 @@
 - [ ] Выделить клиентские submit/cancel/reschedule actions из `App.jsx`.
 - [x] Bootstrap/context кабинета владельца вынесен в `cabinet/useCabinetBootstrap.js` с сохранением stale-response guard.
 - [ ] Выделить owner shell navigation/route stack из `Cabinet.jsx`.
-- [ ] Проверить CI на последних frontend-коммитах; подтверждать тесты только после реального workflow run.
+- [x] GitHub Actions run #34: npm test + npm run build — success (до последнего небольшого race-guard изменения в `useClientBookings`; отдельный run ещё ожидается).
 
 ## Открытые продуктовые решения
 
