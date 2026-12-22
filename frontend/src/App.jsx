@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import WebApp from '@twa-dev/sdk';
 import { t } from './i18n/index.js';
+import { tr } from './i18n/reschedule.js';
 import { brandEmoji } from './lib/brand.js';
 import { api } from './lib/api.js';
 import { fullDateLabel } from './lib/format.js';
@@ -171,7 +172,7 @@ export default function App() {
         /* без Telegram ничего не делаем */
       }
     };
-  }, [tab, view, resch]);
+  }, [tab, view, resch, clearReschedule]);
 
   const { slotsState, reschSlots, loadSlots, loadReschSlots } = useClientSlotAvailability(business);
 
@@ -321,7 +322,7 @@ export default function App() {
             state={reschSlots}
             notice={reschNotice}
             onPick={pickReschedule}
-            onBack={() => setResch(null)}
+            onBack={clearReschedule}
             onRetry={() => loadReschSlots(resch)}
           />
         </div>
