@@ -41,6 +41,7 @@
 - [x] Перенос записи выделен в `useClientReschedule`; сохранены подтверждение, обработка конфликтов/ограничений и перезагрузка истории.
 - [x] Создание записи выделено в `useClientBookingSubmit` с сохранением write-access и slot-conflict flow.
 - [x] Повторный выбор слота сбрасывает submit error через публичный callback hook.
+- [x] GitHub Actions run #39: npm test + npm run build — success; Production deployment `e78290f` — READY.
 - [ ] Выделить отмену записи и оставить в `App.jsx` только композицию экранов/навигацию.
 - [x] Bootstrap/context кабинета владельца вынесен в `cabinet/useCabinetBootstrap.js` с сохранением stale-response guard.
 - [ ] Выделить owner shell navigation/route stack из `Cabinet.jsx`.
