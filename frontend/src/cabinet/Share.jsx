@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
+import WebApp from '@twa-dev/sdk';
 import { t, clientLink, copyText, openUrl } from './lib';
 import { Btn } from './ui';
 import { safeImageUrl } from '../lib/safeUrl.js';
@@ -165,6 +166,7 @@ export default function Share({ slug, name, ctx }) {
   const canvasRef = useRef(null);
   const pngBlobRef = useRef(null);
   const pngDataUrlRef = useRef(null);
+  const downloadUrlRef = useRef(null);
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
   const [template, setTemplate] = useState('classic');
@@ -194,6 +196,7 @@ export default function Share({ slug, name, ctx }) {
     setRenderState('loading');
     pngBlobRef.current = null;
     pngDataUrlRef.current = null;
+    downloadUrlRef.current = null;
     drawQr(canvasRef.current, { link, name, template, brandColor, logoUrl, slogan })
       .then(({ logoLoaded: loaded }) => new Promise((resolve, reject) => {
         const canvas = canvasRef.current;
@@ -212,13 +215,41 @@ export default function Share({ slug, name, ctx }) {
         pngBlobRef.current = blob;
         pngDataUrlRef.current = dataUrl;
         setLogoLoaded(loaded);
+        // Upload in advance: Telegram's native downloadFile must be called synchronously
+        // from the user's tap, so the signed HTTPS URL is prepared before that tap.
+        const businessId = ctx && ctx.business && (ctx.business.id || ctx.business.business_id);
+        const endpoint = edgeFunctionUrl('rapid-processor');
+        if (businessId && endpoint && SUPABASE_ANON_KEY && window.Telegram?.WebApp?.initData) {
+          const reader = new FileReader();
+          reader.onload = async () => {
+            try {
+              const encoded = String(reader.result || '').split(',')[1] || '';
+              const response = await fetchWithTimeout(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
+                body: JSON.stringify({
+                  initData: window.Telegram.WebApp.initData,
+                  action: 'qr_upload',
+                  params: { business_id: businessId, data: encoded },
+                }),
+              });
+              const result = await response.json();
+              if (response.ok && result?.ok && typeof result.data?.url === 'string') {
+                downloadUrlRef.current = result.data.url;
+              }
+            } catch (error) {
+              console.warn('qr_download_prepare_failed');
+            }
+          };
+          reader.readAsDataURL(blob);
+        }
         setRenderState('ready');
       })
       .catch(() => {
         if (active) setRenderState('error');
       });
     return () => { active = false; };
-  }, [open, link, name, template, brandColor, logoUrl, slogan]);
+  }, [open, link, name, template, brandColor, logoUrl, slogan, ctx]);
 
   const copy = async () => {
     setCopied(await copyText(link));
@@ -237,31 +268,36 @@ export default function Share({ slug, name, ctx }) {
       return;
     }
     const fileName = `${slug || 'slotly'}-qr.png`;
+    const nativeDownload = WebApp && typeof WebApp.downloadFile === 'function'
+      ? WebApp.downloadFile.bind(WebApp)
+      : (window.Telegram?.WebApp && typeof window.Telegram.WebApp.downloadFile === 'function'
+        ? window.Telegram.WebApp.downloadFile.bind(window.Telegram.WebApp)
+        : null);
+    if (nativeDownload && downloadUrlRef.current) {
+      try {
+        nativeDownload({ url: downloadUrlRef.current, file_name: fileName }, (accepted) => {
+          setMessage(accepted ? 'Telegram начал загрузку PNG.' : 'Telegram отменил загрузку. Нажмите «Поделиться», чтобы сохранить файл.');
+        });
+        return;
+      } catch (error) {
+        setMessage('Не удалось передать файл Telegram. Попробуйте «Поделиться».');
+        return;
+      }
+    }
+    // Browser fallback outside Telegram or while the secure URL is being prepared.
     try {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
       anchor.download = fileName;
       anchor.rel = 'noopener';
-      anchor.style.position = 'fixed';
-      anchor.style.left = '-9999px';
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 120000);
-
-      // В Telegram Android download attribute иногда игнорируется. Открываем
-      // подготовленный PNG в отдельном просмотре как fallback для сохранения.
-      const isTelegramWebView = Boolean(window.Telegram?.WebApp || /Telegram/i.test(navigator.userAgent));
-      if (isTelegramWebView) {
-        setMessage('Если загрузка не началась, откройте изображение и удерживайте его, чтобы сохранить.');
-        const opened = window.open(dataUrl, '_blank');
-        if (!opened) setMessage('Telegram заблокировал загрузку. Нажмите «Поделиться» и выберите «Сохранить в файлы» или «Галерею».');
-      } else {
-        setMessage('PNG подготовлен для сохранения.');
-      }
+      setMessage('Файл подготовлен. Если Telegram не сохранил его, используйте «Поделиться».');
     } catch (error) {
-      setMessage('Не удалось открыть PNG. Нажмите «Поделиться», чтобы сохранить изображение.');
+      setMessage('Не удалось сохранить PNG. Нажмите «Поделиться».');
     }
   };
 
