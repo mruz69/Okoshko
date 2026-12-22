@@ -39,7 +39,8 @@
 - [x] Загрузка доступных слотов для новой записи и переноса вынесена в `useClientSlotAvailability`.
 - [x] Добавлена защита от гонки параллельных запросов: устаревший ответ не перезаписывает состояние после более нового запроса.
 - [x] Перенос записи выделен в `useClientReschedule`; сохранены подтверждение, обработка конфликтов/ограничений и перезагрузка истории.
-- [ ] Выделить клиентские submit/cancel/reschedule actions из `App.jsx`.
+- [x] Создание записи выделено в `useClientBookingSubmit` с сохранением write-access и slot-conflict flow.
+- [ ] Выделить отмену записи и оставить в `App.jsx` только композицию экранов/навигацию.
 - [x] Bootstrap/context кабинета владельца вынесен в `cabinet/useCabinetBootstrap.js` с сохранением stale-response guard.
 - [ ] Выделить owner shell navigation/route stack из `Cabinet.jsx`.
 - [x] GitHub Actions run #35 для `12bceec`: npm test + npm run build — success.
