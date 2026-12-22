@@ -7,6 +7,7 @@
 - `code_map.md` — актуальная расширенная карта репозитория, потоки данных и технический аудит с приоритетами рефакторинга.
 - `PROGRESS.md` — журнал изменений и статус ручной приёмки.
 - `docs/Documentation.md`, `docs/OWNER_GUIDE.md` — пользовательская документация.
+- `docs/SCHEMA_REPRODUCIBILITY_AUDIT.md` — read-only снимок production schema, ACL/RLS и пробелов migration history.
 - `docs/PLAN_INDEX.md` — индекс этапов и критериев приёмки.
 
 Основной код:
