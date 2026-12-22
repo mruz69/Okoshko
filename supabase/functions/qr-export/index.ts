@@ -86,7 +86,7 @@ Deno.serve(async (req: Request) => {
   }
   if (req.method === "GET") {
     const path = new URL(req.url).searchParams.get("path") ?? "";
-    if (!/^[0-9a-f-]{36}\\/qr\\/booking-[0-9a-f-]{36}\\.png$/i.test(path)) {
+    if (!/^[0-9a-f-]{36}\/qr\/booking-[0-9a-f-]{36}\.png$/i.test(path)) {
       return new Response("Not found", { status: 404 });
     }
     const { data: file, error } = await db.storage.from(BUCKET).download(path);
