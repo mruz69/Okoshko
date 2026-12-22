@@ -16,6 +16,7 @@ export function useClientBookingSubmit({
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
+  const clearSubmitError = useCallback(() => setSubmitError(null), []);
 
   const submit = useCallback(async (form) => {
     if (!business || !slot) {
@@ -75,5 +76,5 @@ export function useClientBookingSubmit({
     haptic,
   ]);
 
-  return { submitting, submitError, submit };
+  return { submitting, submitError, submit, clearSubmitError };
 }
