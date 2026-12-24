@@ -18,7 +18,7 @@ const tzLabel = (v) => {
 const cleanSlug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
 
 const timeMinutes = (value) => {
-  if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(value || ''))) return null;
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(value || ''))) return null;
   const [hours, minutes] = value.split(':').map(Number);
   return hours * 60 + minutes;
 };
