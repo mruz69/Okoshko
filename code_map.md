@@ -140,6 +140,12 @@
 
 **Важно:** восстановленные файлы — снимки развернутых функций, а не доказательство того, что их SQL/RPC зависимости полностью воспроизводимы из Git. После изменений исходников Edge Functions нужно явно деплоить соответствующую функцию; Git push сам по себе не обновляет Supabase.
 
+### Business deletion (live DB audit)
+- No `business_delete` or business-archive RPC exists in the repository or live public SQL function list.
+- `businesses` has 16 child-table foreign keys with `ON DELETE CASCADE`, including bookings, clients, reviews, notification outbox, notification templates, and subscriptions.
+- Storage buckets (`slotly-media`, `slotly-qr-private`) are outside the relational cascade; deleting a business row alone would leave storage objects orphaned.
+- A direct delete would erase payment/subscription history along with customer data. Implement only after choosing archive vs permanent erasure, payment-audit retention, and storage cleanup behavior. No production rows were changed.
+
 ### Payments / refunds (live DB audit)
 - `supabase/functions/rapid-responder/paymentOps.js` and `.test.js` (PR #34) parse admin refund arguments; the edge handler only acknowledges `/paysupport` after Telegram confirms admin delivery.
 - `pay_invoice_info`, `pay_my_businesses`, and `activate_subscription` are `SECURITY DEFINER`; `activate_subscription` locks the business row and uses a unique Stars charge index for idempotency.
