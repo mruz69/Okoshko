@@ -33,13 +33,13 @@ AS $function$
         ),
         'can_cancel', coalesce(
           bk.status IN ('pending', 'confirmed')
-          AND (
-            NOT public.has_feature(bk.business_id, 'cancel_policy')
-            OR (b.settings -> 'cancel_policy' ->> 'min_hours') IS NULL
-            OR now() <= bk.starts_at - make_interval(
+          AND CASE
+            WHEN NOT public.has_feature(bk.business_id, 'cancel_policy') THEN true
+            WHEN (b.settings -> 'cancel_policy' ->> 'min_hours') IS NULL THEN true
+            ELSE now() <= bk.starts_at - make_interval(
               hours => ((b.settings -> 'cancel_policy' ->> 'min_hours')::integer)
             )
-          ),
+          END,
           false
         ),
         'can_reschedule', coalesce(
