@@ -61,7 +61,7 @@
 | `Catalog.jsx` | Список услуг, выбор услуг, изображения и переход к записи |
 | `Slots.jsx` | Выбор доступных дат/времени и повторная загрузка слотов |
 | `Confirm.jsx` | Форма подтверждения записи и экран успешного результата |
-| `MyBookings.jsx` | История и список записей клиента |
+| `MyBookings.jsx` | История и список записей клиента; кнопка отмены учитывает серверное поле `can_cancel` (PR #26) |
 | `Status.jsx` | Информационный/служебный экран |
 | `News.jsx` | Публичные новости бизнеса |
 | `Reviews.jsx` | Публичные отзывы |
@@ -138,7 +138,7 @@
 **Важно:** восстановленные файлы — снимки развернутых функций, а не доказательство того, что их SQL/RPC зависимости полностью воспроизводимы из Git. После изменений исходников Edge Functions нужно явно деплоить соответствующую функцию; Git push сам по себе не обновляет Supabase.
 
 ### SQL миграции
-В Git представлены восемь миграций:
+В `main` представлены восемь миграций; PR #26 добавляет девятую аддитивную миграцию (ещё не применена к production):
 - `20261217141826_move_btree_gist_to_extensions_schema.sql` — восстановленный источник перемещения `btree_gist` в `extensions`.
 - `20261218123334_add_brand_text_color.sql` — хранение/валидация цвета текста темы бренда.
 - `20261218124940_stage20_media_uploads.sql` — `services.image_url`, media prepare/attach RPC, owner action и публичный каталог; timestamp выровнен с удалённой историей.
@@ -146,6 +146,7 @@
 - `20261220135440_set_search_path_on_helper_functions.sql` — фиксированный search_path для 11 helper-функций.
 - `20261220135644_move_notification_worker_secret_to_vault.sql` — перенос секрета cron worker из SQL-команды в Supabase Vault.
 - `20261220135714_reinstall_pg_net_in_extensions_schema.sql` — переустановка pg_net 0.20.4 с регистрацией extension в `extensions`.
+- `20261224100000_client_cancel_availability.sql` (PR #26) — добавляет `can_cancel` в `my_bookings` по той же политике, что и `change_booking_status`; pending deployment.
 
 В удалённой Supabase БД применено девять миграций. История содержит также `20261217141750_harden_definer_search_path_and_storage_writes`, исходный SQL которой пока не восстановлен в Git.
 
