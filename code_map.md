@@ -81,7 +81,7 @@
 | `Schedule.jsx` | Расписание, рабочие дни, блокировки и генерация доступности |
 | `Services.jsx` | CRUD услуг, активность, изображения |
 | `Clients.jsx` | Список и карточки клиентов |
-| `Report.jsx`, `ReportCharts.jsx`, `ReportExpenses.jsx` | Метрики, графики и расходы |
+| `Report.jsx`, `ReportCharts.jsx`, `ReportExpenses.jsx` | Метрики, графики и расходы; столбчатая и кольцевая диаграммы используют динамические owner theme color tokens (PR #32) |
 | `NewsManage.jsx` | CRUD новостей и изображений; success feedback различает публикацию и сохранение черновика (PR #29) |
 | `ReviewsManage.jsx` | Модерация/управление отзывами |
 | `Share.jsx` | QR-постеры с фонами/слоганом, Canvas PNG, предварительная загрузка и Telegram `downloadFile` через HTTPS endpoint |
@@ -95,7 +95,8 @@
 | `ColorPicker.jsx`, `FontSelect.jsx`, `FontPicker.jsx` | Выбор цвета и шрифта |
 | `MediaEditor.jsx` | UI редактора изображений |
 | `backNav.js` | Telegram BackButton для вложенной owner-навигации |
-| `themeSync.js` | Сохранение/восстановление темы кабинета |
+| `themeSync.js` | Сохранение/восстановление темы кабинета и применение цветовых CSS-токенов для светлой/тёмной темы (PR #32) |
+| `ownerThemeTokens.js`, `ownerThemeTokens.test.js` | Генерация и unit-тесты акцентных цветов кнопок, нижней панели и графиков (PR #32) |
 | `config.js` | Имя owner Edge Function и username бота |
 | `lib.js` | Owner API, ошибки, форматирование, ссылки и Telegram URL |
 | `mediaApi.js` | Клиентская подготовка и отправка/удаление изображений |
@@ -108,7 +109,7 @@
 - `frontend/src/components/Icon.jsx` — набор/обёртка иконок.
 - `frontend/src/components/Tabs.jsx` — нижняя навигация клиента.
 - `frontend/src/components/ui.jsx` — Notice, Spinner, Button, BackLink и клиентские ошибки.
-- `frontend/src/index.css` — глобальные правила, токены Slotly, client/owner темы, адаптивность и переопределения визуальной системы; PR #28 исправляет double-escaped dark-mode selector `.bg-slate-50/80`, ранее дававший CSS minifier warning.
+- `frontend/src/index.css` — глобальные правила, токены Slotly, client/owner темы, адаптивность и переопределения визуальной системы; PR #28 исправляет double-escaped dark-mode selector `.bg-slate-50/80`, ранее дававший CSS minifier warning; PR #32 связывает primary buttons, owner navigation и charts с динамическими theme tokens.
 
 ### Библиотеки
 - `lib/runtimeConfig.js` — единый источник Supabase URL/anon key, безопасное построение URL Edge Function и fetch с ограничением времени.
