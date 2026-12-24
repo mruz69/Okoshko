@@ -7,6 +7,7 @@ const day = { on: true, start: '10:00', end: '19:00', br: true, bs: '13:00', be:
 test('requires at least one active workday', () => {
   assert.equal(validateWeek({ 1: { ...day, on: false }, 2: { ...day, on: false } }), 'no_work_days');
   assert.equal(validateWeek({}), 'no_work_days');
+  assert.equal(validateWeek({ 8: day }), 'no_work_days');
 });
 
 test('accepts a valid workday and an optional disabled break', () => {
