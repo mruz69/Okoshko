@@ -9,6 +9,8 @@
 
 ## Последняя работа по UI/UX
 
+- 24.12.2026: SLOT-008 — проверен production-поток уведомлений после отмены и переноса. Триггер `booking_events_notify` создаёт outbox-сообщения для клиентских и owner-сценариев; шаблоны Telegram включены; cron `slotly-notifications` активен каждую минуту. За последние 30 дней в outbox есть успешные отправки по всем четырём видам событий (owner/client cancel/reschedule); два старых события были `skipped: no_channel`, т.е. у клиента не было разрешённого канала Telegram. Код не менялся — проверено фактическое поведение production.
+
 - 24.12.2026: SLOT-006 — подтверждение сохранения новости теперь различает опубликованную новость («Новость опубликована.») и черновик («Черновик сохранён.»), вместо общего сообщения «Новость сохранена.». Изменения в PR #29; ожидается Preview build.
 
 - 24.12.2026: SLOT-023 — устранён источник CSS warning в production build: в dark-mode selector для `.bg-slate-50/80` было две обратные косые черты вместо одной, из-за чего CSS parser воспринимал `/` как неожиданный токен. Исправлен один escape в `frontend/src/index.css`; PR #28; Vercel Preview READY, Vite build completed and the previous CSS syntax warning is absent.
