@@ -114,7 +114,7 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
         <div className="slotly-owner-eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</div>
         <h1 className="slotly-owner-heading">{b.name}</h1>
         <div className="text-xs text-slate-500">{b.timezone} · {b.currency}</div>
-        <div className="text-xs text-slate-500">{tm('more.plan')}: <Badge tone="blue">{String(planSummary && planSummary.life && planSummary.life.expired ? 'free' : planSummary && planSummary.plan || b.plan || 'free').toUpperCase()}</Badge></div>
+        <div className="text-xs text-slate-500">{t('more.plan')}: <Badge tone="blue">{String(planSummary && planSummary.life && planSummary.life.expired ? 'free' : planSummary && planSummary.plan || b.plan || 'free').toUpperCase()}</Badge></div>
         {planSummary && planSummary.life && !planSummary.life.expired && <div className="text-xs text-slate-500">{tpl('active', planSummary.life)}</div>}
         {planSummary && planSummary.life && planSummary.life.expired && <div className="text-xs text-amber-700">{tpl('expired')}</div>}
       </div>
