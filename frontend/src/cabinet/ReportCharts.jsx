@@ -35,7 +35,7 @@ function DayBars({ days }) {
         return (
           <g key={x.day}>
             {x.n > 0 ? (
-              <rect x={bx} y={H - PAD_B - h} width={bw} height={h} rx="1.5" className="fill-slate-500">
+              <rect x={bx} y={H - PAD_B - h} width={bw} height={h} rx="1.5" style={{ fill: "var(--owner-chart-completed)" }}>
                 <title>{x.day + ': ' + x.n}</title>
               </rect>
             ) : null}
