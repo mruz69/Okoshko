@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; ветка `fix/client-cancel-policy-after-qr` включает PR #25 и изменения PR #26 (24.12.2026).
+> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/business-limit-add-flow` содержит последовательные исправления PR #25–#31 (24.12.2026).
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -73,7 +73,8 @@
 
 | Файл | Ответственность |
 |---|---|
-| `Cabinet.jsx` | Корневой owner shell, вкладки, загрузка контекста, вложенная навигация «Ещё» |
+| `Cabinet.jsx` | Корневой owner shell, вкладки, загрузка контекста, вложенная навигация «Ещё»; перед открытием мастера нового бизнеса сразу проверяет лимит в три бизнеса (PR #31) |
+| `businessLimit.js`, `businessLimit.test.js` | Чистая проверка лимита создания бизнесов и Node unit-тесты (PR #31) |
 | `Onboarding.jsx` | Первичное создание/настройка бизнеса |
 | `Wizard.jsx` | Многошаговый мастер настройки; шаг графика проверяет активные дни и интервалы перед продолжением (PR #30) |
 | `Bookings.jsx`, `BookingSheet.jsx` | Список записей и детальная карточка/действия |
@@ -251,5 +252,5 @@
 
 - Repository: `mruz69/Okoshko`
 - Branch: `main`
-- Commit: `471d259c4f3dcfe4b175e8b85f2e53d8652a33ed` (рабочая ветка; PR #25–#30 ещё не в main)
+- Code state commit: `d4da617669681197f4cba0d48f12a3931910b581` (ветка `fix/business-limit-add-flow`; PR #25–#31 ещё не в main)
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
