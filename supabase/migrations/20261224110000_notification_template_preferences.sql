@@ -109,17 +109,18 @@ begin
   perform 1 from public.owner_ctx(p_tg, v_b);
   if not public.has_feature(v_b, 'reminders_templates') then raise exception 'feature_locked'; end if;
   if not (v_kind = any (public.editable_template_kinds())) then raise exception 'invalid_template'; end if;
+  select locale into v_loc from public.businesses where id = v_b;
+
   if not public.has_feature(v_b, 'templates_unlimited') then
     select count(*) into v_cnt
     from public.notification_templates
     where business_id = v_b
       and channel = 'telegram'
+      and locale = v_loc
       and kind = any (public.editable_template_kinds())
       and kind <> v_kind;
     if v_cnt >= 1 then raise exception 'limit_templates'; end if;
   end if;
-
-  select locale into v_loc from public.businesses where id = v_b;
   select body into v_body
   from public.notification_templates
   where business_id is null and kind = v_kind and channel = 'telegram' and locale = v_loc
