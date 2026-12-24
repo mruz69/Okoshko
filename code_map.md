@@ -140,6 +140,12 @@
 
 **Важно:** восстановленные файлы — снимки развернутых функций, а не доказательство того, что их SQL/RPC зависимости полностью воспроизводимы из Git. После изменений исходников Edge Functions нужно явно деплоить соответствующую функцию; Git push сам по себе не обновляет Supabase.
 
+### Notification preferences / templates (live DB audit)
+- `notification_templates.is_enabled` exists and `claim_due_notifications_base()` checks it when selecting message bodies.
+- `owner_templates_list()` does not return `is_enabled`; `owner_template_save()` always writes `is_enabled=true`, so owners cannot manage this flag through the current UI/API.
+- `claim_due_notifications_base()` filters `is_enabled` before preferring a business-specific template over the global template. A disabled business override can therefore be skipped in favor of the enabled global row; proper opt-out requires explicit disabled-override handling and marking pending outbox messages skipped.
+- `Templates.jsx` offers six insertion chips but still permits manual placeholder editing in the textarea; `delay` is allowed by backend validation but not offered as a chip. Screenshot is needed before changing the editor interaction.
+
 ### Business deletion (live DB audit)
 - No `business_delete` or business-archive RPC exists in the repository or live public SQL function list.
 - `businesses` has 16 child-table foreign keys with `ON DELETE CASCADE`, including bookings, clients, reviews, notification outbox, notification templates, and subscriptions.
