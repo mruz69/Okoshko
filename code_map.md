@@ -103,6 +103,7 @@
 | `telegramShare.js`, `telegramShare.test.js` | Построение и unit-тесты Telegram share URL для ссылки записи (PR #33) |
 | `mediaApi.js` | Клиентская подготовка и отправка/удаление изображений |
 | `ui.jsx` | Общие элементы UI owner-кабинета |
+| `../components/Icon.jsx` | Монохромные SVG-иконки на `currentColor`, активный цвет управляется CSS/theme state |
 | `ru.js`, `*Text.js` | Тексты и локальные словари кабинета |
 
 ## 5. Общие компоненты, библиотеки и стили
