@@ -75,7 +75,7 @@
 |---|---|
 | `Cabinet.jsx` | Корневой owner shell, вкладки, загрузка контекста, вложенная навигация «Ещё» |
 | `Onboarding.jsx` | Первичное создание/настройка бизнеса |
-| `Wizard.jsx` | Многошаговый мастер настройки |
+| `Wizard.jsx` | Многошаговый мастер настройки; шаг графика проверяет активные дни и интервалы перед продолжением (PR #30) |
 | `Bookings.jsx`, `BookingSheet.jsx` | Список записей и детальная карточка/действия |
 | `Schedule.jsx` | Расписание, рабочие дни, блокировки и генерация доступности |
 | `Services.jsx` | CRUD услуг, активность, изображения |
@@ -151,6 +151,7 @@
 - `20261220135644_move_notification_worker_secret_to_vault.sql` — перенос секрета cron worker из SQL-команды в Supabase Vault.
 - `20261220135714_reinstall_pg_net_in_extensions_schema.sql` — переустановка pg_net 0.20.4 с регистрацией extension в `extensions`.
 - `20261224100000_client_cancel_availability.sql` (PR #26) — добавляет `can_cancel` в `my_bookings` по той же политике, что и `change_booking_status`; pending deployment.
+- `20261224103000_onboarding_requires_work_day.sql` (PR #30) — серверная защита от завершения onboarding без активного рабочего дня; pending deployment.
 
 В удалённой Supabase БД применено девять миграций. История содержит также `20261217141750_harden_definer_search_path_and_storage_writes`, исходный SQL которой пока не восстановлен в Git.
 
@@ -250,5 +251,5 @@
 
 - Repository: `mruz69/Okoshko`
 - Branch: `main`
-- Commit: `79feb43d611eb6d9c8ea1a34928d2e800fb765b2` (рабочая ветка; PR #25–#29 ещё не в main)
+- Commit: `471d259c4f3dcfe4b175e8b85f2e53d8652a33ed` (рабочая ветка; PR #25–#30 ещё не в main)
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
