@@ -9,7 +9,7 @@
 
 ## Последняя работа по UI/UX
 
-- 24.12.2026: SLOT-023 — устранён источник CSS warning в production build: в dark-mode selector для `.bg-slate-50/80` было две обратные косые черты вместо одной, из-за чего CSS parser воспринимал `/` как неожиданный токен. Исправлен один escape в `frontend/src/index.css`; PR #28, ожидается Preview build.
+- 24.12.2026: SLOT-023 — устранён источник CSS warning в production build: в dark-mode selector для `.bg-slate-50/80` было две обратные косые черты вместо одной, из-за чего CSS parser воспринимал `/` как неожиданный токен. Исправлен один escape в `frontend/src/index.css`; PR #28; Vercel Preview READY, Vite build completed and the previous CSS syntax warning is absent.
 
 - 24.12.2026: SLOT-012 — исправлен источник подписи тарифа в верхней части раздела «Ещё»: вместо `tm()` из отдельного словаря `moreText.js` используется `t()` из основного словаря кабинета, где ключ `more.plan` действительно определён. Изменение в PR #27; Vercel Preview READY (Vite build success). GitHub Actions run для PR #27 не появился; ручная проверка подписи в Telegram ещё не выполнена.
 
