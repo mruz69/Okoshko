@@ -27,7 +27,7 @@
 - Последний Production deployment: `dpl_DAp5fX9iA2G1QEfdA5bBwCof6Eds` — READY, branch `main`, commit `12bceecaae909eb637e287dfdb880ddb9f487ee1`; alias `https://okoshko-mruz69.vercel.app`.
 - Vercel Preview для PR #16: READY; визуальные изменения PR #16 перенесены в `main`.
 - PDF документации: GitHub Actions run `50470858118` завершился успешно; шаги установки toolchain, генерации PDF и commit PDF — success. Текущий `frontend/public/Documentation.pdf` присутствует в репозитории.
-- Supabase migration history: 8 записей (`20261217141750` … `20261220135714`); в Git представлены 7 migration files. Edge Functions: пять активных функций проверены ранее; полный источник бота `/help` отсутствует.
+- Supabase migration history: 9 production-записей; в `main` представлены 8 SQL-файлов. PR #26 добавляет девятую аддитивную миграцию `20261224100000_client_cancel_availability.sql`, пока не применённую. Edge Functions: пять активных функций проверены ранее; полный источник бота `/help` отсутствует.
 - Supabase security: Advisor warnings по mutable search_path и `pg_net` устранены. По каталогу 31/31 таблиц `public` имеют RLS; 143 `SECURITY DEFINER` функций имеют фиксированный `search_path`, EXECUTE отсутствует у `anon`/`authenticated`.
 - Последняя проверка GitHub: открытых PR нет. Production runtime-log API вернул 403 Forbidden, поэтому отсутствие новых runtime errors подтвердить не удалось.
 - **Этап 21 — техническая часть закрыта. Внешняя приёмка остаётся:** Android/iOS; upload/replace/remove новости и услуги; негативные тесты размера/MIME/владельца/target path; сверка `/help` (исходника бота в доступных репозиториях нет); повторная проверка runtime logs при восстановлении доступа.
