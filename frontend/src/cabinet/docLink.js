@@ -2,6 +2,7 @@
 import { openUrl } from './lib';
 
 export const DOC_URL = 'https://okoshko-xi.vercel.app/Documentation.pdf';
+export const DOC_PATH = '/Documentation.pdf';
 
 const TEXT = {
   'doc.title': 'Документация',
