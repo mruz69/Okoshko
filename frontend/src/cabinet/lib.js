@@ -147,7 +147,7 @@ export function openUrl(value) {
       window.location.href = url;
     } else {
       const parsed = new URL(url);
-      if (parsed.protocol === 'https:' && parsed.hostname === 't.me' && !parsed.pathname.startsWith('/share/')) WebApp.openTelegramLink(url);
+      if (parsed.protocol === 'https:' && parsed.hostname === 't.me') WebApp.openTelegramLink(url);
       else if (parsed.protocol === 'https:') WebApp.openLink(url);
       else window.location.href = url;
     }
