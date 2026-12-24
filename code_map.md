@@ -148,7 +148,7 @@
 - After Telegram confirms `refundStarPayment`, `rapid-responder` calls service-role-only `admin_refund_stars_subscription(p_charge_id)`.
 - The RPC marks the matching Stars row `cancelled`. If it was current, it restores the latest other unexpired subscription (including an earlier period extended by a later purchase); if none remains, it switches the business to Free. Refunding an older superseded charge leaves the newer entitlement intact.
 - If Telegram reports `CHARGE_ALREADY_REFUNDED`, the bot retries DB synchronization safely. If synchronization fails after Telegram refund, it alerts the admin and does not claim that access was revoked.
-- Migration and Edge Function deployment are pending; validate against a test DB before production.
+- Node unit tests for `paymentOps` pass 5/5 locally. Migration and Edge Function deployment are pending; Deno check and test-DB validation are still required before production.
 
 ### Notification preferences / templates (live DB audit)
 - `notification_templates.is_enabled` exists and `claim_due_notifications_base()` checks it when selecting message bodies.
@@ -283,6 +283,6 @@
 ## 12. Точка актуальности
 
 - Repository: `mruz69/Okoshko`
-- Branch: `fix/refund-stars-sync-plan` (PR #37 stacked on PR #36; PR #25–#36 remain open)
-- Code state commit: `db00e2c592bda6506b47866d6b9cae42dbb5db6e`
+- Branch: `fix/refund-stars-sync-plan` (PR #38 stacked on PR #36; PR #25–#36 remain open)
+- Code state commit: `48c598d8dded80ae15b8be68427b566f210cea4d`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
