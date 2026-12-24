@@ -81,7 +81,7 @@
 | `Services.jsx` | CRUD услуг, активность, изображения |
 | `Clients.jsx` | Список и карточки клиентов |
 | `Report.jsx`, `ReportCharts.jsx`, `ReportExpenses.jsx` | Метрики, графики и расходы |
-| `NewsManage.jsx` | CRUD новостей и изображения |
+| `NewsManage.jsx` | CRUD новостей и изображений; success feedback различает публикацию и сохранение черновика (PR #29) |
 | `ReviewsManage.jsx` | Модерация/управление отзывами |
 | `Share.jsx` | QR-постеры с фонами/слоганом, Canvas PNG, предварительная загрузка и Telegram `downloadFile` через HTTPS endpoint |
 | `Settings.jsx` | Основные настройки, валюта и правила записи |
@@ -246,5 +246,5 @@
 
 - Repository: `mruz69/Okoshko`
 - Branch: `main`
-- Commit: `c36153b115d9ee8d08e364b7a3a3c36214dcff3e` (рабочая ветка; PR #25–#28 ещё не в main)
+- Commit: `0f49b6bef18e66d1db87003ec0bc271a68f78867` (рабочая ветка; PR #25–#29 ещё не в main)
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
