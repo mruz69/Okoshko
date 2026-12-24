@@ -17,6 +17,30 @@ const tzLabel = (v) => {
 };
 const cleanSlug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
 
+const timeMinutes = (value) => {
+  if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(value || ''))) return null;
+  const [hours, minutes] = value.split(':').map(Number);
+  return hours * 60 + minutes;
+};
+
+function validateWeek(schedule) {
+  const active = Object.values(schedule || {}).filter((day) => day && day.on);
+  if (!active.length) return 'week_no_working_days';
+  for (const day of active) {
+    const start = timeMinutes(day.start);
+    const end = timeMinutes(day.end);
+    if (start === null || end === null || start >= end) return 'week_invalid_work_hours';
+    if (day.br) {
+      const breakStart = timeMinutes(day.bs);
+      const breakEnd = timeMinutes(day.be);
+      if (breakStart === null || breakEnd === null || breakStart >= breakEnd || breakStart < start || breakEnd > end) {
+        return 'week_invalid_break';
+      }
+    }
+  }
+  return null;
+}
+
 function toRows(list) {
   const rows = (Array.isArray(list) ? list : [])
     .map((s) => ({ title: s.title ?? s.name ?? '', price: String(s.price ?? s.price_from ?? 0), dur: Number(s.duration_minutes ?? s.duration ?? 60) }))
@@ -326,12 +350,27 @@ export default function Wizard({ presets, resume, onDone, onCancel }) {
         <Steps n={6} />
         <h1 className="text-xl font-semibold">{twz('step6.title')}</h1>
         <p className="text-sm text-slate-600">{twz('step6.hint')}</p>
-        <WeekEditor value={week} onChange={setWeek} />
+        <WeekEditor
+          value={week}
+          onChange={(next) => {
+            setWeek(next);
+            setErr('');
+          }}
+        />
+        {err && <Notice kind="error">{err}</Notice>}
         <div className="flex gap-2">
           <Btn variant="secondary" onClick={() => setStep(5)}>
             {t('common.back')}
           </Btn>
-          <Btn className="flex-1" onClick={() => setStep(7)}>
+          <Btn
+            className="flex-1"
+            onClick={() => {
+              const issue = validateWeek(week);
+              if (issue) return setErr(wizErr(new Error(issue)));
+              setErr('');
+              setStep(7);
+            }}
+          >
             {t('common.next')}
           </Btn>
         </div>
