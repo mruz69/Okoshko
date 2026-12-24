@@ -24,7 +24,8 @@ import { trp } from './reportText';
 import { tnw } from './newsText';
 import Design from './Design';
 import ProfileEdit from './ProfileEdit';
-import { tdoc, openDoc } from './docLink';
+import { tdoc } from './docLink';
+import DocumentationViewer from './DocumentationViewer.jsx';
 import { restoreCabinetScheme } from './themeSync';
 import { useTelegramBackButton } from './backNav';
 import Icon from '../components/Icon.jsx';
@@ -93,7 +94,7 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
               <MenuRow title={tm('more2.plan')} hint={tm('more2.planHint')} onClick={() => navigate('settings-plan')} />
               <MenuRow title={tm('more2.templates')} hint={tm('more2.templatesHint')} onClick={() => navigate('settings-templates')} />
               <MenuRow title={tm('more2.integrations')} hint={tm('more2.integrationsHint')} onClick={() => navigate('settings-integrations')} />
-              <MenuRow title={tdoc('doc.title')} hint={tdoc('doc.hint')} onClick={openDoc} />
+              <MenuRow title={tdoc('doc.title')} hint={tdoc('doc.hint')} onClick={() => navigate('settings-docs')} />
             </div>
           </>
         )}
@@ -102,6 +103,7 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
         {view === 'settings-plan' && <Plan ctx={ctx} />}
         {view === 'settings-templates' && <Templates ctx={ctx} />}
         {view === 'settings-integrations' && <Integrations />}
+        {view === 'settings-docs' && <DocumentationViewer />}
         {view === 'design' && <Design ctx={ctx} />}
         {view === 'reviews' && <ReviewsManage ctx={ctx} />}
         {view === 'news' && <NewsManage ctx={ctx} />}

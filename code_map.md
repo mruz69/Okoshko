@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/remove-beauty-specific-branding` содержит стек исправлений PR #25–#35 (24.12.2026).
+> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/in-app-documentation-preview` содержит стек исправлений PR #25–#36 (24.12.2026).
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -22,7 +22,7 @@
 │   ├── public/                 Статические ресурсы и копия документации
 │   └── package.json            Зависимости и команды Vite
 ├── supabase/
-│   ├── migrations/             Восемь SQL-миграций в Git; девять записей в удалённой истории
+│   ├── migrations/             Восемь SQL-миграций в main; PR #26 и #30 добавляют две pending миграции; девять записей в удалённой истории
 │   └── functions/              Шесть Edge Functions: client API, owner API, media, QR export, bot и notifications worker
 ├── docs/                       Документация, планы, PDF и скрипт сборки
 ├── Cabinet.jsx                 Устаревший/неподключённый корневой дубль кабинета
@@ -33,7 +33,7 @@
 ## 2. Запуск и маршрутизация приложения
 
 - `frontend/src/main.jsx` — вызывает `initTheme()`, лениво импортирует `cabinet/Cabinet.jsx`, выбирает кабинет по Telegram `start_param === 'cabinet'` или query-параметру `?cabinet`; иначе запускает клиентский `App`.
-- `frontend/src/App.jsx` — клиентский Mini App и композиционный слой. Читает стартовые параметры, собирает экраны и управляет вкладками/booking flow.
+- `frontend/src/App.jsx` — клиентский Mini App и композиционный слой. Читает стартовые параметры, собирает экраны и управляет вкладками/booking flow; на клиентской главной Shell снимает внешние отступы для full-bleed cover (PR #35).
 - `frontend/src/hooks/useClientBootstrap.js` — Telegram ready/expand, bootstrap, загрузка business theme и extra data; cleanup игнорирует устаревшие ответы.
 - `frontend/src/hooks/useClientBookings.js` — загрузка истории записей; request-id и cleanup блокируют устаревшие ответы после повторной загрузки/смены вкладки.
 - `frontend/src/hooks/useClientNews.js` — загрузка новостей с cleanup устаревшего ответа.
@@ -73,7 +73,7 @@
 
 | Файл | Ответственность |
 |---|---|
-| `Cabinet.jsx` | Корневой owner shell, вкладки, загрузка контекста, вложенная навигация «Ещё»; перед открытием мастера нового бизнеса сразу проверяет лимит в три бизнеса (PR #31) |
+| `Cabinet.jsx` | Корневой owner shell, вкладки, загрузка контекста, вложенная навигация «Ещё»; перед мастером проверяет лимит бизнеса (PR #31); документация открывается отдельным settings view (PR #36) |
 | `businessLimit.js`, `businessLimit.test.js` | Чистая проверка лимита создания бизнесов и Node unit-тесты (PR #31) |
 | `Onboarding.jsx` | Первичное создание/настройка бизнеса |
 | `Wizard.jsx` | Многошаговый мастер настройки; шаг графика проверяет активные дни и интервалы перед продолжением (PR #30) |
@@ -89,7 +89,8 @@
 | `ProfileEdit.jsx`, `AboutEdit.jsx` | Контакты и описание бизнеса |
 | `Plan.jsx` | Тариф и ограничения |
 | `Integrations.jsx` | Интеграции |
-| `Templates.jsx` | Шаблоны |
+| `Templates.jsx` | Шаблоны; шесть переменных вставляются кнопками, но placeholders остаются редактируемыми в textarea (SLOT-005) |
+| `DocumentationViewer.jsx`, `docLink.js` | Встроенный same-origin PDF viewer в настройках, внешнее открытие и скачивание документации (PR #36) |
 | `Appearance.jsx` | Внешний вид кабинета владельца (не клиентская тема) |
 | `Design.jsx`, `BrandTheme.jsx`, `BrandPreview.jsx` | Клиентский бренд, дизайн и предпросмотр |
 | `ColorPicker.jsx`, `FontSelect.jsx`, `FontPicker.jsx` | Выбор цвета и шрифта |
@@ -102,6 +103,7 @@
 | `telegramShare.js`, `telegramShare.test.js` | Построение и unit-тесты Telegram share URL для ссылки записи (PR #33) |
 | `mediaApi.js` | Клиентская подготовка и отправка/удаление изображений |
 | `ui.jsx` | Общие элементы UI owner-кабинета |
+| `frontend/src/components/Icon.jsx` | Монохромные SVG-иконки на `currentColor`, активный цвет управляется CSS/theme state |
 | `ru.js`, `*Text.js` | Тексты и локальные словари кабинета |
 
 ## 5. Общие компоненты, библиотеки и стили
@@ -140,6 +142,18 @@
 
 **Важно:** восстановленные файлы — снимки развернутых функций, а не доказательство того, что их SQL/RPC зависимости полностью воспроизводимы из Git. После изменений исходников Edge Functions нужно явно деплоить соответствующую функцию; Git push сам по себе не обновляет Supabase.
 
+### Notification preferences / templates (live DB audit)
+- `notification_templates.is_enabled` exists and `claim_due_notifications_base()` checks it when selecting message bodies.
+- `owner_templates_list()` does not return `is_enabled`; `owner_template_save()` always writes `is_enabled=true`, so owners cannot manage this flag through the current UI/API.
+- `claim_due_notifications_base()` filters `is_enabled` before preferring a business-specific template over the global template. A disabled business override can therefore be skipped in favor of the enabled global row; proper opt-out requires explicit disabled-override handling and marking pending outbox messages skipped.
+- `Templates.jsx` offers six insertion chips but still permits manual placeholder editing in the textarea; `delay` is allowed by backend validation but not offered as a chip. Screenshot is needed before changing the editor interaction.
+
+### Business deletion (live DB audit)
+- No `business_delete` or business-archive RPC exists in the repository or live public SQL function list.
+- `businesses` has 16 child-table foreign keys with `ON DELETE CASCADE`, including bookings, clients, reviews, notification outbox, notification templates, and subscriptions.
+- Storage buckets (`slotly-media`, `slotly-qr-private`) are outside the relational cascade; deleting a business row alone would leave storage objects orphaned.
+- A direct delete would erase payment/subscription history along with customer data. Implement only after choosing archive vs permanent erasure, payment-audit retention, and storage cleanup behavior. No production rows were changed.
+
 ### Payments / refunds (live DB audit)
 - `supabase/functions/rapid-responder/paymentOps.js` and `.test.js` (PR #34) parse admin refund arguments; the edge handler only acknowledges `/paysupport` after Telegram confirms admin delivery.
 - `pay_invoice_info`, `pay_my_businesses`, and `activate_subscription` are `SECURITY DEFINER`; `activate_subscription` locks the business row and uses a unique Stars charge index for idempotency.
@@ -153,7 +167,7 @@
 - `super-api/index.ts` claims due notifications and sends Telegram messages; the live `slotly-notifications` cron runs every minute. Production outbox showed successful cancellation/reschedule deliveries in the last 30 days; older `no_channel` skips are expected when a client has no Telegram write permission.
 
 ### SQL миграции
-В `main` представлены восемь миграций; PR #26 добавляет девятую аддитивную миграцию (ещё не применена к production):
+В `main` представлены восемь миграций; PR #26 и PR #30 добавляют две новые аддитивные миграции (будущие 9-я и 10-я в Git; обе ещё не применены к production):
 - `20261217141826_move_btree_gist_to_extensions_schema.sql` — восстановленный источник перемещения `btree_gist` в `extensions`.
 - `20261218123334_add_brand_text_color.sql` — хранение/валидация цвета текста темы бренда.
 - `20261218124940_stage20_media_uploads.sql` — `services.image_url`, media prepare/attach RPC, owner action и публичный каталог; timestamp выровнен с удалённой историей.
@@ -233,7 +247,7 @@
 Порядок специально выбран так, чтобы сначала обеспечить наблюдаемость и тесты, а не переписывать всё сразу.
 
 1. **Сверка runtime и исходников (P0, частично выполнено):** исходники всех пяти активных Edge Functions представлены в Git; проверены RPC entry points, ACL/security-definer surface и часть helper-функций. Секрет уведомлений вынесен в Vault, cron run проверен. Остаётся восстановить исходник исторической security/storage migration и проверить bot/worker runtime контракты.
-2. **Воспроизводимость БД:** восемь миграций представлены в main; девятая подготовлена в PR #26, но отсутствуют baseline и одна историческая migration source. Получить точный schema dump, сравнить с history/hash и только затем добавить воспроизводимую baseline/forward chain.
+2. **Воспроизводимость БД:** восемь миграций представлены в main; две новые аддитивные миграции подготовлены в PR #26 и PR #30, но отсутствуют baseline и одна историческая migration source. Получить точный schema dump, сравнить с history/hash и только затем добавить воспроизводимую baseline/forward chain.
 3. **Тестовая основа:** базовый `node:test` и CI test/build уже добавлены; расширить покрытие timezone, API wrappers и критических booking/media flows, затем добавить ESLint и статические проверки.
 4. **Единый транспорт:** унифицировать fetch, auth initData, timeout/abort, JSON parsing, error mapping, observability; сохранить совместимость ответов.
 5. **Разделение клиентского App (начато):** bootstrap hook и парсер Telegram start params вынесены; далее выделить booking flow, bookings/reschedule, news/reviews; оставить App композиционным слоем.
@@ -261,6 +275,6 @@
 ## 12. Точка актуальности
 
 - Repository: `mruz69/Okoshko`
-- Branch: `fix/remove-beauty-specific-branding` (стек PR #25–#35; PR #25–#34 ещё не в main)
-- Code state commit: `902dd4bb8cdae3467caf6f1821c86401b70026f1`
+- Branch: `fix/in-app-documentation-preview` (стек PR #25–#36; PR #25–#35 ещё не в main)
+- Code state commit: `57c54572c55b41ee5c7a08ed8a97a2ecb7c9405f`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
