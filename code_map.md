@@ -135,10 +135,17 @@
 - `dynamic-processor/index.ts` — клиентский API. Снимок активной Supabase версии 7: Telegram initData HMAC, затем один RPC `client_api`.
 - `bright-worker/index.ts` — owner API. Исходник активной версии 3 восстановлен из Supabase и затем исправлен в Git; текущая версия 4 задеплоена. Проверяет Telegram initData и вызывает `owner_api`.
 - `rapid-processor/index.ts` — загрузка/удаление media и QR export; Supabase ACTIVE v6 (22.12.2026), включая усиленную проверку пути при удалении старого объекта.
-- `rapid-responder/index.ts` — Telegram bot webhook; снимок активной версии 13 восстановлен из Supabase.
+- `rapid-responder/index.ts` — Telegram bot webhook; снимок активной версии 13 восстановлен из Supabase. Payment audit: `/refund` calls Telegram `refundStarPayment` but does not synchronize `businesses.plan/plan_expires_at`; `/paysupport` ignores Telegram's admin-delivery result. A safe refund finalization path is still required; no production changes were made.
 - `super-api/index.ts` — notification worker; снимок активной версии 7 восстановлен из Supabase.
 
 **Важно:** восстановленные файлы — снимки развернутых функций, а не доказательство того, что их SQL/RPC зависимости полностью воспроизводимы из Git. После изменений исходников Edge Functions нужно явно деплоить соответствующую функцию; Git push сам по себе не обновляет Supabase.
+
+### Payments / refunds (live DB audit)
+- `pay_invoice_info`, `pay_my_businesses`, and `activate_subscription` are `SECURITY DEFINER`; `activate_subscription` locks the business row and uses a unique Stars charge index for idempotency.
+- `effective_plan()` derives access from `businesses.plan` and `plan_expires_at`, not `subscriptions.status`. Therefore changing a subscription row to `cancelled` alone does not revoke Pro.
+- Current `/refund` handler calls Telegram `refundStarPayment`; on success it tells the admin to remove Pro manually. The documented policy says a successful refund disables Pro, so the current process is not end-to-end.
+- `/paysupport` sends the issue to the admin but does not check Telegram's `{ok:true}` result before acknowledging the user.
+- Read-only production counts: two Stars subscription rows are `cancelled` while their `current_period_end` is still in the future; two businesses have unexpired Pro. Their relationship to any historical refunds cannot be inferred safely. No rows were changed.
 
 ### Notification delivery (live DB audit)
 - `booking_events_notify` trigger calls `trg_booking_events_notify()` after inserts into `booking_events`; it queues owner/client messages for booking cancellation and rescheduling.
