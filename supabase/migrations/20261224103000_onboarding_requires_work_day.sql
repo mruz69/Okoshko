@@ -38,7 +38,8 @@ BEGIN
   IF v_n_days = 0 AND NOT EXISTS (
     SELECT 1
     FROM jsonb_each(v_week) AS d(day_key, day_value)
-    WHERE jsonb_typeof(d.day_value) = 'object'
+    WHERE d.day_key IN ('1', '2', '3', '4', '5', '6', '7')
+      AND jsonb_typeof(d.day_value) = 'object'
   ) THEN
     RAISE EXCEPTION 'work_days_required';
   END IF;
