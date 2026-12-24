@@ -4,6 +4,7 @@ import WebApp from '@twa-dev/sdk';
 import { t, clientLink, copyText, openUrl } from './lib';
 import { Btn } from './ui';
 import { safeImageUrl } from '../lib/safeUrl.js';
+import { buildTelegramShareUrl } from './telegramShare.js';
 import { normalizeBrand, brandAccentHex } from '../lib/brand.js';
 import { edgeFunctionUrl, fetchWithTimeout, SUPABASE_ANON_KEY } from '../lib/runtimeConfig.js';
 
@@ -261,7 +262,7 @@ export default function Share({ slug, name, ctx }) {
     setCopied(await copyText(link));
     window.setTimeout(() => setCopied(false), 2000);
   };
-  const share = () => openUrl(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(t('share.text', { name }))}`);
+  const share = () => openUrl(buildTelegramShareUrl(link, t('share.text', { name })));
 
   // Все тяжёлые операции экспорта выполняются заранее при построении preview.
   // В обработчике клика нет await: Android WebView теряет user activation после await,
@@ -320,13 +321,17 @@ export default function Share({ slug, name, ctx }) {
         const sharing = navigator.share({ files: [file], title: `QR-код — ${name}` });
         sharing.then(() => setMessage('Изображение отправлено.')).catch((error) => {
           if (error && error.name === 'AbortError') return;
-          setMessage('Не удалось открыть меню отправки. Попробуйте «Скачать PNG».');
+          setMessage('Не удалось открыть меню отправки файла. Используйте «Отправить ссылку в Telegram» или сохраните PNG.');
         });
       } else {
-        download();
+        // If Telegram's WebView cannot share a file, open Telegram's chat chooser
+        // with the booking link instead of silently downloading the PNG.
+        share();
+        setMessage('Открылось меню Telegram: выберите чат и отправьте ссылку на запись. PNG можно сохранить отдельно.');
       }
     } catch (error) {
-      download();
+      share();
+      setMessage('Открылось меню Telegram: выберите чат и отправьте ссылку на запись. PNG можно сохранить отдельно.');
     }
   };
 
@@ -402,6 +407,7 @@ export default function Share({ slug, name, ctx }) {
               <Btn className="w-full" onClick={download} disabled={renderState !== 'ready'}>Сохранить PNG</Btn>
               <Btn variant="secondary" className="w-full" onClick={shareImage} disabled={renderState !== 'ready'}>Поделиться</Btn>
             </div>
+            <Btn variant="secondary" className="w-full" onClick={share}>Отправить ссылку в Telegram</Btn>
           </section>
         </div>
       )}
