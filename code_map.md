@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/remove-beauty-specific-branding` содержит стек исправлений PR #25–#35 (24.12.2026).
+> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/in-app-documentation-preview` содержит стек исправлений PR #25–#36 (24.12.2026).
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -73,7 +73,7 @@
 
 | Файл | Ответственность |
 |---|---|
-| `Cabinet.jsx` | Корневой owner shell, вкладки, загрузка контекста, вложенная навигация «Ещё»; перед открытием мастера нового бизнеса сразу проверяет лимит в три бизнеса (PR #31) |
+| `Cabinet.jsx` | Корневой owner shell, вкладки, загрузка контекста, вложенная навигация «Ещё»; перед мастером проверяет лимит бизнеса (PR #31); документация открывается отдельным settings view (PR #36) |
 | `businessLimit.js`, `businessLimit.test.js` | Чистая проверка лимита создания бизнесов и Node unit-тесты (PR #31) |
 | `Onboarding.jsx` | Первичное создание/настройка бизнеса |
 | `Wizard.jsx` | Многошаговый мастер настройки; шаг графика проверяет активные дни и интервалы перед продолжением (PR #30) |
@@ -261,6 +261,6 @@
 ## 12. Точка актуальности
 
 - Repository: `mruz69/Okoshko`
-- Branch: `fix/remove-beauty-specific-branding` (стек PR #25–#35; PR #25–#34 ещё не в main)
-- Code state commit: `902dd4bb8cdae3467caf6f1821c86401b70026f1`
+- Branch: `fix/in-app-documentation-preview` (стек PR #25–#36; PR #25–#35 ещё не в main)
+- Code state commit: `57c54572c55b41ee5c7a08ed8a97a2ecb7c9405f`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
