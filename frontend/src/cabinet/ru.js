@@ -194,7 +194,7 @@ const ru = {
   'err.client_not_found': '{client_cap} не найден.',
   'err.client_blocked': 'Этот {client} заблокирован.',
   'err.limit_bookings_per_month': 'Достигнут лимит {booking_plural_gen} в месяц на бесплатном тарифе.',
-  'err.limit_businesses': 'Нельзя создать больше трёх бизнесов.',
+  'err.limit_businesses': 'Достигнут лимит: можно создать не более трёх бизнесов.',
   'err.stay_not_supported': 'Посуточная аренда пока недоступна.',
   'err.unknown': 'Что-то пошло не так (код: {code}).',
 
