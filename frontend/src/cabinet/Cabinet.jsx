@@ -28,6 +28,7 @@ import { tdoc, openDoc } from './docLink';
 import { restoreCabinetScheme } from './themeSync';
 import { useTelegramBackButton } from './backNav';
 import Icon from '../components/Icon.jsx';
+import { isBusinessLimitReached } from './businessLimit.js';
 
 /* Цвет кабинета из памяти устройства: ставим до первого показа экранов */
 restoreCabinetScheme();
@@ -167,6 +168,14 @@ export default function Cabinet() {
   }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const startAdd = async () => {
+    if (isBusinessLimitReached(data && data.businesses)) {
+      try {
+        WebApp.showAlert(t('err.limit_businesses'));
+      } catch (e) {
+        /* вне Telegram */
+      }
+      return;
+    }
     try {
       const r = await ownerApi('presets_list', {});
       setAdding((r && r.items) || []);
