@@ -22,7 +22,7 @@
 │   ├── public/                 Статические ресурсы и копия документации
 │   └── package.json            Зависимости и команды Vite
 ├── supabase/
-│   ├── migrations/             Восемь SQL-миграций в main; PR #26 и #30 добавляют две pending миграции; девять записей в удалённой истории
+│   ├── migrations/             Восемь SQL-миграций в main; PR #26, #30 и #37 добавляют три pending миграции; девять записей в удалённой истории
 │   └── functions/              Шесть Edge Functions: client API, owner API, media, QR export, bot и notifications worker
 ├── docs/                       Документация, планы, PDF и скрипт сборки
 ├── Cabinet.jsx                 Устаревший/неподключённый корневой дубль кабинета
@@ -167,7 +167,7 @@
 - `super-api/index.ts` claims due notifications and sends Telegram messages; the live `slotly-notifications` cron runs every minute. Production outbox showed successful cancellation/reschedule deliveries in the last 30 days; older `no_channel` skips are expected when a client has no Telegram write permission.
 
 ### SQL миграции
-В `main` представлены восемь миграций; PR #26 и PR #30 добавляют две новые аддитивные миграции (будущие 9-я и 10-я в Git; обе ещё не применены к production):
+В `main` представлены восемь миграций; PR #26, #30 и #37 добавляют три новые аддитивные миграции (будущие 9-я–11-я в Git; все ещё не применены к production):
 - `20261217141826_move_btree_gist_to_extensions_schema.sql` — восстановленный источник перемещения `btree_gist` в `extensions`.
 - `20261218123334_add_brand_text_color.sql` — хранение/валидация цвета текста темы бренда.
 - `20261218124940_stage20_media_uploads.sql` — `services.image_url`, media prepare/attach RPC, owner action и публичный каталог; timestamp выровнен с удалённой историей.
