@@ -98,6 +98,7 @@ declare
   v_enabled boolean;
   v_loc text;
   v_body text;
+  v_cnt int;
 begin
   if v_b is null then raise exception 'business_not_found'; end if;
   if jsonb_typeof(p_params->'is_enabled') is distinct from 'boolean' then
@@ -108,6 +109,15 @@ begin
   perform 1 from public.owner_ctx(p_tg, v_b);
   if not public.has_feature(v_b, 'reminders_templates') then raise exception 'feature_locked'; end if;
   if not (v_kind = any (public.editable_template_kinds())) then raise exception 'invalid_template'; end if;
+  if not public.has_feature(v_b, 'templates_unlimited') then
+    select count(*) into v_cnt
+    from public.notification_templates
+    where business_id = v_b
+      and channel = 'telegram'
+      and kind = any (public.editable_template_kinds())
+      and kind <> v_kind;
+    if v_cnt >= 1 then raise exception 'limit_templates'; end if;
+  end if;
 
   select locale into v_loc from public.businesses where id = v_b;
   select body into v_body
