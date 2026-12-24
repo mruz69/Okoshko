@@ -148,7 +148,7 @@ export default function NewsManage({ ctx }) {
       <div className="space-y-3">
         <h1 className="text-lg font-semibold">{form.id ? tnw('editTitle') : tnw('newTitle')}</h1>
         {err ? <Notice kind="error">{err}</Notice> : null}
-        {saved ? <p className="text-xs font-medium text-emerald-700">Новость сохранена.</p> : null}
+        {saved ? <p className="text-xs font-medium text-emerald-700">{tnw(form.is_published ? 'savedPublished' : 'savedDraft')}</p> : null}
         <FieldBox label={tnw('f.title')}>
           <input className={INPUT} maxLength={120} value={form.title} onChange={(e) => set('title', e.target.value)} />
         </FieldBox>
