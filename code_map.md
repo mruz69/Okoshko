@@ -246,5 +246,5 @@
 
 - Repository: `mruz69/Okoshko`
 - Branch: `main`
-- Commit: `81f6a62efac6015db3f3404835fb9863ba0c85a0` (рабочая ветка; PR #25–#28 ещё не в main)
+- Commit: `c36153b115d9ee8d08e364b7a3a3c36214dcff3e` (рабочая ветка; PR #25–#28 ещё не в main)
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
