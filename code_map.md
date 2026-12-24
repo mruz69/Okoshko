@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/business-limit-add-flow` содержит последовательные исправления PR #25–#31 (24.12.2026).
+> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/telegram-share-dialog-for-qr` содержит стек исправлений PR #25–#33 (24.12.2026).
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -84,7 +84,7 @@
 | `Report.jsx`, `ReportCharts.jsx`, `ReportExpenses.jsx` | Метрики, графики и расходы; столбчатая и кольцевая диаграммы используют динамические owner theme color tokens (PR #32) |
 | `NewsManage.jsx` | CRUD новостей и изображений; success feedback различает публикацию и сохранение черновика (PR #29) |
 | `ReviewsManage.jsx` | Модерация/управление отзывами |
-| `Share.jsx` | QR-постеры с фонами/слоганом, Canvas PNG, предварительная загрузка и Telegram `downloadFile` через HTTPS endpoint |
+| `Share.jsx` | QR-постеры с фонами/слоганом, Canvas PNG, Telegram `downloadFile` и системный file-share; fallback открывает Telegram share chooser со ссылкой (PR #33) |
 | `Settings.jsx` | Основные настройки, валюта и правила записи |
 | `ProfileEdit.jsx`, `AboutEdit.jsx` | Контакты и описание бизнеса |
 | `Plan.jsx` | Тариф и ограничения |
@@ -98,7 +98,8 @@
 | `themeSync.js` | Сохранение/восстановление темы кабинета и применение цветовых CSS-токенов для светлой/тёмной темы (PR #32) |
 | `ownerThemeTokens.js`, `ownerThemeTokens.test.js` | Генерация и unit-тесты акцентных цветов кнопок, нижней панели и графиков (PR #32) |
 | `config.js` | Имя owner Edge Function и username бота |
-| `lib.js` | Owner API, ошибки, форматирование, ссылки и Telegram URL |
+| `lib.js` | Owner API, ошибки, форматирование, ссылки и Telegram URL; `t.me/share/url` направляется через `WebApp.openTelegramLink` (PR #33) |
+| `telegramShare.js`, `telegramShare.test.js` | Построение и unit-тесты Telegram share URL для ссылки записи (PR #33) |
 | `mediaApi.js` | Клиентская подготовка и отправка/удаление изображений |
 | `ui.jsx` | Общие элементы UI owner-кабинета |
 | `ru.js`, `*Text.js` | Тексты и локальные словари кабинета |
