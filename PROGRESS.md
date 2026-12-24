@@ -9,6 +9,8 @@
 
 ## Последняя работа по UI/UX
 
+- 24.12.2026: SLOT-023 — устранён источник CSS warning в production build: в dark-mode selector для `.bg-slate-50/80` было две обратные косые черты вместо одной, из-за чего CSS parser воспринимал `/` как неожиданный токен. Исправлен один escape в `frontend/src/index.css`; PR #28, ожидается Preview build.
+
 - 24.12.2026: SLOT-012 — исправлен источник подписи тарифа в верхней части раздела «Ещё»: вместо `tm()` из отдельного словаря `moreText.js` используется `t()` из основного словаря кабинета, где ключ `more.plan` действительно определён. Изменение в PR #27; Vercel Preview READY (Vite build success). GitHub Actions run для PR #27 не появился; ручная проверка подписи в Telegram ещё не выполнена.
 
 - 24.12.2026: SLOT-001 — добавлено поле `can_cancel` в ответ `my_bookings`, вычисляемое по той же временной границе и feature gate, что и серверный `change_booking_status`; клиентский экран скрывает отмену, когда сервер сообщает `can_cancel=false`. Добавлена аддитивная миграция `20261224100000_client_cancel_availability.sql`. Изменения в PR #26; Vercel Preview build прошёл успешно. GitHub Actions run для PR #26 пока не создан; SQL-миграция не применялась к production и требует отдельной проверки на тестовой БД. Ручное воспроизведение в Telegram остаётся.
