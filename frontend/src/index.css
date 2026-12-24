@@ -63,9 +63,7 @@ body {
   --slotly-accent: var(--brand-accent, rgb(var(--c-blue-600)));
 }
 .slotly-home { color: var(--slotly-ink); }
-.slotly-home-intro { margin-top: .5rem; padding-left: .2rem; }
 .slotly-eyebrow { color: var(--slotly-muted); font-size: .62rem; font-weight: 700; letter-spacing: .16em; }
-.slotly-tagline { color: var(--slotly-muted); font-size: .9rem; margin-top: .2rem; }
 .slotly-section-title { color: var(--slotly-ink); font-family: Georgia, 'Times New Roman', serif; font-size: 1.35rem; line-height: 1.2; font-weight: 600; letter-spacing: -.025em; }
 .slotly-muted { color: var(--slotly-muted); }
 .slotly-editorial { padding: 1rem 0; border-top: 1px solid var(--slotly-line); }
