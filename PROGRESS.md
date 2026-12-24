@@ -9,6 +9,9 @@
 
 ## Последняя работа по UI/UX
 
+- 24.12.2026: SLOT-017 — уточнён путь синхронизации возврата. `activate_subscription` сохраняет `telegram_payment_charge_id` в `subscriptions.external_id`, помечает предыдущую активную подписку `expired` и продлевает `businesses.plan_expires_at`. `effective_plan()` читает именно `businesses.plan/plan_expires_at`, поэтому смены `subscriptions.status` недостаточно. Безопасный refund RPC должен найти платёж по `provider='stars' + external_id`, идемпотентно пометить его `refunded`, и если это текущая активная подписка — восстановить последнюю ещё действующую не возвращённую Stars-подписку либо перевести бизнес на Free. Исторический возврат не должен снимать более поздний Pro. Production не менялся; реализация и deploy требуют отдельного теста.
+
+
 - 24.12.2026: SLOT-020 — добавлены переключатели включения/отключения каждого из пяти редактируемых Telegram-шаблонов. Новое действие `template_toggle` создаёт business override при необходимости, сохраняет Free-лимит одного собственного шаблона, а редактирование текста больше не включает выключенный шаблон автоматически. В `claim_due_notifications_base` выбор business override теперь происходит до проверки `is_enabled`: отключённый override возвращает пустое тело, и worker помечает сообщение `skipped: template_disabled`, не подставляя global fallback. Миграция `20261224110000_notification_template_preferences.sql` подготовлена в PR #37, в production не применялась; SQL-тест на отдельной БД не выполнен: создание Supabase test branch требует отдельного подтверждения стоимости. GitHub Actions run для latest head не появился; Vercel Preview READY только для UI-коммита `8ef14fc`, более поздние коммиты ограничены `build-rate-limit`.
 
 
