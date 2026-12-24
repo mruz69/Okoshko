@@ -10,7 +10,7 @@ import { edgeFunctionUrl, fetchWithTimeout, SUPABASE_ANON_KEY } from '../lib/run
 const TEMPLATES = [
   { id: 'classic', label: 'Яркие волны', hint: 'Персик, фуксия и индиго' },
   { id: 'dots', label: 'Контрастный', hint: 'Розовый, индиго и графит' },
-  { id: 'brand', label: 'Цвет бренда', hint: 'В фирменной палитре' },
+  { id: 'brand', label: 'Цвет бренда', hint: 'Фирменный цвет QR и фона' },
   { id: 'logo', label: 'С логотипом', hint: 'Ваш знак в центре кода' },
   { id: 'poster', label: 'Поп-арт', hint: 'Смелые цветные композиции' },
 ];
@@ -117,7 +117,9 @@ async function drawQr(canvas, { link, name, template, brandColor, logoUrl, sloga
   const qrX = (width - qrSide) / 2;
   const qrY = cardY + 112;
   roundedRect(ctx, qrX - 10, qrY - 10, qrSide + 20, qrSide + 20, 22, '#ffffff');
-  ctx.fillStyle = '#111827';
+  // В шаблоне «Цвет бренда» фирменный цвет применяется и к модулям QR,
+  // а не только к внешнему фону постера. brandAccentHex гарантирует контраст с белой карточкой.
+  ctx.fillStyle = template === 'brand' ? brandColor : '#111827';
 
   for (let y = 0; y < count; y += 1) {
     for (let x = 0; x < count; x += 1) {
