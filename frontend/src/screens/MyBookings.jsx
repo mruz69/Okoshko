@@ -36,9 +36,11 @@ export default function MyBookings({ state, onCancel, onReload, onReschedule }) 
                       {tr('btn')}
                     </Button>
                   ) : null}
-                  <Button variant="secondary" onClick={() => onCancel(b)} testId={'cancel-' + b.id}>
-                    {t('bookings.cancel')}
-                  </Button>
+                  {onCancel && b.can_cancel !== false ? (
+                    <Button variant="secondary" onClick={() => onCancel(b)} testId={'cancel-' + b.id}>
+                      {t('bookings.cancel')}
+                    </Button>
+                  ) : null}
                 </div>
               </div>
             ))
