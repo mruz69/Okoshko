@@ -386,7 +386,7 @@ export default function Share({ slug, name, ctx }) {
                 value={slogan}
                 onChange={(event) => setSlogan(event.target.value.slice(0, 44))}
                 maxLength={44}
-                placeholder="Например: Твоя красота начинается здесь"
+                placeholder="Например: Выберите удобное время"
                 className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500"
               />
             </label>
