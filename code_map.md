@@ -135,12 +135,13 @@
 - `dynamic-processor/index.ts` — клиентский API. Снимок активной Supabase версии 7: Telegram initData HMAC, затем один RPC `client_api`.
 - `bright-worker/index.ts` — owner API. Исходник активной версии 3 восстановлен из Supabase и затем исправлен в Git; текущая версия 4 задеплоена. Проверяет Telegram initData и вызывает `owner_api`.
 - `rapid-processor/index.ts` — загрузка/удаление media и QR export; Supabase ACTIVE v6 (22.12.2026), включая усиленную проверку пути при удалении старого объекта.
-- `rapid-responder/index.ts` — Telegram bot webhook; снимок активной версии 13 восстановлен из Supabase. Payment audit: `/refund` calls Telegram `refundStarPayment` but does not synchronize `businesses.plan/plan_expires_at`; `/paysupport` ignores Telegram's admin-delivery result. A safe refund finalization path is still required; no production changes were made.
+- `rapid-responder/index.ts` — Telegram bot webhook; снимок активной версии 13 восстановлен из Supabase. PR #34 adds delivery confirmation for `/paysupport` and strict `/refund` argument parsing; automated refund-to-Free synchronization remains open. Edge Function not deployed.
 - `super-api/index.ts` — notification worker; снимок активной версии 7 восстановлен из Supabase.
 
 **Важно:** восстановленные файлы — снимки развернутых функций, а не доказательство того, что их SQL/RPC зависимости полностью воспроизводимы из Git. После изменений исходников Edge Functions нужно явно деплоить соответствующую функцию; Git push сам по себе не обновляет Supabase.
 
 ### Payments / refunds (live DB audit)
+- `supabase/functions/rapid-responder/paymentOps.js` and `.test.js` (PR #34) parse admin refund arguments; the edge handler only acknowledges `/paysupport` after Telegram confirms admin delivery.
 - `pay_invoice_info`, `pay_my_businesses`, and `activate_subscription` are `SECURITY DEFINER`; `activate_subscription` locks the business row and uses a unique Stars charge index for idempotency.
 - `effective_plan()` derives access from `businesses.plan` and `plan_expires_at`, not `subscriptions.status`. Therefore changing a subscription row to `cancelled` alone does not revoke Pro.
 - Current `/refund` handler calls Telegram `refundStarPayment`; on success it tells the admin to remove Pro manually. The documented policy says a successful refund disables Pro, so the current process is not end-to-end.
