@@ -11,7 +11,9 @@ function validTime(value) {
 export function validateWeek(week) {
   if (!week || typeof week !== 'object' || Array.isArray(week)) return 'no_work_days';
 
-  const activeDays = Object.values(week).filter((day) => day && typeof day === 'object' && day.on === true);
+  const activeDays = Object.entries(week)
+    .filter(([key, day]) => /^[1-7]$/.test(key) && day && typeof day === 'object' && day.on === true)
+    .map(([, day]) => day);
   if (activeDays.length === 0) return 'no_work_days';
 
   for (const day of activeDays) {
