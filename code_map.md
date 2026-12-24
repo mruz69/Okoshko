@@ -33,7 +33,7 @@
 ## 2. Запуск и маршрутизация приложения
 
 - `frontend/src/main.jsx` — вызывает `initTheme()`, лениво импортирует `cabinet/Cabinet.jsx`, выбирает кабинет по Telegram `start_param === 'cabinet'` или query-параметру `?cabinet`; иначе запускает клиентский `App`.
-- `frontend/src/App.jsx` — клиентский Mini App и композиционный слой. Читает стартовые параметры, собирает экраны и управляет вкладками/booking flow.
+- `frontend/src/App.jsx` — клиентский Mini App и композиционный слой. Читает стартовые параметры, собирает экраны и управляет вкладками/booking flow; на клиентской главной Shell снимает внешние отступы для full-bleed cover (PR #35).
 - `frontend/src/hooks/useClientBootstrap.js` — Telegram ready/expand, bootstrap, загрузка business theme и extra data; cleanup игнорирует устаревшие ответы.
 - `frontend/src/hooks/useClientBookings.js` — загрузка истории записей; request-id и cleanup блокируют устаревшие ответы после повторной загрузки/смены вкладки.
 - `frontend/src/hooks/useClientNews.js` — загрузка новостей с cleanup устаревшего ответа.
@@ -89,7 +89,8 @@
 | `ProfileEdit.jsx`, `AboutEdit.jsx` | Контакты и описание бизнеса |
 | `Plan.jsx` | Тариф и ограничения |
 | `Integrations.jsx` | Интеграции |
-| `Templates.jsx` | Шаблоны |
+| `Templates.jsx` | Шаблоны; шесть переменных вставляются кнопками, но placeholders остаются редактируемыми в textarea (SLOT-005) |
+| `DocumentationViewer.jsx`, `docLink.js` | Встроенный same-origin PDF viewer в настройках, внешнее открытие и скачивание документации (PR #36) |
 | `Appearance.jsx` | Внешний вид кабинета владельца (не клиентская тема) |
 | `Design.jsx`, `BrandTheme.jsx`, `BrandPreview.jsx` | Клиентский бренд, дизайн и предпросмотр |
 | `ColorPicker.jsx`, `FontSelect.jsx`, `FontPicker.jsx` | Выбор цвета и шрифта |
