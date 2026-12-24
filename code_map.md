@@ -137,6 +137,10 @@
 
 **Важно:** восстановленные файлы — снимки развернутых функций, а не доказательство того, что их SQL/RPC зависимости полностью воспроизводимы из Git. После изменений исходников Edge Functions нужно явно деплоить соответствующую функцию; Git push сам по себе не обновляет Supabase.
 
+### Notification delivery (live DB audit)
+- `booking_events_notify` trigger calls `trg_booking_events_notify()` after inserts into `booking_events`; it queues owner/client messages for booking cancellation and rescheduling.
+- `super-api/index.ts` claims due notifications and sends Telegram messages; the live `slotly-notifications` cron runs every minute. Production outbox showed successful cancellation/reschedule deliveries in the last 30 days; older `no_channel` skips are expected when a client has no Telegram write permission.
+
 ### SQL миграции
 В `main` представлены восемь миграций; PR #26 добавляет девятую аддитивную миграцию (ещё не применена к production):
 - `20261217141826_move_btree_gist_to_extensions_schema.sql` — восстановленный источник перемещения `btree_gist` в `extensions`.
@@ -246,5 +250,5 @@
 
 - Repository: `mruz69/Okoshko`
 - Branch: `main`
-- Commit: `0f49b6bef18e66d1db87003ec0bc271a68f78867` (рабочая ветка; PR #25–#29 ещё не в main)
+- Commit: `1c3526507c1f0c4733af09315e26d0e4144607c8` (рабочая ветка; PR #25–#29 ещё не в main)
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
