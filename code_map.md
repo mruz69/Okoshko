@@ -156,13 +156,13 @@
 - Storage buckets (`slotly-media`, `slotly-qr-private`) are outside the relational cascade; deleting a business row alone would leave storage objects orphaned.
 - A direct delete would erase payment/subscription history along with customer data. Implement only after choosing archive vs permanent erasure, payment-audit retention, and storage cleanup behavior. No production rows were changed.
 
-### Payments / refunds (live DB audit)
-- `supabase/functions/rapid-responder/paymentOps.js` and `.test.js` (PR #34) parse admin refund arguments; the edge handler only acknowledges `/paysupport` after Telegram confirms admin delivery.
-- `pay_invoice_info`, `pay_my_businesses`, and `activate_subscription` are `SECURITY DEFINER`; `activate_subscription` locks the business row and uses a unique Stars charge index for idempotency.
-- `effective_plan()` derives access from `businesses.plan` and `plan_expires_at`, not `subscriptions.status`. Therefore changing a subscription row to `cancelled` alone does not revoke Pro.
-- Current `/refund` handler calls Telegram `refundStarPayment`; on success it tells the admin to remove Pro manually. The documented policy says a successful refund disables Pro, so the current process is not end-to-end.
-- `/paysupport` sends the issue to the admin but does not check Telegram's `{ok:true}` result before acknowledging the user.
-- Read-only production counts: two Stars subscription rows are `cancelled` while their `current_period_end` is still in the future; two businesses have unexpired Pro. Their relationship to any historical refunds cannot be inferred safely. No rows were changed.
+### Payments / refunds (live DB audit + PR #34)
+- `supabase/functions/rapid-responder/paymentOps.js` and `.test.js` parse admin refund arguments; PR #34 also checks Telegram's `{ok:true}` before acknowledging `/paysupport`. PR #34 is not deployed to the live Edge Function.
+- `activate_subscription` stores `telegram_payment_charge_id` in `subscriptions.external_id`, locks the business row, expires the previous active/trial subscription, and inserts the new active Stars subscription. A unique Stars charge index provides idempotency.
+- `effective_plan()` derives access from `businesses.plan` and `plan_expires_at`, not `subscriptions.status`; marking a subscription `refunded` alone does not revoke Pro.
+- Current production `/refund` calls Telegram `refundStarPayment` but does not synchronize business plan; PR #34 adds validation and tells the admin to remove Pro manually. The documented policy says a successful refund disables Pro, so the flow is not end-to-end.
+- `subscriptions.external_id` gives a reliable lookup for the refunded charge. A safe refund RPC must be idempotent, mark the matching Stars row `refunded`, and only adjust access if it was the current active subscription: restore the latest still-valid, unrefunded previous Stars period if one exists, otherwise set Free. Refunding an older charge must not downgrade a later active payment.
+- Existing historical rows with status `cancelled` and future period ends cannot be safely interpreted as refunds; no production rows were changed.
 
 ### Notification delivery (live DB audit)
 - `booking_events_notify` trigger calls `trg_booking_events_notify()` after inserts into `booking_events`; it queues owner/client messages for booking cancellation and rescheduling.
