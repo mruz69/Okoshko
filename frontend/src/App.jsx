@@ -82,10 +82,10 @@ function haptic(kind) {
   }
 }
 
-function Shell({ title, children, withTabs }) {
+function Shell({ title, children, withTabs, flush = false }) {
   return (
     <main className="slotly-client min-h-screen bg-gray-50 text-gray-900">
-      <div className={'max-w-md mx-auto p-4' + (withTabs ? ' pb-24' : '')}>
+      <div className={'max-w-md mx-auto' + (flush ? '' : ' p-4') + (withTabs ? ' pb-24' : '')}>
         {title ? <h1 className="text-xl font-bold mb-3">{title}</h1> : null}
         {children}
       </div>
@@ -278,6 +278,7 @@ export default function App() {
   return (
     <Shell
       withTabs={showTabs}
+      flush={Boolean(business && tab === 'home')}
       title={
         business && tab === 'home'
           ? null

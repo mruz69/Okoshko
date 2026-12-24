@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/telegram-share-dialog-for-qr` содержит стек исправлений PR #25–#33 (24.12.2026).
+> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/remove-beauty-specific-branding` содержит стек исправлений PR #25–#35 (24.12.2026).
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -56,8 +56,8 @@
 
 | Файл | Ответственность |
 |---|---|
-| `Home.jsx` | Главная страница бизнеса, сводная информация и переходы |
-| `ProfileHeader.jsx` | Обложка/логотип, название, контакты и действия связи |
+| `Home.jsx` | Главная страница бизнеса, сводная информация и переходы; beauty-specific tagline удалён (PR #35) |
+| `ProfileHeader.jsx` | Обложка/логотип, название, контакты и действия связи; cover использует full-bleed контейнер Home (PR #35) |
 | `Catalog.jsx` | Список услуг, выбор услуг, изображения и переход к записи |
 | `Slots.jsx` | Выбор доступных дат/времени и повторная загрузка слотов |
 | `Confirm.jsx` | Форма подтверждения записи и экран успешного результата |
@@ -84,7 +84,7 @@
 | `Report.jsx`, `ReportCharts.jsx`, `ReportExpenses.jsx` | Метрики, графики и расходы; столбчатая и кольцевая диаграммы используют динамические owner theme color tokens (PR #32) |
 | `NewsManage.jsx` | CRUD новостей и изображений; success feedback различает публикацию и сохранение черновика (PR #29) |
 | `ReviewsManage.jsx` | Модерация/управление отзывами |
-| `Share.jsx` | QR-постеры с фонами/слоганом, Canvas PNG, Telegram `downloadFile` и системный file-share; fallback открывает Telegram share chooser со ссылкой (PR #33) |
+| `Share.jsx` | QR-постеры с фонами/слоганом, Canvas PNG, Telegram `downloadFile` и системный file-share; fallback открывает Telegram share chooser со ссылкой; QR placeholder нейтрален по отрасли (PR #33/#35) |
 | `Settings.jsx` | Основные настройки, валюта и правила записи |
 | `ProfileEdit.jsx`, `AboutEdit.jsx` | Контакты и описание бизнеса |
 | `Plan.jsx` | Тариф и ограничения |
@@ -261,6 +261,6 @@
 ## 12. Точка актуальности
 
 - Repository: `mruz69/Okoshko`
-- Branch: `main`
-- Code state commit: `d4da617669681197f4cba0d48f12a3931910b581` (ветка `fix/business-limit-add-flow`; PR #25–#31 ещё не в main)
+- Branch: `fix/remove-beauty-specific-branding` (стек PR #25–#35; PR #25–#34 ещё не в main)
+- Code state commit: `902dd4bb8cdae3467caf6f1821c86401b70026f1`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
