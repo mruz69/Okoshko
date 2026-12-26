@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `a3e367dd9b7c461e68a0b19380b4dfa25a21ed23` (26.12.2026). Frontend UI release PR #43 включён; production DB/Edge Functions не менялись.
+> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `c41610af6d1a91b7862dcfea7ff2f5d830671cf3` (26.12.2026). PR #43–#47 включены; PR #47 добавил SQL migration source, но production DB не изменялась.
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -83,7 +83,7 @@
 | `Report.jsx`, `ReportCharts.jsx`, `ReportExpenses.jsx` | Метрики, графики и расходы |
 | `NewsManage.jsx` | CRUD новостей и изображения |
 | `ReviewsManage.jsx` | Модерация/управление отзывами |
-| `Share.jsx` | QR-постеры с фонами/слоганом, Canvas PNG, предварительная загрузка и Telegram `downloadFile` через HTTPS endpoint |
+| `Share.jsx` | QR-постеры с фонами/слоганом, Canvas PNG, предварительная загрузка и Telegram `downloadFile` через HTTPS endpoint; brand palette — `qrBrandPalette.js` |
 | `Settings.jsx` | Основные настройки, валюта и правила записи |
 | `ProfileEdit.jsx`, `AboutEdit.jsx` | Контакты и описание бизнеса |
 | `Plan.jsx` | Тариф и ограничения |
@@ -96,7 +96,7 @@
 | `backNav.js` | Telegram BackButton для вложенной owner-навигации |
 | `themeSync.js` | Сохранение/восстановление темы кабинета |
 | `config.js` | Имя owner Edge Function и username бота |
-| `lib.js` | Owner API, ошибки, форматирование, ссылки и Telegram URL |
+| `lib.js` | Owner API, ошибки, форматирование, ссылки и Telegram URL |\n| `bookingActions.js` | Правила видимости клиентских действий записи; тестируется отдельно |\n| `qrBrandPalette.js` | Генерация фирменной палитры QR-постера из accent цвета бизнеса |
 | `mediaApi.js` | Клиентская подготовка и отправка/удаление изображений |
 | `ui.jsx` | Общие элементы UI owner-кабинета |
 | `ru.js`, `*Text.js` | Тексты и локальные словари кабинета |
@@ -138,14 +138,14 @@
 **Важно:** восстановленные файлы — снимки развернутых функций, а не доказательство того, что их SQL/RPC зависимости полностью воспроизводимы из Git. После изменений исходников Edge Functions нужно явно деплоить соответствующую функцию; Git push сам по себе не обновляет Supabase.
 
 ### SQL миграции
-В Git представлены восемь миграций:
+В Git представлены девять миграций:
 - `20261217141826_move_btree_gist_to_extensions_schema.sql` — восстановленный источник перемещения `btree_gist` в `extensions`.
 - `20261218123334_add_brand_text_color.sql` — хранение/валидация цвета текста темы бренда.
 - `20261218124940_stage20_media_uploads.sql` — `services.image_url`, media prepare/attach RPC, owner action и публичный каталог; timestamp выровнен с удалённой историей.
 - `20261219122154_client_service_image_urls.sql` — расширение публичного payload изображениями услуг.
 - `20261220135440_set_search_path_on_helper_functions.sql` — фиксированный search_path для 11 helper-функций.
 - `20261220135644_move_notification_worker_secret_to_vault.sql` — перенос секрета cron worker из SQL-команды в Supabase Vault.
-- `20261220135714_reinstall_pg_net_in_extensions_schema.sql` — переустановка pg_net 0.20.4 с регистрацией extension в `extensions`.
+- `20261220135714_reinstall_pg_net_in_extensions_schema.sql` — переустановка pg_net 0.20.4 с регистрацией extension в `extensions`.\n- `20261224100000_client_cancel_availability.sql` — расширяет `my_bookings` полем `can_cancel`; source merged in PR #47, not applied to production.
 
 В удалённой Supabase БД применено девять миграций. История содержит также `20261217141750_harden_definer_search_path_and_storage_writes`, исходный SQL которой пока не восстановлен в Git.
 
