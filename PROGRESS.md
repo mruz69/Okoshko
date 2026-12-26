@@ -9,6 +9,9 @@
 
 ## Последняя работа по UI/UX
 
+- 26.12.2026: в `Share.jsx` устранён зависающий QR export при ошибках `FileReader`: обработаны `error`, `abort`, синхронный сбой старта чтения и невалидный ответ `qr_upload`; PNG остаётся доступен для альтернативного сценария «Поделиться»/ссылки, пользователю показывается понятное сообщение. Изменение в ветке `fix/qr-export-file-reader-fallback`, PR ожидается; production не менялся. Реальная проверка сохранения PNG на Android/iOS остаётся обязательной.
+
+
 - 26.12.2026: PR #48 объединён в `main` (commit `a31c99826e754d35b864919e4c92c76ee6f54591`). Редактор шаблонов теперь предлагает все семь переменных, разрешённых сервером, включая `{delay}` («Минуты опоздания»). Добавлены 3 unit-теста; GitHub Actions run #99 (`npm test` + `npm run build`) — success; Vercel Preview — READY. Production deployment `dpl_5cFXmFB6YAuqzvQQqBaPLZLJrQ6r` — READY.
 
 
