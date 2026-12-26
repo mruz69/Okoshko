@@ -18,3 +18,16 @@ test('rejects missing, extra, malformed, or unsafe arguments', () => {
     assert.equal(parseRefundCommand(value), null, value);
   }
 });
+
+import { telegramRefundAlreadyCompleted } from './paymentOps.js';
+
+test('recognizes Telegram response for a charge that was already refunded', () => {
+  assert.equal(telegramRefundAlreadyCompleted({ ok: false, description: 'CHARGE_ALREADY_REFUNDED' }), true);
+  assert.equal(telegramRefundAlreadyCompleted({ ok: false, description: 'Charge already refunded' }), true);
+});
+
+test('does not treat unrelated Telegram refund errors as completed refunds', () => {
+  assert.equal(telegramRefundAlreadyCompleted({ ok: false, description: 'Bad Request: payment not found' }), false);
+  assert.equal(telegramRefundAlreadyCompleted(null), false);
+  assert.equal(telegramRefundAlreadyCompleted({ ok: true }), false);
+});

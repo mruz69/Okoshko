@@ -12,3 +12,11 @@ export function parseRefundCommand(text) {
   if (!chargeId || chargeId.length > 256 || /\s/.test(chargeId)) return null;
   return { userId, chargeId };
 }
+
+export function telegramRefundAlreadyCompleted(response) {
+  const description = String(response?.description || '').toUpperCase();
+  return response?.ok !== true && (
+    description.includes('CHARGE_ALREADY_REFUNDED') ||
+    description.includes('ALREADY REFUNDED')
+  );
+}

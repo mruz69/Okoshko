@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/in-app-documentation-preview` содержит стек исправлений PR #25–#36 (24.12.2026).
+> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/refund-stars-sync-plan` содержит стек исправлений PR #25–#36 и отдельный stacked PR #38 (26.12.2026).
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -22,7 +22,7 @@
 │   ├── public/                 Статические ресурсы и копия документации
 │   └── package.json            Зависимости и команды Vite
 ├── supabase/
-│   ├── migrations/             Восемь SQL-миграций в main; PR #26 и #30 добавляют две pending миграции; девять записей в удалённой истории
+│   ├── migrations/             Восемь SQL-миграций в main; PR #26, #30 и #38 добавляют три pending миграции; девять записей в удалённой истории
 │   └── functions/              Шесть Edge Functions: client API, owner API, media, QR export, bot и notifications worker
 ├── docs/                       Документация, планы, PDF и скрипт сборки
 ├── Cabinet.jsx                 Устаревший/неподключённый корневой дубль кабинета
@@ -137,10 +137,18 @@
 - `dynamic-processor/index.ts` — клиентский API. Снимок активной Supabase версии 7: Telegram initData HMAC, затем один RPC `client_api`.
 - `bright-worker/index.ts` — owner API. Исходник активной версии 3 восстановлен из Supabase и затем исправлен в Git; текущая версия 4 задеплоена. Проверяет Telegram initData и вызывает `owner_api`.
 - `rapid-processor/index.ts` — загрузка/удаление media и QR export; Supabase ACTIVE v6 (22.12.2026), включая усиленную проверку пути при удалении старого объекта.
-- `rapid-responder/index.ts` — Telegram bot webhook; снимок активной версии 13 восстановлен из Supabase. PR #34 adds delivery confirmation for `/paysupport` and strict `/refund` argument parsing; automated refund-to-Free synchronization remains open. Edge Function not deployed.
+- `rapid-responder/index.ts` — Telegram bot webhook; снимок активной версии 13 восстановлен из Supabase. PR #34 adds delivery confirmation for `/paysupport` and strict `/refund` parsing; PR #38 calls service-only `admin_refund_stars_subscription` only after Telegram confirms a refund. Deploy pending.
 - `super-api/index.ts` — notification worker; снимок активной версии 7 восстановлен из Supabase.
 
 **Важно:** восстановленные файлы — снимки развернутых функций, а не доказательство того, что их SQL/RPC зависимости полностью воспроизводимы из Git. После изменений исходников Edge Functions нужно явно деплоить соответствующую функцию; Git push сам по себе не обновляет Supabase.
+
+### Telegram Stars refund synchronization (PR #38)
+- `subscriptions.external_id` stores `telegram_payment_charge_id` and has a unique partial index for `provider='stars'`.
+- `activate_subscription()` locks the business before inserting the Stars subscription. The refund RPC follows the same business-then-subscription lock order to avoid a refund/payment deadlock.
+- After Telegram confirms `refundStarPayment`, `rapid-responder` calls service-role-only `admin_refund_stars_subscription(p_charge_id)`.
+- The RPC marks the matching Stars row `cancelled`. If it was current, it restores the latest other unexpired subscription (including an earlier period extended by a later purchase); if none remains, it switches the business to Free. Refunding an older superseded charge leaves the newer entitlement intact.
+- If Telegram reports `CHARGE_ALREADY_REFUNDED`, the bot retries DB synchronization safely. If synchronization fails after Telegram refund, it alerts the admin and does not claim that access was revoked.
+- Node unit tests for `paymentOps` pass 5/5 locally. Migration and Edge Function deployment are pending; Deno check and test-DB validation are still required before production.
 
 ### Notification preferences / templates (live DB audit)
 - `notification_templates.is_enabled` exists and `claim_due_notifications_base()` checks it when selecting message bodies.
@@ -158,7 +166,7 @@
 - `supabase/functions/rapid-responder/paymentOps.js` and `.test.js` (PR #34) parse admin refund arguments; the edge handler only acknowledges `/paysupport` after Telegram confirms admin delivery.
 - `pay_invoice_info`, `pay_my_businesses`, and `activate_subscription` are `SECURITY DEFINER`; `activate_subscription` locks the business row and uses a unique Stars charge index for idempotency.
 - `effective_plan()` derives access from `businesses.plan` and `plan_expires_at`, not `subscriptions.status`. Therefore changing a subscription row to `cancelled` alone does not revoke Pro.
-- Current `/refund` handler calls Telegram `refundStarPayment`; on success it tells the admin to remove Pro manually. The documented policy says a successful refund disables Pro, so the current process is not end-to-end.
+- PR #38 replaces the manual entitlement step: after Telegram confirms `refundStarPayment`, the bot invokes the service-role-only refund RPC. The migration and function deployment remain pending.
 - `/paysupport` sends the issue to the admin but does not check Telegram's `{ok:true}` result before acknowledging the user.
 - Read-only production counts: two Stars subscription rows are `cancelled` while their `current_period_end` is still in the future; two businesses have unexpired Pro. Their relationship to any historical refunds cannot be inferred safely. No rows were changed.
 
@@ -167,7 +175,7 @@
 - `super-api/index.ts` claims due notifications and sends Telegram messages; the live `slotly-notifications` cron runs every minute. Production outbox showed successful cancellation/reschedule deliveries in the last 30 days; older `no_channel` skips are expected when a client has no Telegram write permission.
 
 ### SQL миграции
-В `main` представлены восемь миграций; PR #26 и PR #30 добавляют две новые аддитивные миграции (будущие 9-я и 10-я в Git; обе ещё не применены к production):
+В `main` представлены восемь миграций; PR #26, #30 и #38 добавляют три новые аддитивные миграции (будущие 9-я–11-я в Git; все ещё не применены к production):
 - `20261217141826_move_btree_gist_to_extensions_schema.sql` — восстановленный источник перемещения `btree_gist` в `extensions`.
 - `20261218123334_add_brand_text_color.sql` — хранение/валидация цвета текста темы бренда.
 - `20261218124940_stage20_media_uploads.sql` — `services.image_url`, media prepare/attach RPC, owner action и публичный каталог; timestamp выровнен с удалённой историей.
@@ -275,6 +283,6 @@
 ## 12. Точка актуальности
 
 - Repository: `mruz69/Okoshko`
-- Branch: `fix/in-app-documentation-preview` (стек PR #25–#36; PR #25–#35 ещё не в main)
-- Code state commit: `57c54572c55b41ee5c7a08ed8a97a2ecb7c9405f`
+- Branch: `fix/refund-stars-sync-plan` (PR #38 stacked on PR #36; PR #25–#36 remain open)
+- Code state commit: `1d2ebc732b6b7e45bb1464eaf8255f8c0d0238a9`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
