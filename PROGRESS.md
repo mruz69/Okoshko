@@ -9,7 +9,7 @@
 
 ## Последняя работа по UI/UX
 
-- 26.12.2026: PR #45 объединён в `main` (commit `4ad9a65e3017bb33bf41fed63b54d1710056acfd`). В мастере регистрации шаг 6 теперь валидирует график до перехода на шаг 7: нужен хотя бы один рабочий день, корректные интервалы работы и перерыва; ошибка показывается на текущем шаге. Добавлены 4 unit-теста. GitHub Actions run #93 (`npm test` + `npm run build`) — success; Vercel Preview — READY; Production deployment запущен, ожидается READY. SQL/Edge Function guard не включён, так как миграция требует проверки на staging.
+- 26.12.2026: PR #45 объединён в `main` (commit `4ad9a65e3017bb33bf41fed63b54d1710056acfd`). В мастере регистрации шаг 6 теперь валидирует график до перехода на шаг 7: нужен хотя бы один рабочий день, корректные интервалы работы и перерыва; ошибка показывается на текущем шаге. Добавлены 4 unit-теста. GitHub Actions run #93 (`npm test` + `npm run build`) — success; Vercel Preview — READY; Production deployment `dpl_ESYB2nzsVtALrFFhPxbkRm8N5Vk5` — READY (`https://okoshko-xi.vercel.app`). SQL/Edge Function guard не включён, так как миграция требует проверки на staging.
 
 
 - 26.12.2026: PR #44 объединён в `main` (commit `b2c59faef5f7c2f779d05b07c3eb77242c8378c9`); полноэкранный `BrandPreview` больше не вызывает глобальный `setForcedMode`. Vercel Production deployment `dpl_YjQ8M1AaqpNUqeYo4UNHniTzrt4M` — READY. Пользователь подтвердил визуально: «Огонь».
