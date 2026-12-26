@@ -1,6 +1,7 @@
 import { ownerApi } from './lib';
 import { setThemeMode, applyTheme } from '../lib/theme.js';
 import { SCHEMES, applyAccent, schemeHex, isHex, readableAccent } from '../lib/accent.js';
+import { buildOwnerThemeTokens } from './ownerThemeTokens.js';
 
 /* Оформление кабинета: режим (авто/светлая/тёмная), цвет и оттенок фона.
    Режим запоминает lib/theme.js, цвет и оттенок запоминаем здесь (на этом устройстве),
@@ -46,12 +47,18 @@ function themeHex(theme) {
   return theme.scheme === 'custom' ? readableAccent(theme.accent) : schemeHex(theme.scheme);
 }
 
+function applyOwnerThemeColors(theme) {
+  const root = document.documentElement;
+  Object.entries(buildOwnerThemeTokens(theme)).forEach(([name, value]) => root.style.setProperty(name, value));
+}
+
 /* Применить тему {mode, scheme, accent, tint} и запомнить её на устройстве */
 export function applyCabinetTheme(theme) {
   const mode = theme && (theme.mode === 'light' || theme.mode === 'dark') ? theme.mode : 'auto';
   const t = normalizeCabinetTheme(theme);
   setThemeMode(mode);
   applyAccent(themeHex(t), t.tint);
+  applyOwnerThemeColors(t);
   cacheTheme(t);
   applyTheme(); /* перекрасить шапку и фон Telegram под новый цвет фона */
 }
@@ -60,6 +67,7 @@ export function applyCabinetTheme(theme) {
 export function restoreCabinetScheme() {
   const t = getCabinetTheme();
   applyAccent(themeHex(t), t.tint);
+  applyOwnerThemeColors(t);
 }
 
 /* После загрузки бизнеса: тема с сервера главнее. Ошибки молча игнорируем. */
