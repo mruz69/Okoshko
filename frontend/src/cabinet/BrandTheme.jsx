@@ -105,6 +105,7 @@ export default function BrandTheme({ ctx, embedded = false }) {
     '--slotly-line': dark ? '#49423d' : '#e8ddd3',
     '--slotly-ink': dark ? '#f5eee7' : '#302723',
     '--slotly-muted': dark ? '#b7aaa0' : '#81736b',
+    '--font-sans': FONTS[form.font],
     fontFamily: FONTS[form.font],
   };
 
