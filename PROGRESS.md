@@ -9,6 +9,9 @@
 
 ## Последняя работа по UI/UX
 
+- 26.12.2026: production audit уведомлений (SLOT-008): активный cron `slotly-notifications` выполняется каждую минуту; в `notification_outbox` за последние 14 дней подтверждены успешные отправки `booking_cancelled_by_owner` (2), `booking_rescheduled` (1), `client_rescheduled_self` (2), `owner_rescheduled` (2). Отменённые reminder jobs относятся к уже неактивным/прошедшим записям. Настоящие новые сообщения о записи также отправлялись 26.12. Триггеры и worker подтверждены; функциональная задача закрыта, ручная проверка Telegram остаётся.
+
+
 - 26.12.2026: PR #47 объединён в `main` (commit `c41610af6d1a91b7862dcfea7ff2f5d830671cf3`). Исправлена несогласованность отмены: production `change_booking_status` уже запрещает позднюю отмену при включённом Pro cancel policy; `my_bookings` теперь возвращает `can_cancel`, UI скрывает кнопку при `false`. CI run #96 (`npm test` + `npm run build`) — success; Preview READY. Включена additive migration `20261224100000_client_cancel_availability.sql`, но в production НЕ применена — требуется отдельное разрешение владельца БД.
 
 - 26.12.2026: PR #46 объединён в `main` (commit `84ea5e6a6091b457ed19ed8979ccb8847e1abccb`). QR-шаблон «Цвет бренда» теперь строит фоновые ленты и контур карточки из выбранного фирменного цвета, а модули QR используют этот цвет. CI run #95 (`npm test` + `npm run build`) — success; Vercel Preview и Production deployment `dpl_AH5bm44qu8PUeHUsVJLvWAdhsR3q` — READY. Нужна ручная проверка PNG scan на Android/iOS.
