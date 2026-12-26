@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `cfd920d4fe99f5bb8eb595a5f0170fc6a7d2af50` (26.12.2026). PR #43–#47 включены; PR #47 добавил SQL migration source, но production DB не изменялась.
+> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `cfd920d4fe99f5bb8eb595a5f0170fc6a7d2af50` (26.12.2026). PR #43–#48 включены; PR #47 добавил SQL migration source, но production DB не изменялась.
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -245,5 +245,5 @@
 
 - Repository: `mruz69/Okoshko`
 - Branch: `main`
-- Commit: `c41610af6d1a91b7862dcfea7ff2f5d830671cf3`
+- Commit: `cfd920d4fe99f5bb8eb595a5f0170fc6a7d2af50`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
