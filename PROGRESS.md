@@ -9,7 +9,10 @@
 
 ## Последняя работа по UI/UX
 
-- 26.12.2026: по скриншоту пользователя обнаружена причина переключения всей Mini App в тёмную тему при открытии полноэкранного предпросмотра: `BrandPreview` вызывал глобальный `setForcedMode`, меняя `documentElement` для всего приложения. В отдельной ветке удалено глобальное переключение; режим предпросмотра остаётся в локальных CSS-токенах самого preview. PR ожидает CI и production-релиза; после релиза нужна повторная проверка Telegram.
+- 26.12.2026: PR #45 объединён в `main` (commit `4ad9a65e3017bb33bf41fed63b54d1710056acfd`). В мастере регистрации шаг 6 теперь валидирует график до перехода на шаг 7: нужен хотя бы один рабочий день, корректные интервалы работы и перерыва; ошибка показывается на текущем шаге. Добавлены 4 unit-теста. GitHub Actions run #93 (`npm test` + `npm run build`) — success; Vercel Preview — READY; Production deployment запущен, ожидается READY. SQL/Edge Function guard не включён, так как миграция требует проверки на staging.
+
+
+- 26.12.2026: PR #44 объединён в `main` (commit `b2c59faef5f7c2f779d05b07c3eb77242c8378c9`); полноэкранный `BrandPreview` больше не вызывает глобальный `setForcedMode`. Vercel Production deployment `dpl_YjQ8M1AaqpNUqeYo4UNHniTzrt4M` — READY. Пользователь подтвердил визуально: «Огонь».
 
 
 - 26.12.2026: PR #43 объединён в `main` (commit `a3e367dd9b7c461e68a0b19380b4dfa25a21ed23`). В production frontend вошёл отдельный UI-only пакет: cover/бренд, QR и Telegram share fallback, theme accents/charts, localization/news feedback, business limit UI, in-app PDF viewer, light/dark brand preview, native owner controls и client font inheritance. GitHub Actions run #89 (`npm test` + `npm run build`) — success; Vercel Preview — READY. Production deployment запущен; Telegram Android/iOS manual QA ещё не выполнена. SQL migrations и Supabase Edge Functions не менялись.
