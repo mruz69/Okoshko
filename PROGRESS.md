@@ -9,6 +9,11 @@
 
 ## Последняя работа по UI/UX
 
+- 26.12.2026: PR #47 объединён в `main` (commit `c41610af6d1a91b7862dcfea7ff2f5d830671cf3`). Исправлена несогласованность отмены: production `change_booking_status` уже запрещает позднюю отмену при включённом Pro cancel policy; `my_bookings` теперь возвращает `can_cancel`, UI скрывает кнопку при `false`. CI run #96 (`npm test` + `npm run build`) — success; Preview READY. Включена additive migration `20261224100000_client_cancel_availability.sql`, но в production НЕ применена — требуется отдельное разрешение владельца БД.
+
+- 26.12.2026: PR #46 объединён в `main` (commit `84ea5e6a6091b457ed19ed8979ccb8847e1abccb`). QR-шаблон «Цвет бренда» теперь строит фоновые ленты и контур карточки из выбранного фирменного цвета, а модули QR используют этот цвет. CI run #95 (`npm test` + `npm run build`) — success; Vercel Preview и Production deployment `dpl_AH5bm44qu8PUeHUsVJLvWAdhsR3q` — READY. Нужна ручная проверка PNG scan на Android/iOS.
+
+
 - 26.12.2026: PR #45 объединён в `main` (commit `4ad9a65e3017bb33bf41fed63b54d1710056acfd`). В мастере регистрации шаг 6 теперь валидирует график до перехода на шаг 7: нужен хотя бы один рабочий день, корректные интервалы работы и перерыва; ошибка показывается на текущем шаге. Добавлены 4 unit-теста. GitHub Actions run #93 (`npm test` + `npm run build`) — success; Vercel Preview — READY; Production deployment `dpl_ESYB2nzsVtALrFFhPxbkRm8N5Vk5` — READY (`https://okoshko-xi.vercel.app`). SQL/Edge Function guard не включён, так как миграция требует проверки на staging.
 
 
