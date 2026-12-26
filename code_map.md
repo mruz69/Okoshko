@@ -150,6 +150,8 @@
 - Migration `20261224110000_notification_template_preferences.sql` is pending SQL validation on a separate DB; it has not been applied to production.
 - `Templates.jsx` still permits manual placeholder editing in the textarea; SLOT-005 remains separate and awaits the reference screenshot.
 
+- New SECURITY DEFINER functions `owner_template_toggle()` and `owner_act_template_toggle()` are explicitly revoked from `PUBLIC`, `anon`, and `authenticated`; EXECUTE is granted only to `service_role`. This is required because production default function ACL grants EXECUTE to anon/authenticated unless explicitly revoked.
+
 ### Business deletion (live DB audit)
 - No `business_delete` or business-archive RPC exists in the repository or live public SQL function list.
 - `businesses` has 16 child-table foreign keys with `ON DELETE CASCADE`, including bookings, clients, reviews, notification outbox, notification templates, and subscriptions.
