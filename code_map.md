@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/brand-preview-theme-consistency` содержит стек PR #25–#36, PR #38 и UI-исправление PR #39 (26.12.2026).
+> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/brand-preview-mode-surface-contrast` содержит стек PR #25–#36, PR #38, PR #39 и screenshot-driven UI fix PR #40 (26.12.2026).
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -92,7 +92,7 @@
 | `Templates.jsx` | Шаблоны; шесть переменных вставляются кнопками, но placeholders остаются редактируемыми в textarea (SLOT-005) |
 | `DocumentationViewer.jsx`, `docLink.js` | Встроенный same-origin PDF viewer в настройках, внешнее открытие и скачивание документации (PR #36) |
 | `Appearance.jsx` | Внешний вид кабинета владельца (не клиентская тема) |
-| `Design.jsx`, `BrandTheme.jsx`, `BrandPreview.jsx` | Клиентский бренд, дизайн и предпросмотр; полный предпросмотр использует выбранный акцент для CTA/активной навигации и контрастный цвет текста для обоих режимов (SLOT-009) |
+| `Design.jsx`, `BrandTheme.jsx`, `BrandPreview.jsx` | Клиентский бренд, дизайн и предпросмотр; компактный и полный предпросмотры синхронизируют surface/ink tokens с выбранным светлым/тёмным режимом; цены и текст карточек используют контрастный цвет (SLOT-009, PR #39/#40) |
 | `ColorPicker.jsx`, `FontSelect.jsx`, `FontPicker.jsx` | Выбор цвета и шрифта |
 | `MediaEditor.jsx` | UI редактора изображений |
 | `backNav.js` | Telegram BackButton для вложенной owner-навигации |
@@ -283,6 +283,6 @@
 ## 12. Точка актуальности
 
 - Repository: `mruz69/Okoshko`
-- Branch: `fix/brand-preview-theme-consistency` (PR #39 stacked on PR #38; PR #38 stacked on PR #36; PR #25–#36 remain open)
-- Code state commit: `cabebc8b99472b0f4afdca436bc1b89a5cbe0bed`
+- Branch: `fix/brand-preview-mode-surface-contrast` (PR #40 stacked on PR #39; PR #39 stacked on PR #38; PR #38 stacked on PR #36; PR #25–#36 remain open)
+- Code state commit: `fdb7d2924b0b94e7005d9402a80d45a7f1053730` (BrandTheme surface tokens); follow-up price fix: `bb2a2d2e297c35821d4a13be7edc25f15e6c9efe`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
