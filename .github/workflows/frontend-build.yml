@@ -5,11 +5,15 @@ on:
     branches: [main]
     paths:
       - "frontend/**"
+      - "supabase/functions/rapid-responder/**"
+      - "supabase/migrations/*refund_stars_sync_plan.sql"
       - ".github/workflows/frontend-build.yml"
   pull_request:
     branches: [main]
     paths:
       - "frontend/**"
+      - "supabase/functions/rapid-responder/**"
+      - "supabase/migrations/*refund_stars_sync_plan.sql"
       - ".github/workflows/frontend-build.yml"
 
 permissions:
@@ -36,3 +40,9 @@ jobs:
       - name: Build
         working-directory: frontend
         run: npm run build
+      - name: Test payment refund helpers
+        run: node --test supabase/functions/rapid-responder/paymentOps.test.js
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+      - name: Check Telegram bot Edge Function
+        run: deno check --no-lock supabase/functions/rapid-responder/index.ts

@@ -132,11 +132,16 @@
 - `dynamic-processor/index.ts` — клиентский API. Снимок активной Supabase версии 7: Telegram initData HMAC, затем один RPC `client_api`.
 - `bright-worker/index.ts` — owner API. Исходник активной версии 3 восстановлен из Supabase и затем исправлен в Git; текущая версия 4 задеплоена. Проверяет Telegram initData и вызывает `owner_api`.
 - `rapid-processor/index.ts` — загрузка/удаление media и QR export; Supabase ACTIVE v6 (22.12.2026), включая усиленную проверку пути при удалении старого объекта.
-- `rapid-responder/index.ts` — Telegram bot webhook; снимок активной версии 13 восстановлен из Supabase.
+- `rapid-responder/index.ts` — Telegram bot webhook; production snapshot ACTIVE v13. В ветке `fix/refund-stars-sync-main-20261226` подготовлена версия с подтверждением доставки `/paysupport` и атомарной синхронизацией `/refund` через service-role-only RPC; это кандидат PR, не deployed.
 - `super-api/index.ts` — notification worker; снимок активной версии 7 восстановлен из Supabase.
 
 **Важно:** восстановленные файлы — снимки развернутых функций, а не доказательство того, что их SQL/RPC зависимости полностью воспроизводимы из Git. После изменений исходников Edge Functions нужно явно деплоить соответствующую функцию; Git push сам по себе не обновляет Supabase.
 
+### Payment / refund candidate (SLOT-017)
+- `paymentOps.js` validates the admin `/refund` command and recognizes Telegram's already-refunded response so a retry can complete database synchronization.
+- `admin_refund_stars_subscription(text)` is service-role-only. It locks the business before the subscription, matching `activate_subscription()` lock order.
+- Entitlement is reconciled only when the business plan and expiry are still explained by the refunded subscription. A cancelled subscription row alone is not treated as proof of refund; later manual extensions and other active entitlements are preserved.
+- Candidate migration: `20261226124800_refund_stars_sync_plan.sql`. It is not applied to production. The project GitHub Actions workflow now includes Node helper tests and a Deno check for the function. Local Node tests passed 8/8; the GitHub Actions workflow now runs the helper tests and `deno check` for the Edge Function, but no CI run has been reported yet. Read-only production review found two cancelled Stars rows whose period ends do not match current business entitlements. Deno/Postgres integration tests and deployment approval remain outstanding. Draft PR #50; Preview was READY for the code-bearing commit, while a later docs/CI-only build hit Vercel build-rate-limit.
 ### SQL миграции
 В Git представлены девять миграций:
 - `20261217141826_move_btree_gist_to_extensions_schema.sql` — восстановленный источник перемещения `btree_gist` в `extensions`.
