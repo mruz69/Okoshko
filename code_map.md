@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/owner-native-control-styles` содержит стек PR #25–#36 и PR #38–#41 (26.12.2026).
+> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/client-brand-font-applies-to-headings` содержит стек PR #25–#36 и PR #38–#42 (26.12.2026).
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -112,7 +112,7 @@
 - `frontend/src/components/Icon.jsx` — набор/обёртка иконок.
 - `frontend/src/components/Tabs.jsx` — нижняя навигация клиента.
 - `frontend/src/components/ui.jsx` — Notice, Spinner, Button, BackLink и клиентские ошибки.
-- `frontend/src/index.css` — глобальные правила, токены Slotly, client/owner темы, адаптивность и переопределения визуальной системы; PR #28 исправляет double-escaped dark-mode selector `.bg-slate-50/80`, ранее дававший CSS minifier warning; PR #32 связывает primary buttons, owner navigation и charts с динамическими theme tokens.
+- `frontend/src/index.css` — глобальные правила, токены Slotly, client/owner темы, адаптивность и переопределения визуальной системы; PR #28 исправляет double-escaped dark-mode selector `.bg-slate-50/80`; PR #32 связывает primary buttons, owner navigation и charts с динамическими theme tokens; PR #41/#42 разделяют CSS текстовых полей и нативных checkbox/radio/range, задают нативный вид переключателям с акцентом темы; PR #42 применяет выбранный клиентский font token к заголовкам.
 
 ### Библиотеки
 - `lib/runtimeConfig.js` — единый источник Supabase URL/anon key, безопасное построение URL Edge Function и fetch с ограничением времени.
@@ -283,6 +283,6 @@
 ## 12. Точка актуальности
 
 - Repository: `mruz69/Okoshko`
-- Branch: `fix/owner-native-control-styles` (PR #41 stacked on PR #40; PR #40 stacked on PR #39; PR #39 stacked on PR #38; PR #38 stacked on PR #36; PR #25–#36 remain open)
-- Code state commit: PR #41 owner native-control CSS update (pending commit SHA).
+- Branch: `fix/client-brand-font-applies-to-headings` (PR #42 stacked on PR #41; PR #41 stacked on PR #40; PR #40 stacked on PR #39; PR #39 stacked on PR #38; PR #38 stacked on PR #36; PR #25–#36 remain open)
+- Code state commit: `0c9e2a42c71768a1e7cb03472291e4c075c0242b` (native control appearance + client font inheritance/preview token).
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
