@@ -29,3 +29,19 @@ test('does not treat unrelated Telegram refund errors as completed refunds', () 
   assert.equal(telegramRefundAlreadyCompleted(null), false);
   assert.equal(telegramRefundAlreadyCompleted({ ok: true }), false);
 });
+
+import { refundEntitlementSummary } from './paymentOps.js';
+
+test('describes a newly synchronized refund entitlement', () => {
+  assert.equal(refundEntitlementSummary({ entitlement_changed: true, plan: 'free' }), 'Тариф бизнеса переключён на Free.');
+  assert.equal(refundEntitlementSummary({ entitlement_changed: true, plan: 'pro' }), 'Доступ сохранён по другой действующей подписке (pro).');
+});
+
+test('describes an idempotent retry without claiming access was unchanged', () => {
+  assert.equal(refundEntitlementSummary({ already: true, plan: 'free' }), 'Тариф уже Free; синхронизация ранее выполнена.');
+  assert.equal(refundEntitlementSummary({ already: true, plan: 'pro' }), 'Текущий доступ сохранён по действующему тарифу (pro).');
+});
+
+test('explains when a refunded older payment does not determine the current entitlement', () => {
+  assert.equal(refundEntitlementSummary({ already: false, entitlement_changed: false, plan: 'pro' }), 'Возвращённый платёж уже не определял текущий тариф; действующий доступ не изменён.');
+});
