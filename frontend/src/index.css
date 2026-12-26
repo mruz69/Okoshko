@@ -267,6 +267,8 @@ body {
 .slotly-owner input[type="checkbox"],
 .slotly-owner input[type="radio"] {
   min-height: 0;
+  appearance: auto;
+  accent-color: var(--owner-accent);
   border-radius: revert;
   background-color: revert !important;
   color: revert !important;
