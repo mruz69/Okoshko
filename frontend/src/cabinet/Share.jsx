@@ -4,13 +4,14 @@ import WebApp from '@twa-dev/sdk';
 import { t, clientLink, copyText, openUrl } from './lib';
 import { Btn } from './ui';
 import { safeImageUrl } from '../lib/safeUrl.js';
+import { buildTelegramShareUrl } from './telegramShare.js';
 import { normalizeBrand, brandAccentHex } from '../lib/brand.js';
 import { edgeFunctionUrl, fetchWithTimeout, SUPABASE_ANON_KEY } from '../lib/runtimeConfig.js';
 
 const TEMPLATES = [
   { id: 'classic', label: 'Яркие волны', hint: 'Персик, фуксия и индиго' },
   { id: 'dots', label: 'Контрастный', hint: 'Розовый, индиго и графит' },
-  { id: 'brand', label: 'Цвет бренда', hint: 'В фирменной палитре' },
+  { id: 'brand', label: 'Цвет бренда', hint: 'Фирменный цвет QR и фона' },
   { id: 'logo', label: 'С логотипом', hint: 'Ваш знак в центре кода' },
   { id: 'poster', label: 'Поп-арт', hint: 'Смелые цветные композиции' },
 ];
@@ -117,7 +118,9 @@ async function drawQr(canvas, { link, name, template, brandColor, logoUrl, sloga
   const qrX = (width - qrSide) / 2;
   const qrY = cardY + 112;
   roundedRect(ctx, qrX - 10, qrY - 10, qrSide + 20, qrSide + 20, 22, '#ffffff');
-  ctx.fillStyle = '#111827';
+  // В шаблоне «Цвет бренда» фирменный цвет применяется и к модулям QR,
+  // а не только к внешнему фону постера. brandAccentHex гарантирует контраст с белой карточкой.
+  ctx.fillStyle = template === 'brand' ? brandColor : '#111827';
 
   for (let y = 0; y < count; y += 1) {
     for (let x = 0; x < count; x += 1) {
@@ -259,7 +262,7 @@ export default function Share({ slug, name, ctx }) {
     setCopied(await copyText(link));
     window.setTimeout(() => setCopied(false), 2000);
   };
-  const share = () => openUrl(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(t('share.text', { name }))}`);
+  const share = () => openUrl(buildTelegramShareUrl(link, t('share.text', { name })));
 
   // Все тяжёлые операции экспорта выполняются заранее при построении preview.
   // В обработчике клика нет await: Android WebView теряет user activation после await,
@@ -318,13 +321,17 @@ export default function Share({ slug, name, ctx }) {
         const sharing = navigator.share({ files: [file], title: `QR-код — ${name}` });
         sharing.then(() => setMessage('Изображение отправлено.')).catch((error) => {
           if (error && error.name === 'AbortError') return;
-          setMessage('Не удалось открыть меню отправки. Попробуйте «Скачать PNG».');
+          setMessage('Не удалось открыть меню отправки файла. Используйте «Отправить ссылку в Telegram» или сохраните PNG.');
         });
       } else {
-        download();
+        // If Telegram's WebView cannot share a file, open Telegram's chat chooser
+        // with the booking link instead of silently downloading the PNG.
+        share();
+        setMessage('Открылось меню Telegram: выберите чат и отправьте ссылку на запись. PNG можно сохранить отдельно.');
       }
     } catch (error) {
-      download();
+      share();
+      setMessage('Открылось меню Telegram: выберите чат и отправьте ссылку на запись. PNG можно сохранить отдельно.');
     }
   };
 
@@ -379,7 +386,7 @@ export default function Share({ slug, name, ctx }) {
                 value={slogan}
                 onChange={(event) => setSlogan(event.target.value.slice(0, 44))}
                 maxLength={44}
-                placeholder="Например: Твоя красота начинается здесь"
+                placeholder="Например: Выберите удобное время"
                 className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-900 outline-none focus:border-slate-500"
               />
             </label>
@@ -400,6 +407,7 @@ export default function Share({ slug, name, ctx }) {
               <Btn className="w-full" onClick={download} disabled={renderState !== 'ready'}>Сохранить PNG</Btn>
               <Btn variant="secondary" className="w-full" onClick={shareImage} disabled={renderState !== 'ready'}>Поделиться</Btn>
             </div>
+            <Btn variant="secondary" className="w-full" onClick={share}>Отправить ссылку в Telegram</Btn>
           </section>
         </div>
       )}
