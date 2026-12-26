@@ -90,7 +90,7 @@
 | `Integrations.jsx` | Интеграции |
 | `Templates.jsx` | Шаблоны |
 | `Appearance.jsx` | Внешний вид кабинета владельца (не клиентская тема) |
-| `Design.jsx`, `BrandTheme.jsx`, `BrandPreview.jsx` | Клиентский бренд, дизайн и предпросмотр |
+| `Design.jsx`, `BrandTheme.jsx`, `BrandPreview.jsx` | Клиентский бренд, дизайн и предпросмотр; полноэкранный preview использует локальные CSS-токены и не должен менять глобальную тему приложения |
 | `ColorPicker.jsx`, `FontSelect.jsx`, `FontPicker.jsx` | Выбор цвета и шрифта |
 | `MediaEditor.jsx` | UI редактора изображений |
 | `backNav.js` | Telegram BackButton для вложенной owner-навигации |
