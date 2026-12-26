@@ -145,7 +145,7 @@
 - `20261219122154_client_service_image_urls.sql` — расширение публичного payload изображениями услуг.
 - `20261220135440_set_search_path_on_helper_functions.sql` — фиксированный search_path для 11 helper-функций.
 - `20261220135644_move_notification_worker_secret_to_vault.sql` — перенос секрета cron worker из SQL-команды в Supabase Vault.
-- `20261220135714_reinstall_pg_net_in_extensions_schema.sql` — переустановка pg_net 0.20.4 с регистрацией extension в `extensions`.\n- `20261224100000_client_cancel_availability.sql` — расширяет `my_bookings` полем `can_cancel`; source merged in PR #47, applied to production as migration version `20261226082426`.
+- `20261220135714_reinstall_pg_net_in_extensions_schema.sql` — переустановка pg_net 0.20.4 с регистрацией extension в `extensions`.\n- `20261226082426_client_cancel_availability.sql` — расширяет `my_bookings` полем `can_cancel`; source merged in PR #47, applied to production as migration version `20261226082426`.
 
 В удалённой Supabase БД применено девять миграций. История содержит также `20261217141750_harden_definer_search_path_and_storage_writes`, исходный SQL которой пока не восстановлен в Git.
 
