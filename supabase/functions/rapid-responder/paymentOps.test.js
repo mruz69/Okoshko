@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRefundCommand, telegramRefundAlreadyCompleted } from './paymentOps.js';
+import { parseRefundCommand, telegramRefundAlreadyCompleted, refundEntitlementSummary } from './paymentOps.js';
 
 test('parses a valid refund command', () => {
   assert.deepEqual(parseRefundCommand('/refund 123456789 charge-id_123'), {
@@ -30,7 +30,6 @@ test('does not treat unrelated Telegram refund errors as completed refunds', () 
   assert.equal(telegramRefundAlreadyCompleted({ ok: true }), false);
 });
 
-import { refundEntitlementSummary } from './paymentOps.js';
 
 test('describes a newly synchronized refund entitlement', () => {
   assert.equal(refundEntitlementSummary({ entitlement_changed: true, plan: 'free' }), 'Тариф бизнеса переключён на Free.');
