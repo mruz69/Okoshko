@@ -12,6 +12,8 @@ on:
     branches: [main]
     paths:
       - "frontend/**"
+      - "supabase/functions/rapid-responder/**"
+      - "supabase/migrations/*refund_stars_sync_plan.sql"
       - ".github/workflows/frontend-build.yml"
 
 permissions:
