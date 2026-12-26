@@ -9,6 +9,10 @@
 
 ## Последняя работа по UI/UX
 
+- 26.12.2026: security review PR #37 / SLOT-020: production default privileges for public functions include EXECUTE to `anon` and `authenticated`. In migration `20261224110000_notification_template_preferences.sql` explicitly revoked those roles and PUBLIC from new SECURITY DEFINER functions `owner_template_toggle`/`owner_act_template_toggle`; EXECUTE granted only to `service_role`. SQL migration still pending isolated validation and production approval.
+
+
+
 - 24.12.2026: SLOT-017 — уточнён путь синхронизации возврата. `activate_subscription` сохраняет `telegram_payment_charge_id` в `subscriptions.external_id`, помечает предыдущую активную подписку `expired` и продлевает `businesses.plan_expires_at`. `effective_plan()` читает именно `businesses.plan/plan_expires_at`, поэтому смены `subscriptions.status` недостаточно. Безопасный refund RPC должен найти платёж по `provider='stars' + external_id`, идемпотентно пометить его `refunded`, и если это текущая активная подписка — восстановить последнюю ещё действующую не возвращённую Stars-подписку либо перевести бизнес на Free. Исторический возврат не должен снимать более поздний Pro. Production не менялся; реализация и deploy требуют отдельного теста.
 
 
