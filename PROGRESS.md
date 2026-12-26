@@ -9,6 +9,9 @@
 
 ## Последняя работа по UI/UX
 
+- 26.12.2026: PR #48 объединён в `main` (commit `a31c99826e754d35b864919e4c92c76ee6f54591`). Редактор шаблонов теперь предлагает все семь переменных, разрешённых сервером, включая `{delay}` («Минуты опоздания»). Добавлены 3 unit-теста; GitHub Actions run #99 (`npm test` + `npm run build`) — success; Vercel Preview — READY. Production deployment `dpl_5cFXmFB6YAuqzvQQqBaPLZLJrQ6r` строится.
+
+
 - 26.12.2026: production audit уведомлений (SLOT-008): активный cron `slotly-notifications` выполняется каждую минуту; в `notification_outbox` за последние 14 дней подтверждены успешные отправки `booking_cancelled_by_owner` (2), `booking_rescheduled` (1), `client_rescheduled_self` (2), `owner_rescheduled` (2). Отменённые reminder jobs относятся к уже неактивным/прошедшим записям. Настоящие новые сообщения о записи также отправлялись 26.12. Триггеры и worker подтверждены; функциональная задача закрыта, ручная проверка Telegram остаётся.
 
 
