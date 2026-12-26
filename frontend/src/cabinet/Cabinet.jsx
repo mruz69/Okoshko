@@ -24,10 +24,12 @@ import { trp } from './reportText';
 import { tnw } from './newsText';
 import Design from './Design';
 import ProfileEdit from './ProfileEdit';
-import { tdoc, openDoc } from './docLink';
+import { tdoc } from './docLink';
+import DocumentationViewer from './DocumentationViewer.jsx';
 import { restoreCabinetScheme } from './themeSync';
 import { useTelegramBackButton } from './backNav';
 import Icon from '../components/Icon.jsx';
+import { isBusinessLimitReached } from './businessLimit.js';
 
 /* Цвет кабинета из памяти устройства: ставим до первого показа экранов */
 restoreCabinetScheme();
@@ -92,7 +94,7 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
               <MenuRow title={tm('more2.plan')} hint={tm('more2.planHint')} onClick={() => navigate('settings-plan')} />
               <MenuRow title={tm('more2.templates')} hint={tm('more2.templatesHint')} onClick={() => navigate('settings-templates')} />
               <MenuRow title={tm('more2.integrations')} hint={tm('more2.integrationsHint')} onClick={() => navigate('settings-integrations')} />
-              <MenuRow title={tdoc('doc.title')} hint={tdoc('doc.hint')} onClick={openDoc} />
+              <MenuRow title={tdoc('doc.title')} hint={tdoc('doc.hint')} onClick={() => navigate('settings-docs')} />
             </div>
           </>
         )}
@@ -101,6 +103,7 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
         {view === 'settings-plan' && <Plan ctx={ctx} />}
         {view === 'settings-templates' && <Templates ctx={ctx} />}
         {view === 'settings-integrations' && <Integrations />}
+        {view === 'settings-docs' && <DocumentationViewer />}
         {view === 'design' && <Design ctx={ctx} />}
         {view === 'reviews' && <ReviewsManage ctx={ctx} />}
         {view === 'news' && <NewsManage ctx={ctx} />}
@@ -114,7 +117,7 @@ function More({ ctx, businesses, onSwitch, onAdd }) {
         <div className="slotly-owner-eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</div>
         <h1 className="slotly-owner-heading">{b.name}</h1>
         <div className="text-xs text-slate-500">{b.timezone} · {b.currency}</div>
-        <div className="text-xs text-slate-500">{tm('more.plan')}: <Badge tone="blue">{String(planSummary && planSummary.life && planSummary.life.expired ? 'free' : planSummary && planSummary.plan || b.plan || 'free').toUpperCase()}</Badge></div>
+        <div className="text-xs text-slate-500">{t('more.plan')}: <Badge tone="blue">{String(planSummary && planSummary.life && planSummary.life.expired ? 'free' : planSummary && planSummary.plan || b.plan || 'free').toUpperCase()}</Badge></div>
         {planSummary && planSummary.life && !planSummary.life.expired && <div className="text-xs text-slate-500">{tpl('active', planSummary.life)}</div>}
         {planSummary && planSummary.life && planSummary.life.expired && <div className="text-xs text-amber-700">{tpl('expired')}</div>}
       </div>
@@ -167,6 +170,14 @@ export default function Cabinet() {
   }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const startAdd = async () => {
+    if (isBusinessLimitReached(data && data.businesses)) {
+      try {
+        WebApp.showAlert(t('err.limit_businesses'));
+      } catch (e) {
+        /* вне Telegram */
+      }
+      return;
+    }
     try {
       const r = await ownerApi('presets_list', {});
       setAdding((r && r.items) || []);

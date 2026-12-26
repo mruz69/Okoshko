@@ -10,10 +10,6 @@ export default function Home({ business, extra, nextBooking, onServices, onBooki
   return (
     <div className="slotly-home px-4 pt-5 pb-5 space-y-6">
       <ProfileHeader name={business && business.name} emoji={emoji} profile={profile} />
-      <div className="slotly-home-intro">
-        <p className="slotly-eyebrow">SLOTLY · BEAUTY & CARE</p>
-        <p className="slotly-tagline">Красота. Забота. Результат.</p>
-      </div>
       <ProfileLinks profile={profile} />
 
       {about ? (
