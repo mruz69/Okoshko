@@ -244,17 +244,32 @@ body {
 }
 .slotly-owner-design .slotly-owner-page-head { padding: .25rem .15rem .65rem; }
 .slotly-owner :is(h1,h2,h3) { color: var(--owner-ink); }
-.slotly-owner :is(input,select,textarea) {
+/* Keep native checkboxes, radios and range sliders out of text-field styling. */
+.slotly-owner :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) {
   border-color: var(--owner-line) !important;
   border-radius: .8rem !important;
   background-color: #fffdfa !important;
   color: var(--owner-ink) !important;
   min-height: 2.75rem;
 }
-.slotly-owner :is(input,select,textarea):focus {
+.slotly-owner :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea):focus {
   border-color: #9c806d !important;
   box-shadow: 0 0 0 3px rgba(156,128,109,.13) !important;
   outline: none;
+}
+.slotly-owner input[type="range"] {
+  min-height: 1.5rem;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+}
+.slotly-owner input[type="checkbox"],
+.slotly-owner input[type="radio"] {
+  min-height: 0;
+  border-radius: revert;
+  background-color: revert !important;
+  color: revert !important;
 }
 .slotly-owner button:focus-visible { outline-color: #9c806d; }
 .slotly-owner-nav {
@@ -290,7 +305,7 @@ body {
   --owner-chart-no-show: var(--slotly-owner-chart-no-show-dark, #7d898e);
   --owner-chart-cancelled: var(--slotly-owner-chart-cancelled-dark, #515c61);
 }
-:root.dark .slotly-owner :is(input,select,textarea) { background-color: #292522 !important; color: var(--owner-ink) !important; }
+:root.dark .slotly-owner :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) { background-color: #292522 !important; color: var(--owner-ink) !important; }
 :root.dark .slotly-owner :is(.bg-slate-50,.bg-slate-100) { background-color: #302b27; }
 :root.dark .slotly-owner-nav { background: color-mix(in srgb, var(--owner-paper) 90%, var(--owner-accent) 10%) !important; }
 @media (min-width: 640px) {
