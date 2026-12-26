@@ -47,7 +47,7 @@ export default function BrandPreview({ style, emoji, name, profile, mode, dark, 
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-3">
                   <span className="font-medium" style={{ color: dark ? "var(--brand-text-dark)" : "var(--brand-text-light)" }}>{tm('brand.pvService1')}</span>
-                  <span className="font-medium" style={{ color: "var(--brand-text-light)" }}>{formatMoney(25, currency)}</span>
+                  <span className="font-medium" style={{ color: dark ? "var(--brand-text-dark)" : "var(--brand-text-light)" }}>{formatMoney(25, currency)}</span>
                 </div>
                 <p className="mt-1 text-sm" style={{ color: "var(--slotly-muted)" }}>{tm('brand.pvSelected')}</p>
               </div>
@@ -58,8 +58,8 @@ export default function BrandPreview({ style, emoji, name, profile, mode, dark, 
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg text-slate-400" style={{ background: "var(--slotly-paper)" }}><Icon name="image" size={20} /></div>
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-3">
-                  <span className="font-medium" style={{ color: "var(--brand-text-light)" }}>{tm('brand.pvService2')}</span>
-                  <span className="font-medium" style={{ color: "var(--brand-text-light)" }}>{formatMoney(40, currency)}</span>
+                  <span className="font-medium" style={{ color: dark ? "var(--brand-text-dark)" : "var(--brand-text-light)" }}>{tm('brand.pvService2')}</span>
+                  <span className="font-medium" style={{ color: dark ? "var(--brand-text-dark)" : "var(--brand-text-light)" }}>{formatMoney(40, currency)}</span>
                 </div>
                 <p className="mt-1 text-sm" style={{ color: "var(--slotly-muted)" }}>{tm('brand.pvDuration')}</p>
               </div>
@@ -68,17 +68,17 @@ export default function BrandPreview({ style, emoji, name, profile, mode, dark, 
         </div>
 
         <div className="space-y-2 border-t p-3" style={{ borderColor: "var(--slotly-line)", background: "var(--slotly-paper)" }}>
-          <div className="flex items-center justify-between text-sm text-slate-700">
+          <div className="flex items-center justify-between text-sm" style={{ color: dark ? "var(--brand-text-dark)" : "var(--brand-text-light)" }}>
             <span>{PV.total} · {formatMoney(25, currency)}</span>
           </div>
-          <div className="w-full rounded-xl px-4 py-3 text-center font-medium text-white" style={{ backgroundColor: 'rgb(var(--c-blue-600))' }}>{tm('brand.pvButton')}</div>
+          <div className="w-full rounded-xl px-4 py-3 text-center font-medium text-white" style={{ backgroundColor: "var(--slotly-accent)" }}>{tm('brand.pvButton')}</div>
         </div>
 
         <div className="flex border-t" style={{ borderColor: "var(--slotly-line)", background: "var(--slotly-paper)", paddingBottom: 'env(safe-area-inset-bottom)' }}>
           {PV.tabs.map((label, i) => (
-            <div key={label} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${i === PV.activeTab ? 'font-semibold' : 'text-slate-500'}`}>
+            <div key={label} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${i === PV.activeTab ? 'font-semibold' : ''}`} style={{ color: i === PV.activeTab ? "var(--slotly-accent)" : "var(--slotly-muted)" }}>
               <Icon name={PV.icons[i]} size={20} />
-              <span style={i === PV.activeTab ? { color: 'var(--slotly-accent)' } : undefined}>{label}</span>
+              <span>{label}</span>
             </div>
           ))}
         </div>
