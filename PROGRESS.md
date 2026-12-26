@@ -9,6 +9,9 @@
 
 ## Последняя работа по UI/UX
 
+- 26.12.2026: по скриншоту пользователя обнаружена причина переключения всей Mini App в тёмную тему при открытии полноэкранного предпросмотра: `BrandPreview` вызывал глобальный `setForcedMode`, меняя `documentElement` для всего приложения. В отдельной ветке удалено глобальное переключение; режим предпросмотра остаётся в локальных CSS-токенах самого preview. PR ожидает CI и production-релиза; после релиза нужна повторная проверка Telegram.
+
+
 - 26.12.2026: PR #43 объединён в `main` (commit `a3e367dd9b7c461e68a0b19380b4dfa25a21ed23`). В production frontend вошёл отдельный UI-only пакет: cover/бренд, QR и Telegram share fallback, theme accents/charts, localization/news feedback, business limit UI, in-app PDF viewer, light/dark brand preview, native owner controls и client font inheritance. GitHub Actions run #89 (`npm test` + `npm run build`) — success; Vercel Preview — READY. Production deployment запущен; Telegram Android/iOS manual QA ещё не выполнена. SQL migrations и Supabase Edge Functions не менялись.
 
 
