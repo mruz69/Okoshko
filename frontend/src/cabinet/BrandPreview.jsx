@@ -1,6 +1,5 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { tm } from './moreText';
-import { setForcedMode } from '../lib/theme.js';
 import Icon from '../components/Icon.jsx';
 import ProfileHeader from '../screens/ProfileHeader.jsx';
 import { formatMoney } from '../lib/format.js';
@@ -19,11 +18,6 @@ export const PV = {
 };
 
 export default function BrandPreview({ style, emoji, name, profile, mode, dark, currency, onClose }) {
-  useEffect(() => {
-    setForcedMode(mode === 'light' || mode === 'dark' ? mode : null);
-    return () => setForcedMode(null);
-  }, [mode]);
-
   const noteMode = mode === 'light' ? PV.noteLight : mode === 'dark' ? PV.noteDark : PV.noteAuto;
 
   return (
