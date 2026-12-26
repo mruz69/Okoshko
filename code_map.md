@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/refund-stars-sync-plan` содержит стек исправлений PR #25–#36 и отдельный stacked PR #38 (26.12.2026).
+> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/brand-preview-theme-consistency` содержит стек PR #25–#36, PR #38 и UI-исправление PR #39 (26.12.2026).
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -92,7 +92,7 @@
 | `Templates.jsx` | Шаблоны; шесть переменных вставляются кнопками, но placeholders остаются редактируемыми в textarea (SLOT-005) |
 | `DocumentationViewer.jsx`, `docLink.js` | Встроенный same-origin PDF viewer в настройках, внешнее открытие и скачивание документации (PR #36) |
 | `Appearance.jsx` | Внешний вид кабинета владельца (не клиентская тема) |
-| `Design.jsx`, `BrandTheme.jsx`, `BrandPreview.jsx` | Клиентский бренд, дизайн и предпросмотр |
+| `Design.jsx`, `BrandTheme.jsx`, `BrandPreview.jsx` | Клиентский бренд, дизайн и предпросмотр; полный предпросмотр использует выбранный акцент для CTA/активной навигации и контрастный цвет текста для обоих режимов (SLOT-009) |
 | `ColorPicker.jsx`, `FontSelect.jsx`, `FontPicker.jsx` | Выбор цвета и шрифта |
 | `MediaEditor.jsx` | UI редактора изображений |
 | `backNav.js` | Telegram BackButton для вложенной owner-навигации |
@@ -283,6 +283,6 @@
 ## 12. Точка актуальности
 
 - Repository: `mruz69/Okoshko`
-- Branch: `fix/refund-stars-sync-plan` (PR #38 stacked on PR #36; PR #25–#36 remain open)
-- Code state commit: `1d2ebc732b6b7e45bb1464eaf8255f8c0d0238a9`
+- Branch: `fix/brand-preview-theme-consistency` (PR #39 stacked on PR #38; PR #38 stacked on PR #36; PR #25–#36 remain open)
+- Code state commit: `cabebc8b99472b0f4afdca436bc1b89a5cbe0bed`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
