@@ -47,7 +47,7 @@ export default function BrandPreview({ style, emoji, name, profile, mode, dark, 
               <div className="min-w-0 flex-1">
                 <div className="flex justify-between gap-3">
                   <span className="font-medium" style={{ color: dark ? "var(--brand-text-dark)" : "var(--brand-text-light)" }}>{tm('brand.pvService1')}</span>
-                  <span className="font-medium" style={{ color: "var(--brand-text-light)" }}>{formatMoney(25, currency)}</span>
+                  <span className="font-medium" style={{ color: dark ? "var(--brand-text-dark)" : "var(--brand-text-light)" }}>{formatMoney(25, currency)}</span>
                 </div>
                 <p className="mt-1 text-sm" style={{ color: "var(--slotly-muted)" }}>{tm('brand.pvSelected')}</p>
               </div>
