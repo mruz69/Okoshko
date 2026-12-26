@@ -3,6 +3,7 @@ import { t, ownerApi, slugify, deviceTimezone, clientLink } from './lib';
 import { Notice, Btn, Field, Input, Select, WeekEditor, defaultWeek, weekToApi } from './ui';
 import Share from './Share';
 import { twz, wizErr } from './wizardText';
+import { validateWeek } from './wizardValidation.js';
 
 const TZS = ['Europe/Minsk', 'Europe/Moscow', 'Europe/Kiev', 'Europe/Vilnius', 'Europe/Riga', 'Europe/Tallinn', 'Europe/Warsaw', 'Europe/Berlin', 'Europe/London', 'Asia/Tbilisi', 'Asia/Yerevan', 'Asia/Almaty', 'Asia/Tashkent', 'Asia/Dubai'];
 const CURS = ['BYN', 'RUB', 'UAH', 'KZT', 'PLN', 'EUR', 'USD', 'GEL', 'UZS'];
@@ -321,17 +322,27 @@ export default function Wizard({ presets, resume, onDone, onCancel }) {
 
   /* шаг 6: рабочее время */
   if (step === 6) {
+    const next = () => {
+      const validation = validateWeek(week);
+      if (validation) {
+        setErr(twz(validation === 'no_work_days' ? 'step6.noDays' : 'step6.invalidTime'));
+        return;
+      }
+      setErr('');
+      setStep(7);
+    };
     return (
       <div className="space-y-3">
         <Steps n={6} />
         <h1 className="text-xl font-semibold">{twz('step6.title')}</h1>
         <p className="text-sm text-slate-600">{twz('step6.hint')}</p>
         <WeekEditor value={week} onChange={setWeek} />
+        {err && <Notice kind="error">{err}</Notice>}
         <div className="flex gap-2">
           <Btn variant="secondary" onClick={() => setStep(5)}>
             {t('common.back')}
           </Btn>
-          <Btn className="flex-1" onClick={() => setStep(7)}>
+          <Btn className="flex-1" onClick={next}>
             {t('common.next')}
           </Btn>
         </div>
