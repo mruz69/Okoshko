@@ -173,6 +173,14 @@ VALUES ('template_toggle', 'owner_act_template_toggle', true)
 ON CONFLICT (action) DO UPDATE
 SET fn = EXCLUDED.fn, is_enabled = true;
 
+-- These are new SECURITY DEFINER functions. The project's default function ACL
+-- grants EXECUTE to anon/authenticated, so explicitly restrict both entry points
+-- to the trusted service-role owner API dispatcher.
+REVOKE ALL ON FUNCTION public.owner_template_toggle(bigint, jsonb) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.owner_act_template_toggle(bigint, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.owner_template_toggle(bigint, jsonb) TO service_role;
+GRANT EXECUTE ON FUNCTION public.owner_act_template_toggle(bigint, jsonb) TO service_role;
+
 CREATE OR REPLACE FUNCTION public.claim_due_notifications_base(p_limit integer DEFAULT 30)
 RETURNS jsonb
 LANGUAGE plpgsql
