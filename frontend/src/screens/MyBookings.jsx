@@ -2,6 +2,7 @@ import { t } from '../i18n/index.js';
 import { formatMoney, fullDateLabel } from '../lib/format.js';
 import { Notice, Spinner, Button, errorText } from '../components/ui.jsx';
 import { tr } from '../i18n/reschedule.js';
+import { canShowCancelAction } from '../cabinet/bookingActions.js';
 
 export default function MyBookings({ state, onCancel, onReload, onReschedule }) {
   return (
@@ -36,9 +37,11 @@ export default function MyBookings({ state, onCancel, onReload, onReschedule }) 
                       {tr('btn')}
                     </Button>
                   ) : null}
-                  <Button variant="secondary" onClick={() => onCancel(b)} testId={'cancel-' + b.id}>
-                    {t('bookings.cancel')}
-                  </Button>
+                  {canShowCancelAction(b) ? (
+                    <Button variant="secondary" onClick={() => onCancel(b)} testId={'cancel-' + b.id}>
+                      {t('bookings.cancel')}
+                    </Button>
+                  ) : null}
                 </div>
               </div>
             ))
