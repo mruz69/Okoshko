@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `cfd920d4fe99f5bb8eb595a5f0170fc6a7d2af50` (26.12.2026). PR #43–#48 включены; PR #47 добавил SQL migration source, но production DB не изменялась.
+> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `cfd920d4fe99f5bb8eb595a5f0170fc6a7d2af50` (26.12.2026). PR #43–#48 включены; PR #47 добавил SQL migration source; production migration `20261226082426_client_cancel_availability` применена 26.12.2026.
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -22,7 +22,7 @@
 │   ├── public/                 Статические ресурсы и копия документации
 │   └── package.json            Зависимости и команды Vite
 ├── supabase/
-│   ├── migrations/             Девять SQL-миграций в Git; девять записей в удалённой истории
+│   ├── migrations/             Девять SQL-миграций в Git; десять записей в удалённой истории (одно историческое расхождение сохраняется)
 │   └── functions/              Шесть Edge Functions: client API, owner API, media, QR export, bot и notifications worker
 ├── docs/                       Документация, планы, PDF и скрипт сборки
 ├── Cabinet.jsx                 Устаревший/неподключённый корневой дубль кабинета
@@ -145,7 +145,7 @@
 - `20261219122154_client_service_image_urls.sql` — расширение публичного payload изображениями услуг.
 - `20261220135440_set_search_path_on_helper_functions.sql` — фиксированный search_path для 11 helper-функций.
 - `20261220135644_move_notification_worker_secret_to_vault.sql` — перенос секрета cron worker из SQL-команды в Supabase Vault.
-- `20261220135714_reinstall_pg_net_in_extensions_schema.sql` — переустановка pg_net 0.20.4 с регистрацией extension в `extensions`.\n- `20261224100000_client_cancel_availability.sql` — расширяет `my_bookings` полем `can_cancel`; source merged in PR #47, not applied to production.
+- `20261220135714_reinstall_pg_net_in_extensions_schema.sql` — переустановка pg_net 0.20.4 с регистрацией extension в `extensions`.\n- `20261224100000_client_cancel_availability.sql` — расширяет `my_bookings` полем `can_cancel`; source merged in PR #47, applied to production as migration version `20261226082426`.
 
 В удалённой Supabase БД применено девять миграций. История содержит также `20261217141750_harden_definer_search_path_and_storage_writes`, исходный SQL которой пока не восстановлен в Git.
 
