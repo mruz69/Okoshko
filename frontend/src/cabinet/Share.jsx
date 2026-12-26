@@ -7,6 +7,7 @@ import { safeImageUrl } from '../lib/safeUrl.js';
 import { buildTelegramShareUrl } from './telegramShare.js';
 import { normalizeBrand, brandAccentHex } from '../lib/brand.js';
 import { edgeFunctionUrl, fetchWithTimeout, SUPABASE_ANON_KEY } from '../lib/runtimeConfig.js';
+import { brandQrPalette } from './qrBrandPalette.js';
 
 const TEMPLATES = [
   { id: 'classic', label: 'Яркие волны', hint: 'Персик, фуксия и индиго' },
@@ -98,7 +99,7 @@ async function drawQr(canvas, { link, name, template, brandColor, logoUrl, sloga
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas_unavailable');
 
-  const palette = PALETTES[template] || PALETTES.classic;
+  const palette = template === 'brand' ? brandQrPalette(brandColor) : (PALETTES[template] || PALETTES.classic);
   drawBackground(ctx, width, height, palette, template, brandColor);
 
   // Белая карточка и отдельная белая тихая зона сохраняют высокий контраст QR.
@@ -107,6 +108,14 @@ async function drawQr(canvas, { link, name, template, brandColor, logoUrl, sloga
   const cardW = 650;
   const cardH = 764;
   roundedRect(ctx, cardX, cardY, cardW, cardH, 58, '#ffffff');
+  if (template === 'brand') {
+    ctx.save();
+    ctx.strokeStyle = palette.cardBorder;
+    ctx.lineWidth = 12;
+    roundedRect(ctx, cardX + 6, cardY + 6, cardW - 12, cardH - 12, 52, 'rgba(255,255,255,0)');
+    ctx.stroke();
+    ctx.restore();
+  }
 
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.ink;
