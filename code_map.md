@@ -22,7 +22,7 @@
 │   ├── public/                 Статические ресурсы и копия документации
 │   └── package.json            Зависимости и команды Vite
 ├── supabase/
-│   ├── migrations/             Восемь SQL-миграций в Git; девять записей в удалённой истории
+│   ├── migrations/             Девять SQL-миграций в Git; девять записей в удалённой истории
 │   └── functions/              Шесть Edge Functions: client API, owner API, media, QR export, bot и notifications worker
 ├── docs/                       Документация, планы, PDF и скрипт сборки
 ├── Cabinet.jsx                 Устаревший/неподключённый корневой дубль кабинета
@@ -245,5 +245,5 @@
 
 - Repository: `mruz69/Okoshko`
 - Branch: `main`
-- Commit: `e78290f7e1259fc0efe7d35acd35fc5157398260`
+- Commit: `c41610af6d1a91b7862dcfea7ff2f5d830671cf3`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
