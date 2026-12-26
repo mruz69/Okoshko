@@ -30,7 +30,7 @@
 | SLOT-013 | P2 | Навигация | Довести монохромные SVG-иконки и адаптацию нижней панели к теме | FIXED | Code audit: `Icon.jsx` использует `stroke=currentColor` без заливок; client tabs и owner nav наследуют тему/акцент через CSS. Нужна только визуальная приёмка light/dark на Android/iOS. |
 | SLOT-014 | P1 | QR | Исправить различие/оформление шаблона QR с цветом бренда | FIXED | PR #46 в main и Production READY: фоновые ленты, контур карточки и модули QR строятся из фирменного accent цвета; добавлены unit-тесты. Нужна ручная PNG scan/визуальная приёмка Android/iOS. |
 | SLOT-015 | P1 | QR | Проверить действие «Поделиться» и отправку QR владельцу в Telegram | FIXED | Добавлен Telegram share chooser fallback, если WebView не умеет делиться PNG; есть отдельная отправка ссылки. PR #43 в main; проверить Android/iOS. |
-| SLOT-016 | P1 | QR | Проверить сохранение QR на Android и iOS | TODO | Отдельная ручная приёмка |
+| SLOT-016 | P1 | QR | Проверить сохранение QR на Android и iOS | IN PROGRESS | Добавлена обработка сбоев FileReader и подготовки `qr_upload` в ветке `fix/qr-export-file-reader-fallback`; после CI/Preview остаётся обязательная ручная проверка PNG download/share на Android и iOS. |
 | SLOT-017 | P2 | Оплата | Проверить сценарии /paysupport и /refund | BLOCKED | PR #34 и #38 подготовлены, но открыты и stacked на UI/documentation PR. #38 добавляет безопасную синхронизацию Stars refund → subscription state; Node tests 5/5, но Deno/SQL integration не проверены (отдельной test DB нет), production migration и `rapid-responder` не развернуты. Перед выкладкой нужна изолированная проверка Edge Function/SQL и отдельное разрешение на production deploy. |
 | SLOT-018 | P3 | Оплата | Исследовать оплату картой и автоматическое продление Pro | TODO | Отложено; сейчас продление ручное |
 | SLOT-019 | P2 | Рассылки | Спроектировать/реализовать рассылки | TODO | Отдельный объём после стабилизации текущих функций |
@@ -57,6 +57,8 @@
 | SLOT-XXX | P2 | Область | Краткое проверяемое описание | TODO | Критерий готовности и нужная ручная проверка |
 
 ## История обновлений
+
+- 26.12.2026 — SLOT-016: найден риск зависания QR-экспорта при ошибках FileReader; подготовлена обработка error/abort/upload failure и fallback-подсказки. Ожидает CI/Preview и Android/iOS ручной приёмки.
 
 - 26.12.2026 — PR #44: fullscreen brand preview изолирован от глобальной темы; Production READY, пользователь подтвердил исправление.
 - 26.12.2026 — PR #45: немедленная валидация графика на шаге 6 onboarding; Production READY.\n- 26.12.2026 — PR #46: brand QR palette теперь явно отличается и зависит от цвета бизнеса; Production READY, ручной PNG scan ожидается.\n- 26.12.2026 — PR #47: UI читает `can_cancel` из `my_bookings`; migration merged, но production DB не изменялась, задача заблокирована до разрешения на миграцию.

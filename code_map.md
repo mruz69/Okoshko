@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Срез репозитория `mruz69/Okoshko`, ветка `main`, commit `cfd920d4fe99f5bb8eb595a5f0170fc6a7d2af50` (26.12.2026). PR #43–#48 включены; PR #47 добавил SQL migration source; production migration `20261226082426_client_cancel_availability` применена 26.12.2026.
+> Срез репозитория `mruz69/Okoshko`, ветка `main`, базовый commit `882486fa98fefc4e4999fa1c228645e443ccdaf1` (26.12.2026). PR #43–#48 включены; текущая рабочая ветка `fix/qr-export-file-reader-fallback` содержит дополнительную обработку ошибок подготовки QR PNG; PR #47 добавил SQL migration source; production migration `20261226082426_client_cancel_availability` применена 26.12.2026.
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -83,7 +83,7 @@
 | `Report.jsx`, `ReportCharts.jsx`, `ReportExpenses.jsx` | Метрики, графики и расходы |
 | `NewsManage.jsx` | CRUD новостей и изображения |
 | `ReviewsManage.jsx` | Модерация/управление отзывами |
-| `Share.jsx` | QR-постеры с фонами/слоганом, Canvas PNG, предварительная загрузка и Telegram `downloadFile` через HTTPS endpoint; brand palette — `qrBrandPalette.js` |
+| `Share.jsx` | QR-постеры с фонами/слоганом, Canvas PNG, предварительная загрузка и Telegram `downloadFile` через HTTPS endpoint; ошибки FileReader/upload переводят экспорт в fallback-состояние с понятной подсказкой; brand palette — `qrBrandPalette.js` |
 | `Settings.jsx` | Основные настройки, валюта и правила записи |
 | `ProfileEdit.jsx`, `AboutEdit.jsx` | Контакты и описание бизнеса |
 | `Plan.jsx` | Тариф и ограничения |
