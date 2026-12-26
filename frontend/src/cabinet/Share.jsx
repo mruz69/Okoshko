@@ -233,10 +233,16 @@ export default function Share({ slug, name, ctx }) {
         const businessId = ctx && ctx.business && (ctx.business.id || ctx.business.business_id);
         const endpoint = edgeFunctionUrl('rapid-processor');
         if (businessId && endpoint && SUPABASE_ANON_KEY && window.Telegram?.WebApp?.initData) {
+          const finishUploadPreparation = (fallbackMessage = '') => {
+            if (!active) return;
+            if (fallbackMessage) setMessage(fallbackMessage);
+            setRenderState('ready');
+          };
           const reader = new FileReader();
           reader.onload = async () => {
             try {
               const encoded = String(reader.result || '').split(',')[1] || '';
+              if (!encoded) throw new Error('qr_file_read_empty');
               const response = await fetchWithTimeout(endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
@@ -249,14 +255,29 @@ export default function Share({ slug, name, ctx }) {
               const result = await response.json();
               if (response.ok && result?.ok && typeof result.data?.url === 'string') {
                 downloadUrlRef.current = result.data.url;
+              } else {
+                throw new Error('qr_upload_url_missing');
               }
             } catch (error) {
               console.warn('qr_download_prepare_failed');
-            } finally {
-              if (active) setRenderState('ready');
+              finishUploadPreparation('Не удалось подготовить загрузку через Telegram. Попробуйте «Поделиться» или отправить ссылку.');
+              return;
             }
+            finishUploadPreparation();
           };
-          reader.readAsDataURL(blob);
+          reader.onerror = () => {
+            console.warn('qr_file_read_failed');
+            finishUploadPreparation('Не удалось подготовить файл. Попробуйте «Поделиться» или отправить ссылку.');
+          };
+          reader.onabort = () => {
+            finishUploadPreparation('Подготовка файла прервана. Попробуйте ещё раз.');
+          };
+          try {
+            reader.readAsDataURL(blob);
+          } catch (error) {
+            console.warn('qr_file_read_start_failed');
+            finishUploadPreparation('Не удалось подготовить файл. Попробуйте «Поделиться» или отправить ссылку.');
+          }
         } else {
           setRenderState('ready');
         }
