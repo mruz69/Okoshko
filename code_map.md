@@ -141,7 +141,7 @@
 - `paymentOps.js` validates the admin `/refund` command and recognizes Telegram's already-refunded response so a retry can complete database synchronization.
 - `admin_refund_stars_subscription(text)` is service-role-only. It locks the business before the subscription, matching `activate_subscription()` lock order.
 - Entitlement is reconciled only when the business plan and expiry are still explained by the refunded subscription. A cancelled subscription row alone is not treated as proof of refund; later manual extensions and other active entitlements are preserved.
-- Candidate migration: `20261226124800_refund_stars_sync_plan.sql`. It is not applied to production. Deno/Postgres integration tests and deployment approval remain outstanding.
+- Candidate migration: `20261226124800_refund_stars_sync_plan.sql`. It is not applied to production. A dedicated GitHub Actions workflow runs the Node helper tests. Deno/Postgres integration tests and deployment approval remain outstanding. Draft PR #50; Vercel Preview READY.
 ### SQL миграции
 В Git представлены девять миграций:
 - `20261217141826_move_btree_gist_to_extensions_schema.sql` — восстановленный источник перемещения `btree_gist` в `extensions`.
