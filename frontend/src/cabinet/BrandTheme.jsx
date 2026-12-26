@@ -99,6 +99,13 @@ export default function BrandTheme({ ctx, embedded = false }) {
     '--r-2xl': r[2],
     '--brand-text-light': brandTextColor(form, false),
     '--brand-text-dark': brandTextColor(form, true),
+    /* Keep preview surfaces in the same forced mode as its text, even when the owner device uses the opposite mode. */
+    '--slotly-paper': dark ? '#171615' : '#fbf7f2',
+    '--slotly-card': dark ? 'rgba(43,41,39,.92)' : 'rgba(255,255,255,.78)',
+    '--slotly-line': dark ? '#49423d' : '#e8ddd3',
+    '--slotly-ink': dark ? '#f5eee7' : '#302723',
+    '--slotly-muted': dark ? '#b7aaa0' : '#81736b',
+    '--font-sans': FONTS[form.font],
     fontFamily: FONTS[form.font],
   };
 
