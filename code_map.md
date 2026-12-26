@@ -284,5 +284,5 @@
 
 - Repository: `mruz69/Okoshko`
 - Branch: `fix/brand-preview-theme-consistency` (PR #39 stacked on PR #38; PR #38 stacked on PR #36; PR #25–#36 remain open)
-- Code state commit: `1d2ebc732b6b7e45bb1464eaf8255f8c0d0238a9`
+- Code state commit: `cabebc8b99472b0f4afdca436bc1b89a5cbe0bed`
 - Audited paths: весь Git tree; выборочно прочитаны entry points, API clients, core owner/client components, все пять активных Edge Functions, миграции, удалённая migration history, SQL helper/API functions, ACL/RLS и Supabase Advisors.
