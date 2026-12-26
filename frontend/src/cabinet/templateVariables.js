@@ -6,7 +6,7 @@ export const TEMPLATE_VARIABLE_CHIPS = TEMPLATE_VARIABLES;
 
 export function unknownTemplateVariables(body) {
   const unknown = [];
-  String(body || '').replace(/\\{(\\w+)\\}/g, (_match, key) => {
+  String(body || '').replace(/\{(\w+)\}/g, (_match, key) => {
     if (!TEMPLATE_VARIABLES.includes(key) && !unknown.includes(key)) unknown.push(key);
     return _match;
   });
