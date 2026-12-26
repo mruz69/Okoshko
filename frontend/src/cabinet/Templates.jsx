@@ -130,6 +130,22 @@ function Editor({ item, data, ctx, onClose, onChanged }) {
 export default function Templates({ ctx }) {
   const [state, setState] = useState({ loading: true, error: null, data: null });
   const [open, setOpen] = useState(null);
+  const [toggleBusy, setToggleBusy] = useState(null);
+  const [toggleError, setToggleError] = useState(null);
+
+  const toggleTemplate = async (item) => {
+    const enabled = item.is_enabled !== false;
+    setToggleBusy(item.kind);
+    setToggleError(null);
+    try {
+      const next = await ctx.call('template_toggle', { kind: item.kind, is_enabled: !enabled });
+      setState({ loading: false, error: null, data: next });
+    } catch (e) {
+      setToggleError(errMsg(e));
+    } finally {
+      setToggleBusy(null);
+    }
+  };
 
   const load = () => {
     setState({ loading: true, error: null, data: null });
@@ -172,13 +188,29 @@ export default function Templates({ ctx }) {
       <div className="space-y-2">
         {data.items.map((x) =>
           editable ? (
-            <button key={x.kind} type="button" onClick={() => setOpen(x.kind)} className="w-full space-y-1 rounded-xl border border-slate-200 p-3 text-left active:bg-slate-50">
+            <div key={x.kind} className="space-y-2 rounded-xl border border-slate-200 p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium text-slate-900">{tm('tpl.kind.' + x.kind)}</span>
-                {x.is_custom ? <Badge tone="green">{tm('tpl.custom')}</Badge> : <Badge>{tm('tpl.standard')}</Badge>}
+                <button type="button" onClick={() => setOpen(x.kind)} className="min-w-0 flex-1 text-left">
+                  <span className="block text-sm font-medium text-slate-900">{tm('tpl.kind.' + x.kind)}</span>
+                  <span className="mt-1 block line-clamp-2 whitespace-pre-line text-xs text-slate-500">{x.body}</span>
+                </button>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  {x.is_custom ? <Badge tone="green">{tm('tpl.custom')}</Badge> : <Badge>{tm('tpl.standard')}</Badge>}
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={x.is_enabled !== false}
+                    aria-label={tm('tpl.toggle', { name: tm('tpl.kind.' + x.kind) })}
+                    disabled={toggleBusy === x.kind}
+                    onClick={() => toggleTemplate(x)}
+                    className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors disabled:opacity-50 ${x.is_enabled !== false ? 'bg-emerald-500' : 'bg-slate-300'}`}
+                  >
+                    <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${x.is_enabled !== false ? 'translate-x-6' : 'translate-x-1'}`} />
+                  </button>
+                  <span className="text-[10px] text-slate-500">{tm(x.is_enabled === false ? 'tpl.disabled' : 'tpl.enabled')}</span>
+                </div>
               </div>
-              <div className="line-clamp-2 whitespace-pre-line text-xs text-slate-500">{x.body}</div>
-            </button>
+            </div>
           ) : (
             <div key={x.kind} className="w-full space-y-1 rounded-xl border border-slate-200 p-3">
               <div className="flex items-center justify-between gap-2">
@@ -190,6 +222,7 @@ export default function Templates({ ctx }) {
           )
         )}
       </div>
+      {toggleError && <Notice kind="error">{toggleError}</Notice>}
       {item && (
         <Editor
           key={item.kind}

@@ -1,6 +1,6 @@
 # Slotly — code map и технический аудит
 
-> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/in-app-documentation-preview` содержит стек исправлений PR #25–#36 (24.12.2026).
+> Рабочая карта `mruz69/Okoshko`: base `main` commit `845f10230f3dfd20a3b4b53902b8aaaf4904d2e5`; рабочая ветка `fix/notification-template-preferences` содержит стек исправлений PR #25–#37 (24.12.2026).
  > Документ описывает фактическое содержимое Git и сверенные снимки Supabase Edge Functions. Production-конфигурация и удалённая БД всё ещё содержат зависимости, которые не воспроизводятся из Git.
 > Обновлять после каждого существенного изменения архитектуры. Подробный перечень файлов важнее краткого README.
 
@@ -22,7 +22,7 @@
 │   ├── public/                 Статические ресурсы и копия документации
 │   └── package.json            Зависимости и команды Vite
 ├── supabase/
-│   ├── migrations/             Восемь SQL-миграций в main; PR #26 и #30 добавляют две pending миграции; девять записей в удалённой истории
+│   ├── migrations/             Восемь SQL-миграций в main; PR #26, #30 и #37 добавляют три pending миграции; девять записей в удалённой истории
 │   └── functions/              Шесть Edge Functions: client API, owner API, media, QR export, bot и notifications worker
 ├── docs/                       Документация, планы, PDF и скрипт сборки
 ├── Cabinet.jsx                 Устаревший/неподключённый корневой дубль кабинета
@@ -89,7 +89,7 @@
 | `ProfileEdit.jsx`, `AboutEdit.jsx` | Контакты и описание бизнеса |
 | `Plan.jsx` | Тариф и ограничения |
 | `Integrations.jsx` | Интеграции |
-| `Templates.jsx` | Шаблоны; шесть переменных вставляются кнопками, но placeholders остаются редактируемыми в textarea (SLOT-005) |
+| `Templates.jsx` | Шаблоны уведомлений и переключатели включения/отключения пяти редактируемых Telegram-событий (PR #37); placeholders по-прежнему редактируются вручную (SLOT-005) |
 | `DocumentationViewer.jsx`, `docLink.js` | Встроенный same-origin PDF viewer в настройках, внешнее открытие и скачивание документации (PR #36) |
 | `Appearance.jsx` | Внешний вид кабинета владельца (не клиентская тема) |
 | `Design.jsx`, `BrandTheme.jsx`, `BrandPreview.jsx` | Клиентский бренд, дизайн и предпросмотр |
@@ -142,11 +142,15 @@
 
 **Важно:** восстановленные файлы — снимки развернутых функций, а не доказательство того, что их SQL/RPC зависимости полностью воспроизводимы из Git. После изменений исходников Edge Functions нужно явно деплоить соответствующую функцию; Git push сам по себе не обновляет Supabase.
 
-### Notification preferences / templates (live DB audit)
-- `notification_templates.is_enabled` exists and `claim_due_notifications_base()` checks it when selecting message bodies.
-- `owner_templates_list()` does not return `is_enabled`; `owner_template_save()` always writes `is_enabled=true`, so owners cannot manage this flag through the current UI/API.
-- `claim_due_notifications_base()` filters `is_enabled` before preferring a business-specific template over the global template. A disabled business override can therefore be skipped in favor of the enabled global row; proper opt-out requires explicit disabled-override handling and marking pending outbox messages skipped.
-- `Templates.jsx` offers six insertion chips but still permits manual placeholder editing in the textarea; `delay` is allowed by backend validation but not offered as a chip. Screenshot is needed before changing the editor interaction.
+### Notification preferences / templates (live DB audit + PR #37)
+- `notification_templates.is_enabled` is exposed by `owner_templates_list()`; `owner_template_toggle()` creates or updates a business override, routed through the `template_toggle` owner action.
+- `owner_template_save()` now preserves the enabled flag when editing message text, so editing does not silently re-enable a disabled notification.
+- `claim_due_notifications_base()` selects a business-specific override before checking `is_enabled`. A disabled override returns a null body, and `super-api` finishes the outbox row as `skipped: template_disabled` instead of falling back to the global default.
+- The toggle action retains the Free plan's one-custom-template limit. Five editable kinds are available: 24h/3h reminders, booking created, owner cancellation, and owner reschedule.
+- Migration `20261224110000_notification_template_preferences.sql` is pending SQL validation on a separate DB; it has not been applied to production.
+- `Templates.jsx` still permits manual placeholder editing in the textarea; SLOT-005 remains separate and awaits the reference screenshot.
+
+- New SECURITY DEFINER functions `owner_template_toggle()` and `owner_act_template_toggle()` are explicitly revoked from `PUBLIC`, `anon`, and `authenticated`; EXECUTE is granted only to `service_role`. This is required because production default function ACL grants EXECUTE to anon/authenticated unless explicitly revoked.
 
 ### Business deletion (live DB audit)
 - No `business_delete` or business-archive RPC exists in the repository or live public SQL function list.
@@ -154,20 +158,20 @@
 - Storage buckets (`slotly-media`, `slotly-qr-private`) are outside the relational cascade; deleting a business row alone would leave storage objects orphaned.
 - A direct delete would erase payment/subscription history along with customer data. Implement only after choosing archive vs permanent erasure, payment-audit retention, and storage cleanup behavior. No production rows were changed.
 
-### Payments / refunds (live DB audit)
-- `supabase/functions/rapid-responder/paymentOps.js` and `.test.js` (PR #34) parse admin refund arguments; the edge handler only acknowledges `/paysupport` after Telegram confirms admin delivery.
-- `pay_invoice_info`, `pay_my_businesses`, and `activate_subscription` are `SECURITY DEFINER`; `activate_subscription` locks the business row and uses a unique Stars charge index for idempotency.
-- `effective_plan()` derives access from `businesses.plan` and `plan_expires_at`, not `subscriptions.status`. Therefore changing a subscription row to `cancelled` alone does not revoke Pro.
-- Current `/refund` handler calls Telegram `refundStarPayment`; on success it tells the admin to remove Pro manually. The documented policy says a successful refund disables Pro, so the current process is not end-to-end.
-- `/paysupport` sends the issue to the admin but does not check Telegram's `{ok:true}` result before acknowledging the user.
-- Read-only production counts: two Stars subscription rows are `cancelled` while their `current_period_end` is still in the future; two businesses have unexpired Pro. Their relationship to any historical refunds cannot be inferred safely. No rows were changed.
+### Payments / refunds (live DB audit + PR #34)
+- `supabase/functions/rapid-responder/paymentOps.js` and `.test.js` parse admin refund arguments; PR #34 also checks Telegram's `{ok:true}` before acknowledging `/paysupport`. PR #34 is not deployed to the live Edge Function.
+- `activate_subscription` stores `telegram_payment_charge_id` in `subscriptions.external_id`, locks the business row, expires the previous active/trial subscription, and inserts the new active Stars subscription. A unique Stars charge index provides idempotency.
+- `effective_plan()` derives access from `businesses.plan` and `plan_expires_at`, not `subscriptions.status`; marking a subscription `refunded` alone does not revoke Pro.
+- Current production `/refund` calls Telegram `refundStarPayment` but does not synchronize business plan; PR #34 adds validation and tells the admin to remove Pro manually. The documented policy says a successful refund disables Pro, so the flow is not end-to-end.
+- `subscriptions.external_id` gives a reliable lookup for the refunded charge. A safe refund RPC must be idempotent, mark the matching Stars row `refunded`, and only adjust access if it was the current active subscription: restore the latest still-valid, unrefunded previous Stars period if one exists, otherwise set Free. Refunding an older charge must not downgrade a later active payment.
+- Existing historical rows with status `cancelled` and future period ends cannot be safely interpreted as refunds; no production rows were changed.
 
 ### Notification delivery (live DB audit)
 - `booking_events_notify` trigger calls `trg_booking_events_notify()` after inserts into `booking_events`; it queues owner/client messages for booking cancellation and rescheduling.
 - `super-api/index.ts` claims due notifications and sends Telegram messages; the live `slotly-notifications` cron runs every minute. Production outbox showed successful cancellation/reschedule deliveries in the last 30 days; older `no_channel` skips are expected when a client has no Telegram write permission.
 
 ### SQL миграции
-В `main` представлены восемь миграций; PR #26 и PR #30 добавляют две новые аддитивные миграции (будущие 9-я и 10-я в Git; обе ещё не применены к production):
+В `main` представлены восемь миграций; PR #26, #30 и #37 добавляют три новые аддитивные миграции (будущие 9-я–11-я в Git; все ещё не применены к production):
 - `20261217141826_move_btree_gist_to_extensions_schema.sql` — восстановленный источник перемещения `btree_gist` в `extensions`.
 - `20261218123334_add_brand_text_color.sql` — хранение/валидация цвета текста темы бренда.
 - `20261218124940_stage20_media_uploads.sql` — `services.image_url`, media prepare/attach RPC, owner action и публичный каталог; timestamp выровнен с удалённой историей.
@@ -247,7 +251,7 @@
 Порядок специально выбран так, чтобы сначала обеспечить наблюдаемость и тесты, а не переписывать всё сразу.
 
 1. **Сверка runtime и исходников (P0, частично выполнено):** исходники всех пяти активных Edge Functions представлены в Git; проверены RPC entry points, ACL/security-definer surface и часть helper-функций. Секрет уведомлений вынесен в Vault, cron run проверен. Остаётся восстановить исходник исторической security/storage migration и проверить bot/worker runtime контракты.
-2. **Воспроизводимость БД:** восемь миграций представлены в main; две новые аддитивные миграции подготовлены в PR #26 и PR #30, но отсутствуют baseline и одна историческая migration source. Получить точный schema dump, сравнить с history/hash и только затем добавить воспроизводимую baseline/forward chain.
+2. **Воспроизводимость БД:** восемь миграций представлены в main; три новые аддитивные миграции подготовлены в PR #26, PR #30 и PR #37, но отсутствуют baseline и одна историческая migration source. Получить точный schema dump, сравнить с history/hash и только затем добавить воспроизводимую baseline/forward chain.
 3. **Тестовая основа:** базовый `node:test` и CI test/build уже добавлены; расширить покрытие timezone, API wrappers и критических booking/media flows, затем добавить ESLint и статические проверки.
 4. **Единый транспорт:** унифицировать fetch, auth initData, timeout/abort, JSON parsing, error mapping, observability; сохранить совместимость ответов.
 5. **Разделение клиентского App (начато):** bootstrap hook и парсер Telegram start params вынесены; далее выделить booking flow, bookings/reschedule, news/reviews; оставить App композиционным слоем.
