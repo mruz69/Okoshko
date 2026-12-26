@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Spinner, Notice, Btn, Badge, TextArea, Sheet, ConfirmDialog } from './ui';
 import { tm, errMsg } from './moreText';
 import { tlk } from './templatesLockText';
+import { TEMPLATE_VARIABLE_CHIPS, unknownTemplateVariables } from './templateVariables.js';
 
 const REMINDERS = ['reminder_24h', 'reminder_3h'];
 const MAX = 1000;
