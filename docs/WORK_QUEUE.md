@@ -31,7 +31,7 @@
 | SLOT-014 | P1 | QR | Исправить различие/оформление шаблона QR с цветом бренда | FIXED | PR #46 в main и Production READY: фоновые ленты, контур карточки и модули QR строятся из фирменного accent цвета; добавлены unit-тесты. Нужна ручная PNG scan/визуальная приёмка Android/iOS. |
 | SLOT-015 | P1 | QR | Проверить действие «Поделиться» и отправку QR владельцу в Telegram | FIXED | Добавлен Telegram share chooser fallback, если WebView не умеет делиться PNG; есть отдельная отправка ссылки. PR #43 в main; проверить Android/iOS. |
 | SLOT-016 | P1 | QR | Проверить сохранение QR на Android и iOS | TODO | Отдельная ручная приёмка |
-| SLOT-017 | P2 | Оплата | Проверить сценарии /paysupport и /refund | BLOCKED | PR #34 и #38 подготовлены, но открыты и stacked на UI/documentation PR. #38 добавляет безопасную синхронизацию Stars refund → subscription state; Node tests 5/5, но Deno/SQL integration не проверены (отдельной test DB нет), production migration и `rapid-responder` не развернуты. Перед выкладкой нужна изолированная проверка Edge Function/SQL и отдельное разрешение на production deploy. |
+| SLOT-017 | P2 | Оплата | Проверить сценарии /paysupport и /refund | IN_PROGRESS | Создана независимая ветка `fix/refund-stars-sync-main-20261226` поверх `main`, без stacked UI PR. `/paysupport` подтверждает доставку админу; `/refund` валидирует аргументы и после Telegram success/already-refunded синхронизирует entitlement через service-role-only RPC. Исправлена обработка уже `cancelled` подписки: статус сам по себе не считается возвратом; более поздний manual grant/другая подписка сохраняются. Локальные Node tests 5/5. SQL/Deno integration и production deploy ещё не выполнены; нужен отдельный допуск на production Edge Function + migration. |
 | SLOT-018 | P3 | Оплата | Исследовать оплату картой и автоматическое продление Pro | TODO | Отложено; сейчас продление ручное |
 | SLOT-019 | P2 | Рассылки | Спроектировать/реализовать рассылки | TODO | Отдельный объём после стабилизации текущих функций |
 | SLOT-020 | P2 | Настройки | Реализовать управление отдельными типами уведомлений | BLOCKED | Production audit: `owner_templates_list` не возвращает `is_enabled`, `owner_template_save` всегда включает шаблон; worker выбирает только enabled и при отключённом business override может откатиться к global template. Безопасное opt-out требует override semantics + отмены pending outbox. Нужен продуктовый список уведомлений, которые владелец вправе отключать (не отключая системные/обязательные события). |
@@ -57,6 +57,8 @@
 | SLOT-XXX | P2 | Область | Краткое проверяемое описание | TODO | Критерий готовности и нужная ручная проверка |
 
 ## История обновлений
+
+- 26.12.2026 — SLOT-017: подготовлена актуальная независимая ветка синхронизации Stars refund с entitlement; исправлен ранний выход для `cancelled`, сохранение более поздних entitlement, повторная синхронизация после ответа Telegram already-refunded. Локальные Node tests 5/5; production не изменён.
 
 - 26.12.2026 — PR #44: fullscreen brand preview изолирован от глобальной темы; Production READY, пользователь подтвердил исправление.
 - 26.12.2026 — PR #45: немедленная валидация графика на шаге 6 onboarding; Production READY.\n- 26.12.2026 — PR #46: brand QR palette теперь явно отличается и зависит от цвета бизнеса; Production READY, ручной PNG scan ожидается.\n- 26.12.2026 — PR #47: UI читает `can_cancel` из `my_bookings`; migration merged, но production DB не изменялась, задача заблокирована до разрешения на миграцию.
