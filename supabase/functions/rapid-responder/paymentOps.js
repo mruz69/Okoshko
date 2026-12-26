@@ -20,3 +20,18 @@ export function telegramRefundAlreadyCompleted(response) {
     description.includes('ALREADY REFUNDED')
   );
 }
+
+export function refundEntitlementSummary(sync) {
+  const plan = String(sync?.plan ?? 'free');
+  if (sync?.entitlement_changed === true) {
+    return plan === 'free'
+      ? 'Тариф бизнеса переключён на Free.'
+      : 'Доступ сохранён по другой действующей подписке (' + plan + ').';
+  }
+  if (sync?.already === true) {
+    return plan === 'free'
+      ? 'Тариф уже Free; синхронизация ранее выполнена.'
+      : 'Текущий доступ сохранён по действующему тарифу (' + plan + ').';
+  }
+  return 'Возвращённый платёж уже не определял текущий тариф; действующий доступ не изменён.';
+}
