@@ -2,9 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Spinner, Notice, Btn, Badge, TextArea, Sheet, ConfirmDialog } from './ui';
 import { tm, errMsg } from './moreText';
 import { tlk } from './templatesLockText';
+import { TEMPLATE_VARIABLE_CHIPS, unknownTemplateVariables } from './templateVariables.js';
 
-const ALLOWED = ['client_name', 'business_name', 'date', 'time', 'services', 'total_price', 'delay'];
-const CHIPS = ['client_name', 'date', 'time', 'services', 'total_price', 'business_name'];
 const REMINDERS = ['reminder_24h', 'reminder_3h'];
 const MAX = 1000;
 
@@ -24,14 +23,6 @@ function renderText(body, vars) {
   return body.replace(/\{(\w+)\}/g, (_m, k) => (vars[k] !== undefined ? vars[k] : ''));
 }
 
-function unknownVars(body) {
-  const bad = [];
-  body.replace(/\{(\w+)\}/g, (m, k) => {
-    if (!ALLOWED.includes(k) && !bad.includes(k)) bad.push(k);
-    return m;
-  });
-  return bad;
-}
 
 function Editor({ item, data, ctx, onClose, onChanged }) {
   const [text, setText] = useState(item.body);
@@ -39,7 +30,7 @@ function Editor({ item, data, ctx, onClose, onChanged }) {
   const [msg, setMsg] = useState(null);
   const [askReset, setAskReset] = useState(false);
 
-  const bad = unknownVars(text);
+  const bad = unknownTemplateVariables(text);
   const locked = !data.unlimited && !item.is_custom && data.items.some((x) => x.is_custom && x.kind !== item.kind);
   const tooLong = text.length > MAX;
   const canSave = !locked && !busy && text.trim() !== '' && bad.length === 0 && !tooLong && text !== item.body;
@@ -89,7 +80,7 @@ function Editor({ item, data, ctx, onClose, onChanged }) {
         </span>
       </div>
       <div className="flex flex-wrap gap-2">
-        {CHIPS.map((k) => (
+        {TEMPLATE_VARIABLE_CHIPS.map((k) => (
           <button key={k} type="button" disabled={locked} onClick={() => addVar(k)} className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-800 active:bg-slate-200 disabled:opacity-50">
             {tm('tpl.var.' + k)}
           </button>
